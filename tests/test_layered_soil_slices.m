@@ -45,25 +45,40 @@ function test_layered_soil_slices()
     assert(bishop.factor_of_safety > 0);
     assert(janbu.factor_of_safety > 0);
 
-    % Hydrostatic water-table pressure varies with base elevation.
-    wet_soil = soil;
-    wet_soil.water_table_y_m = 30;
+    % Hydrostatic pressure is checked on a separate submerged-base case.
+    water_ground = struct('x_m', [0, 20, 40, 60, 80], ...
+                          'y_m', [30, 30, 30, 30, 30]);
+    water_circle = struct('center_x_m', 40, 'center_y_m', 60, ...
+        'radius_m', sqrt(1300), 'x_entry_m', 20, 'x_exit_m', 60);
+    water_soil = struct('gamma_kN_m3', 20, 'c_kPa', 3, ...
+        'phi_deg', 25, 'pore_pressure_kPa', 0);
+    dry_model = build_circular_slices(water_ground, water_circle, ...
+        water_soil, 10, -1);
+    wet_soil = water_soil;
+    wet_soil.water_table_y_m = 27;
     wet_soil.water_unit_weight_kN_m3 = 9.81;
-    wet_model = build_circular_slices(ground, circle, wet_soil, 10, -1);
-    expected_u = 9.81 .* max(0, 30 - model.geometry.base_midpoint_y_m);
+    wet_model = build_circular_slices(water_ground, water_circle, ...
+        wet_soil, 10, -1);
+    expected_u = 9.81 .* max(0, 27 - dry_model.geometry.base_midpoint_y_m);
     assert(max(abs(wet_model.bishop.pore_pressure_kPa - expected_u)) < 1e-10);
-    dry_bishop = bishop_simplified_fos(model.bishop);
+    dry_bishop = bishop_simplified_fos(dry_model.bishop);
     wet_bishop = bishop_simplified_fos(wet_model.bishop);
     assert(wet_bishop.factor_of_safety < dry_bishop.factor_of_safety);
     assert(strcmp(wet_model.groundwater.type, 'hydrostatic_water_table'));
 
-    bad_water = soil;
+    bad_water = water_soil;
     bad_water.water_table_y_m = NaN;
-    assert_error(@() build_circular_slices(ground, circle, bad_water, 10, -1));
-    bad_water = soil;
-    bad_water.water_table_y_m = 30;
+    assert_error(@() build_circular_slices(water_ground, water_circle, ...
+        bad_water, 10, -1));
+    bad_water = water_soil;
+    bad_water.water_table_y_m = 31;
+    assert_error(@() build_circular_slices(water_ground, water_circle, ...
+        bad_water, 10, -1));
+    bad_water = water_soil;
+    bad_water.water_table_y_m = 27;
     bad_water.water_unit_weight_kN_m3 = 0;
-    assert_error(@() build_circular_slices(ground, circle, bad_water, 10, -1));
+    assert_error(@() build_circular_slices(water_ground, water_circle, ...
+        bad_water, 10, -1));
 
     % Layer gaps are rejected rather than silently interpolated.
     bad_layers = layers;
