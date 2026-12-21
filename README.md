@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels, homogeneous circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. Automated GNU Octave tests and independent Python reference checks run in CI. Full global search, layered stratigraphy, and published-benchmark verification remain incomplete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels, homogeneous circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. The Bishop kernel and geometry pipeline pass an ACADS 1(a) fixed-circle verification against the published Slide2 result. Global critical-surface search, layered stratigraphy, and broader benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
 
 ## Current capabilities
 
@@ -16,13 +16,12 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Piecewise-linear ground profile | Supported |
 | Exact circular-arc and ground-profile slice area | Implemented |
 | Sampled circular candidates for fixed entry/exit points | Implemented |
-| Effective cohesion, friction and constant base pore pressure | Supported |
-| Per-slice force terms and diagnostics | Implemented |
+| ACADS 1(a) Bishop fixed-circle verification | <badge color="success">Passed</badge> |
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
 | Layered soil and groundwater model | Planned |
 | Full critical circular slip-surface search | Planned |
-| Published benchmark verification | Required before engineering claims |
+| Broader published benchmark suite | Planned |
 | Browser-based analysis interface | Planned |
 
 ## Numerical methods
@@ -32,7 +31,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 
 The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. The search routine samples a one-parameter family of circles passing through one fixed ground entry/exit pair. Its minimum is only the best sampled candidate in that family, not a global critical factor of safety.
 
-See [the method scope and limitations](docs/theory/method-scope.md).
+See [the method scope and limitations](docs/theory/method-scope.md) and the [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
 
 ## Technology
 
@@ -64,9 +63,9 @@ Both checks run automatically on pushes and pull requests to main.
 
 ## Engineering integrity
 
-A factor of safety is meaningful only in the context of its method, assumptions, geometry, loading, groundwater model, and search strategy. The current geometry builder does not model stratigraphy, groundwater flow, external water forces, surcharge, or tension cut-offs. The circular search is deliberately bounded to a fixed entry/exit pair and a user-supplied centre-offset grid.
+The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. It does not validate global critical-surface search. The current geometry builder does not model stratigraphy, groundwater flow, external water forces, surcharge, or tension cut-offs.
 
-Passing unit tests and independent equation checks does not constitute validation against a published engineering benchmark. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
+Passing one benchmark and unit tests does not establish engineering suitability. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
 
 ## Roadmap
 
@@ -76,10 +75,11 @@ Passing unit tests and independent equation checks does not constitute validatio
 - [x] Add independent Python reference checks.
 - [x] Build homogeneous circular geometry-to-slice generator.
 - [x] Add sampled fixed-entry/exit circular candidate search.
+- [x] Verify Bishop fixed-circle result against ACADS 1(a) / Slide2.
 - [ ] Expand to a robust global critical-surface search.
 - [ ] Add layered soil and groundwater profile models.
-- [ ] Verify both methods against traceable published benchmarks.
-- [ ] Publish a benchmark verification report.
+- [ ] Add further published benchmark cases and methods.
+- [ ] Publish a complete benchmark verification report.
 - [ ] Build a browser-based project showcase.
 
 ## Contributing
