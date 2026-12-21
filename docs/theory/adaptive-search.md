@@ -48,6 +48,8 @@ addpath('src');
 run('examples/adaptive_critical_search_demo.m');
 ```
 
+The CI demonstration starts at FoS = 0.989074 and reaches 0.986339 after two refinement levels on its specified bounded grid. It stops because the configured refinement-level limit is reached, not because global convergence has been established.
+
 ## Interpretation and limitations
 
 - The final result is the minimum over a bounded, adaptively refined finite grid.
