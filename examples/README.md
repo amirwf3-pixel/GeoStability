@@ -9,3 +9,4 @@
 - compare_acads_1a_methods.m: compare Ordinary/Fellenius and Bishop on the same benchmark circle.
 
 Synthetic examples are not published engineering benchmarks. Examples must be reproducible and must not imply design approval.
+\n- critical_search_demo.m: finite entry/exit/centre-offset grid search demonstration.\n
