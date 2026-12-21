@@ -155,3 +155,8 @@ main { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+pre { overflow-x: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: #0c1421; color: var(--mint); font-size: 12px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.report-block a { color: var(--mint); }
+.report-block a:hover { text-decoration: underline; }
