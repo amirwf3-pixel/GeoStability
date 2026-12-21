@@ -68,7 +68,7 @@ function test_layered_soil_slices()
     dry_bishop = bishop_simplified_fos(dry_model.bishop);
     wet_bishop = bishop_simplified_fos(wet_model.bishop);
     assert(wet_bishop.factor_of_safety < dry_bishop.factor_of_safety);
-    assert(strcmp(wet_model.groundwater.type, 'hydrostatic_water_table'));
+    assert(strcmp(wet_model.groundwater.type, 'hydrostatic_water_table'));\n\n    % The default water unit weight is 9.81 kN/m^3 when omitted.\n    default_water_soil = water_soil;\n    default_water_soil.water_table_y_m = 30;\n    default_water_model = build_circular_slices(water_ground, water_circle, ...\n        default_water_soil, 10, -1);\n    assert(max(abs(default_water_model.bishop.pore_pressure_kPa - expected_u)) < 1e-10);\n\n    % A phreatic elevation below every slice-base midpoint produces zero u.\n    deep_water_soil = water_soil;\n    deep_water_soil.water_table_y_m = 0;\n    deep_water_model = build_circular_slices(water_ground, water_circle, ...\n        deep_water_soil, 10, -1);\n    assert(all(deep_water_model.bishop.pore_pressure_kPa == 0));
 
     bad_water = water_soil;
     bad_water.water_table_y_m = NaN;
