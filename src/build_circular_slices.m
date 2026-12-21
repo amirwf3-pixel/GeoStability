@@ -95,6 +95,31 @@ function model = build_circular_slices(ground, circle, soil, n_slices, sliding_d
               'The lower circular arc must intersect the ground at entry and exit.');
     end
 
+    if ~isstruct(soil) || ~isscalar(soil)
+        error('GeoStability:InvalidSoil', ...
+              'soil must be a scalar struct.');
+    end
+    has_water_table = isfield(soil, 'water_table_y_m');
+    water_table_y = NaN;
+    water_unit_weight = 9.81;
+    if has_water_table
+        water_table_y = soil.water_table_y_m;
+        if ~isnumeric(water_table_y) || ~isscalar(water_table_y) || ...
+                ~isreal(water_table_y) || ~isfinite(water_table_y)
+            error('GeoStability:InvalidWaterTable', ...
+                  'water_table_y_m must be a finite real elevation in metres.');
+        end
+    end
+    if isfield(soil, 'water_unit_weight_kN_m3')
+        water_unit_weight = soil.water_unit_weight_kN_m3;
+        if ~isnumeric(water_unit_weight) || ~isscalar(water_unit_weight) || ...
+                ~isreal(water_unit_weight) || ~isfinite(water_unit_weight) || ...
+                water_unit_weight <= 0
+            error('GeoStability:InvalidWaterUnitWeight', ...
+                  'water_unit_weight_kN_m3 must be a finite positive scalar.');
+        end
+    end
+
     layered = isfield(soil, 'layers');
     if layered
         layers = validate_layers(soil.layers);
@@ -257,7 +282,12 @@ function model = build_circular_slices(ground, circle, soil, n_slices, sliding_d
         base_layer_index(i) = matches;
         c_base(i) = layers(matches).c_kPa;
         phi_base(i) = layers(matches).phi_deg;
-        pore_base(i) = layers(matches).pore_pressure_kPa;
+        if has_water_table
+            pore_base(i) = water_unit_weight * max(0, ...
+                water_table_y - base_mid);
+        else
+            pore_base(i) = layers(matches).pore_pressure_kPa;
+        end
         gamma_values = [layers.gamma_kN_m3];
         weight(i) = sum(gamma_values .* layer_area(i, :));
 
@@ -292,6 +322,13 @@ function model = build_circular_slices(ground, circle, soil, n_slices, sliding_d
         'pore_pressure_kPa', pore_base);
     model.janbu = model.bishop;
     model.soil_layers = layers;
+    if has_water_table
+        model.groundwater = struct('type', 'hydrostatic_water_table', ...
+            'water_table_y_m', water_table_y, ...
+            'water_unit_weight_kN_m3', water_unit_weight);
+    else
+        model.groundwater = struct('type', 'prescribed_base_pore_pressure');
+    end
     model.geometry = struct( ...
         'x_edges_m', x_edges, ...
         'ground_y_edges_m', ground_y, ...
@@ -309,14 +346,14 @@ function model = build_circular_slices(ground, circle, soil, n_slices, sliding_d
             'Horizontal layered soil units', ...
             'Piecewise-linear ground profile', ...
             'Lower circular slip-surface branch', ...
-            'Constant pore pressure within each layer', ...
+            'Hydrostatic water-table pore pressure at slice-base midpoints', ...
             'Slice weight per unit out-of-plane thickness'};
     else
         model.assumptions = { ...
             'Homogeneous soil unit', ...
             'Piecewise-linear ground profile', ...
             'Lower circular slip-surface branch', ...
-            'Constant average base pore pressure', ...
+            'Constant average base pore pressure unless a water table is supplied', ...
             'Slice weight per unit out-of-plane thickness'};
     end
 end
