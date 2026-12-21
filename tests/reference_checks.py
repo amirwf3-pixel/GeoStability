@@ -255,7 +255,7 @@ def main():
     assert abs(janbu_residual(janbu, *args)) < 1e-10
 
     acads_bishop = acads_1a_bishop_reference()
-    assert abs(acads_bishop - 0.987) < 0.0015
+    assert abs(acads_bishop - 0.9872363793) < 1e-8
     layer_areas, total_layered_area = layered_area_reference()
 
     print("Independent Python reference checks passed.")
