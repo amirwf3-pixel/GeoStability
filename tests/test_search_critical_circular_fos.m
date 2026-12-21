@@ -26,6 +26,11 @@ function test_search_critical_circular_fos()
     assert(abs(result.best_candidate.offset_m - 28.1) < 1e-9);
     assert(~isempty(strfind(result.search_scope, 'not a global optimum guarantee')));
 
+    settings.method = 'janbu';
+    janbu_result = search_critical_circular_fos(ground, soil, settings);
+    assert(janbu_result.valid_candidate_count == 28);
+    assert(janbu_result.minimum_sampled_factor_of_safety > 0);
+
     settings.method = 'unsupported';
     assert_error(@() search_critical_circular_fos(ground, soil, settings));
 
