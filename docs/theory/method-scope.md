@@ -10,6 +10,10 @@ The function src/build_circular_slices.m accepts a piecewise-linear ground profi
 
 The builder returns separate input structures for Ordinary/Fellenius (inclined base length) and Bishop Simplified (horizontal slice width). It requires the lower circular branch to intersect the ground at both entry and exit and remain below the ground surface. It currently does not support layered soils, non-constant pore pressure, surcharge, external water forces, or tension cracks.
 
+## Visualization
+
+The function src/plot_slope_stability.m plots the ground profile, sliding mass, circular base, generated slice boundaries, and circle centre. It is a presentation helper only and does not modify the calculation inputs or results.
+
 ## Sampled circular candidate search
 
 The function src/search_circular_fos.m samples circle centres along the upward normal to a fixed entry/exit chord. For each supplied centre offset, it constructs the circle, generates slices, evaluates the selected method, and retains valid results. Invalid geometry and solver failures are recorded as rejected candidates.
