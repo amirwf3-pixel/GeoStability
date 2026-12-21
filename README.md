@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels are implemented with automated GNU Octave tests and independent Python reference checks. Geometry generation, critical-surface search, and published-benchmark verification are not yet complete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels, a homogeneous circular geometry-to-slice builder, GNU Octave tests, and independent Python reference checks are implemented. Critical-surface search, layered stratigraphy, and published-benchmark verification remain incomplete. Do not use this repository for design or construction decisions.
 
 ## Current capabilities
 
@@ -12,11 +12,14 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 |---|---|
 | Ordinary / Fellenius FoS kernel | Implemented |
 | Bishop Simplified FoS kernel | Implemented; iterative |
-| Effective cohesion, friction and base pore pressure | Kernel inputs |
+| Homogeneous circular slip geometry to slices | Implemented |
+| Piecewise-linear ground profile | Supported |
+| Exact circular-arc and ground-profile slice area | Implemented |
+| Effective cohesion, friction and constant base pore pressure | Supported |
 | Per-slice force terms and diagnostics | Implemented |
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
-| Geometry and stratigraphy model | Planned |
+| Layered soil and groundwater model | Planned |
 | Critical circular slip-surface search | Planned |
 | Published benchmark verification | Required before engineering claims |
 | Browser-based analysis interface | Planned |
@@ -26,7 +29,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 - **Ordinary / Fellenius:** neglects interslice forces.
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
 
-Each method documents its assumptions, units, convergence behaviour, and limitations in [the method scope](docs/theory/method-scope.md).
+The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. It generates compatible input structures for both methods. Assumptions and limitations are documented in [the method scope](docs/theory/method-scope.md).
 
 ## Technology
 
@@ -39,7 +42,7 @@ Each method documents its assumptions, units, convergence behaviour, and limitat
 ## Repository layout
 
     GeoStability/
-    ├── src/                 # Engineering calculation kernels
+    ├── src/                 # Geometry and engineering calculation kernels
     ├── tests/               # Unit and independent reference tests
     ├── examples/            # Reproducible inputs
     ├── docs/
@@ -58,7 +61,7 @@ Both checks run automatically on pushes and pull requests to main.
 
 ## Engineering integrity
 
-A factor of safety is meaningful only in the context of its method, assumptions, geometry, loading, groundwater model, and search strategy. The current kernels accept already-derived slice properties; they do not generate or validate a complete slope geometry.
+A factor of safety is meaningful only in the context of its method, assumptions, geometry, loading, groundwater model, and search strategy. The current geometry builder does not model stratigraphy, groundwater flow, external water forces, surcharge, or tension cut-offs.
 
 Passing unit tests and independent equation checks does not constitute validation against a published engineering benchmark. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
 
@@ -68,10 +71,10 @@ Passing unit tests and independent equation checks does not constitute validatio
 - [x] Implement Ordinary/Fellenius kernel and unit tests.
 - [x] Implement Bishop Simplified kernel and iterative tests.
 - [x] Add independent Python reference checks.
-- [ ] Build geometry, material, and groundwater data models.
+- [x] Build homogeneous circular geometry-to-slice generator.
+- [ ] Add layered soil and groundwater profile models.
 - [ ] Verify both methods against traceable published benchmarks.
 - [ ] Implement critical circular slip-surface search.
-- [ ] Add layered soil and groundwater profile support.
 - [ ] Publish a benchmark verification report.
 - [ ] Build a browser-based project showcase.
 
