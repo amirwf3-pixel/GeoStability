@@ -64,8 +64,9 @@ From the repository root:
 
     octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
     python3 tests/reference_checks.py
+    octave --no-gui --quiet --eval "graphics_toolkit('gnuplot'); addpath('src'); addpath('tests'); test_plot_slope_stability"
 
-Both checks run automatically on pushes and pull requests to main.
+All three checks run automatically on pushes and pull requests to main. The plotting smoke test requires gnuplot-nox.
 
 ## Engineering integrity
 
