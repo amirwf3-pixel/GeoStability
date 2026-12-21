@@ -6,7 +6,7 @@ GeoStability targets two-dimensional limit-equilibrium analysis using vertical s
 
 ## Geometry-to-slice generation
 
-The function src/build_circular_slices.m accepts a piecewise-linear ground profile, a lower circular slip arc, either one homogeneous soil unit or a stack of horizontal layers, a nominal slice count, and a sliding direction. It inserts ground-profile vertices into the slice boundaries, integrates each linear ground segment exactly, and integrates the circular arc analytically. Slice weight is unit weight times cross-sectional area, giving kN/m for unit out-of-plane thickness. Circular base length is computed from angular span; base inclination is evaluated from the circle tangent at each slice midpoint.
+The function `src/build_circular_slices.m` accepts a piecewise-linear ground profile, a lower circular slip arc, either one homogeneous soil unit or a stack of horizontal layers, a nominal slice count, and a sliding direction. It inserts ground-profile vertices into the slice boundaries, integrates each linear ground segment exactly, and integrates the circular arc analytically. Slice weight is unit weight times cross-sectional area, giving kN/m for unit out-of-plane thickness. Circular base length is computed from angular span; base inclination is evaluated from the circle tangent at each slice midpoint.
 
 The builder returns input structures for Ordinary/Fellenius (inclined base length), Bishop Simplified, and Janbu Simplified (both use horizontal slice width). A water-table elevation, when supplied, overrides the layer-level prescribed pore pressure and estimates hydrostatic pressure at each slice-base midpoint; otherwise the base pressure specified on the base material layer is used. It requires the lower circular branch to intersect the ground at both entry and exit and remain below the ground surface. For horizontal layers, slice boundaries are added at every ground/base crossing of a layer interface. Each slice's area is partitioned analytically among the layers; weight is the sum of unit weight times layer area. Base strength is assigned from the layer containing the base midpoint. Gaps and overlaps in the layer stack are rejected. A supplied water-table elevation overrides prescribed layer pore pressures and sets hydrostatic base pressure at each slice midpoint using u = gamma_w * max(0, water_table_elevation - base_elevation). This is a hydrostatic approximation only; seepage, surcharge, external water forces, and tension cracks remain outside scope.
 
@@ -28,7 +28,7 @@ The Ordinary method (also called Swedish or Fellenius method) neglects interslic
 F = \frac{\sum_i \left[c'_i l_i + (W_i\cos\alpha_i - u_i l_i)\tan\phi'_i\right]}{\sum_i W_i\sin\alpha_i}
 \]
 
-Here c' and phi' are effective-stress strength parameters, l is the inclined slice-base length, W is slice weight per unit out-of-plane thickness, alpha is the signed base inclination, and u is average base pore pressure. The implementation is src/fellenius_fos.m.
+Here c' and phi' are effective-stress strength parameters, l is the inclined slice-base length, W is slice weight per unit out-of-plane thickness, alpha is the signed base inclination, and u is average base pore pressure. The implementation is `src/fellenius_fos.m`.
 
 The kernel reports negative effective normal force rather than silently clamping it. Pore pressure must be non-negative; suction is outside scope.
 
@@ -45,7 +45,7 @@ m_{\alpha,i}=\cos\alpha_i+
 \frac{\sin\alpha_i\tan\phi'_i}{F}
 \]
 
-Here b is the horizontal slice width, not the inclined base length. Weight is per unit out-of-plane thickness (kN/m); pore pressure is the average pressure acting on the base. The implementation is src/bishop_simplified_fos.m.
+Here b is the horizontal slice width, not the inclined base length. Weight is per unit out-of-plane thickness (kN/m); pore pressure is the average pressure acting on the base. The implementation is `src/bishop_simplified_fos.m`.
 
 The implicit equation is solved by fixed-point iteration. Defaults are initial FoS 1.0, tolerance 1e-8, and maximum 200 iterations. Optional relaxation is available. Non-positive slice denominators, non-positive iterates, invalid driving terms, and non-convergence raise explicit errors.
 
@@ -59,7 +59,7 @@ F_0 = \frac{\displaystyle\sum_i \left[c'_i b_i + (W_i-u_i b_i)\tan\phi'_i\right]
 n_{\alpha,i}=\cos^2\alpha_i\left(1+\frac{\tan\alpha_i\tan\phi'_i}{F_0}\right)
 \]
 
-The implementation is src/janbu_simplified_fos.m. It solves the uncorrected value F0 by fixed-point iteration. An optional user-supplied correction factor f0 is applied afterward; the function does not infer an empirical correction factor. The default f0 is 1.0, so the default result is the uncorrected Janbu Simplified value. The formulation follows the Janbu simplified equations summarized in [OGR Slip2D theory](https://opengeorock.org/docs/slip2d/theory/methods.html) and the published method comparison by [Zhang et al.](https://www.mdpi.com/2071-1050/14/7/3872).
+The implementation is `src/janbu_simplified_fos.m`. It solves the uncorrected value F0 by fixed-point iteration. An optional user-supplied correction factor f0 is applied afterward; the function does not infer an empirical correction factor. The default f0 is 1.0, so the default result is the uncorrected Janbu Simplified value. The formulation follows the Janbu simplified equations summarized in [OGR Slip2D theory](https://opengeorock.org/docs/slip2d/theory/methods.html) and the published method comparison by [Zhang et al.](https://www.mdpi.com/2071-1050/14/7/3872).
 
 ## Sign convention and input contract
 
