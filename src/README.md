@@ -1,6 +1,6 @@
 # Source code
 
-The computational core will use MATLAB-compatible functions and avoid toolbox-specific dependencies so supported workflows can run in GNU Octave.
+The computational core uses MATLAB-compatible functions and avoids toolbox-specific dependencies so supported workflows run in GNU Octave.
 
 ## Conventions
 
@@ -9,6 +9,7 @@ The computational core will use MATLAB-compatible functions and avoid toolbox-sp
 - Return structured diagnostics, not only a scalar factor of safety.
 - Never silently replace invalid input with defaults.
 - Document units in variable names or function contracts.
-- Use SI units internally: m, kN, kPa, and degrees (converted to radians inside calculations where required).
+- Use SI units internally: m, kN/m (slice weight per unit out-of-plane thickness), kPa, and degrees (converted to radians inside calculations where required).
+- The Ordinary kernel takes inclined base length; Bishop Simplified takes horizontal slice width.
 
-No analysis routine is considered production-ready without corresponding tests and a theory note.
+No analysis routine is considered production-ready without corresponding tests, a theory note, and traceable benchmark verification.
