@@ -63,7 +63,7 @@ The appendix contains three materially different kinds of evidence; they must no
 
 Source: [Rocscience Slide2 Slope Stability Verification Manual](https://static.rocscience.cloud/assets/verification-and-theory/Slide2/Slide_SlopeStabilityVerification.pdf), Problem #43.
 
-The manual reports a Janbu Simplified result of 1.352 for a planar failure case and identifies a 49.5° failure-plane angle. This is a potential Janbu kernel-only reference because the solver accepts slice arrays independently of the circular geometry builder. It is not yet accepted as a regression benchmark: the exact slice discretization and complete slice-level input data must first be reconstructed and independently checked against the source method.
+A Scribd-hosted excerpt of the manual reports a Janbu Simplified result of 1.352 for a planar failure case and identifies a 49.5° failure-plane angle. However, the independent XSLOPE reconstruction of Problem #43 identifies the 1.352 result as Spencer (matching SLOPE/W), not Janbu. This is a material method-label conflict, not a rounding issue. Until the official Problem #43 result table and its model/slice inputs are inspected directly, 1.352 must not be used as a Janbu regression target. The planar geometry and material properties (c' = 30 kPa, φ' = 30°, γ = 20 kN/m³) are useful leads, but the complete slice discretization and method-specific reference remain to be established.
 
 ## Implementation sequence
 
