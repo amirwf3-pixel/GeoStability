@@ -12,11 +12,13 @@ function result = analyze_circular_slip(ground, circle, soil, n_slices, sliding_
         ground, circle, soil, n_slices, sliding_direction);
     fellenius = fellenius_fos(model.fellenius);
     bishop = bishop_simplified_fos(model.bishop);
+    janbu = janbu_simplified_fos(model.janbu);
 
     result = struct();
     result.model = model;
     result.fellenius = fellenius;
     result.bishop = bishop;
+    result.janbu = janbu;
     result.factor_of_safety_difference = ...
         bishop.factor_of_safety - fellenius.factor_of_safety;
     result.difference_percent_of_bishop = 100 * ...
