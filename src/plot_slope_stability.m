@@ -64,7 +64,7 @@ function fig = plot_slope_stability(ground, circle, model, solver_result, visibl
     ylabel('Elevation, y (m)');
     legend([h_mass, h_ground, h_base, h_slices, h_center], ...
         {'Sliding mass', 'Ground surface', 'Circular slip surface', ...
-         'Slice boundaries', 'Circle centre'}, 'Location', 'best');
+         'Slice boundaries', 'Circle centre'}, 'Location', 'northeast');
     grid on;
     axis equal;
     xlim([min(ground.x_m), max(ground.x_m)]);
