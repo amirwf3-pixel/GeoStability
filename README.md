@@ -36,7 +36,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
 - **Janbu Simplified:** satisfies vertical slice force equilibrium and overall horizontal force equilibrium, but not overall moment equilibrium. The implicit uncorrected FoS is solved iteratively; an optional externally supplied correction factor is applied only after convergence.
 
-The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, a lower circular slip arc, and hydrostatic water-table pore pressure. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
+The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, a lower circular slip arc, and hydrostatic water-table pore pressure. The water table must remain at or below the ground surface across the analysed interval; ponded water and seepage faces are not modelled. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
 
 Project site: https://amirwf3-pixel.github.io/GeoStability/
 
@@ -96,7 +96,7 @@ Passing one benchmark and unit tests does not establish engineering suitability.
 - [ ] Extend to inclined/irregular stratigraphy.
 - [ ] Add further published benchmark cases and methods.
 - [ ] Publish a complete benchmark verification report.
-- [ ] Build a browser-based project showcase.
+- [x] Publish the project showcase with a benchmark record.
 
 ## Contributing
 
