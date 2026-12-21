@@ -51,7 +51,13 @@ Source: [Geotechnical Principles for Stable Slopes](https://conservationontario.
 
 Source: [USACE EM 1110-2-1902, Slope Stability](https://www.publications.usace.army.mil/Portals/76/Publications/EngineerManuals/EM_1110-2-1902.pdf), Appendix F.
 
-Appendix F provides worked Simplified Bishop calculations, including no-water and seepage cases. It is a useful independent source for expanding Bishop verification and checking slice-level terms. It does not, by itself, provide a matching three-method benchmark set for the current Ordinary and Janbu kernels.
+The appendix contains three materially different kinds of evidence; they must not be conflated.
+
+- **Figure F-1 (no-water Bishop procedure):** the slice table is a blank calculation template. It defines the calculation sequence and equations F-1/F-2, but supplies no numerical slice inputs or reference FoS. It is a theory/procedure reference, not a numerical benchmark.
+- **Figure F-11 (end-of-construction Bishop example):** this is a fixed circular surface with ten slices, two materials, and a published FoS of 1.33. The printed table reports rounded slice widths, weights, base angles, strengths, intermediate terms, and totals (ΣW sin α = 524; Σ resistance numerator = 698). However, recomputing the Bishop terms from the printed row inputs (c, φ, W, b, α) does not reproduce the printed intermediate numerator column or the reported FoS: using the displayed rounded inputs gives a fixed-point FoS of approximately 1.455, rather than 1.33. The table therefore cannot be promoted to an automated benchmark until the discrepancy is resolved against a higher-fidelity source or the original calculation workbook. No values are adjusted to force agreement.
+- **Figure F-17 (steady seepage Bishop example):** the manual reports FoS = 2.01 for a nine-slice circular surface. Its governing expression includes external surface-water load P and a moment correction term, F = Σ(resistance/mα) / [Σ(W sin α) − ΣMₚ/R]. The reported totals are Σ resistance/mα = 1476, Σ(W sin α) = 764, ΣMₚ = 8363 kip-ft, and R = 281 ft. The current Bishop kernel has no external surface-load or moment-arm input, and the example also has a nontrivial piezometric profile and mixed embankment/foundation slices. It is therefore a valuable future extension target, not a direct test of the current kernel.
+
+**Decision:** no USACE Appendix F example is currently accepted as a second automated benchmark for the existing Bishop kernel. F-1 is procedural only; F-11 needs source-data reconciliation; F-17 requires model capabilities not yet implemented.
 
 ### 5. Rocscience Slide2 Verification Problem #43 — Janbu planar failure
 
