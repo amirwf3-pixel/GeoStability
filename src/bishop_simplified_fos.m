@@ -1,27 +1,23 @@
 function result = bishop_simplified_fos(slices, options)
 %BISHOP_SIMPLIFIED_FOS Simplified Bishop factor of safety for circular slips.
 %
-%   RESULT = BISHOP_SIMPLIFIED_FOS(SLICES) evaluates vertical slices using
-%   Bishop's simplified method. SLICES is a scalar struct containing equal-
-%   length finite real numeric vectors:
+%   SLICES contains equal-length finite real vectors:
 %       c_kPa, phi_deg, weight_kN, slice_width_m, alpha_deg,
 %       pore_pressure_kPa
-%
 %   Weight is per unit out-of-plane thickness (kN/m); slice_width_m is the
 %   horizontal slice width. Pore pressure is the average base pressure.
-%   Alpha follows the same sign convention as fellenius_fos.
+%   Alpha is positive when the base descends in the assumed sliding direction.
 %
-%   The implicit factor of safety is solved by fixed-point iteration:
-%     F = sum{ [c*b + (W-u*b)*tan(phi)] * sec(alpha) /
-%              [1 + tan(phi)*tan(alpha)/F] } / sum(W*sin(alpha))
+%   F = sum{[c*b + (W-u*b)*tan(phi)]/m_alpha}/sum(W*sin(alpha))
+%   m_alpha = cos(alpha) + sin(alpha)*tan(phi)/F
 %
-%   OPTIONS may contain initial_fos, tolerance, max_iterations, and
-%   relaxation (0 < relaxation <= 1). The iteration stops when the absolute
-%   update is <= tolerance*(1+abs(F)). Non-convergence raises an error.
+%   OPTIONS: initial_fos (1.0), tolerance (1e-8), max_iterations (200),
+%   relaxation (1.0; 0 < relaxation <= 1). The iteration stops when the
+%   absolute update is <= tolerance*(1+abs(F)); non-convergence raises.
 %
-%   This kernel assumes a circular slip surface, horizontal interslice
-%   forces, and no interslice shear. It does not create slice geometry or
-%   apply tension cut-offs. It is not a design-ready slope analysis tool.
+%   Assumptions: circular slip surface, vertical slice force equilibrium,
+%   overall moment equilibrium, and zero interslice shear. This kernel does
+%   not create geometry, infer pore pressure, or apply a tension cut-off.
 
     if nargin < 2 || isempty(options)
         options = struct();
@@ -64,7 +60,6 @@ function result = bishop_simplified_fos(slices, options)
         error('GeoStability:InvalidInput', ...
               'slices must be a scalar struct.');
     end
-
     for k = 1:numel(required)
         if ~isfield(slices, required{k})
             error('GeoStability:MissingField', ...
@@ -77,7 +72,6 @@ function result = bishop_simplified_fos(slices, options)
         error('GeoStability:EmptySlices', ...
               'At least one slice is required.');
     end
-
     values = cell(size(required));
     for k = 1:numel(required)
         value = slices.(required{k});
@@ -126,10 +120,8 @@ function result = bishop_simplified_fos(slices, options)
     alpha_rad = alpha .* (pi / 180);
     phi_rad = phi .* (pi / 180);
     tan_phi = tan(phi_rad);
-    tan_alpha = tan(alpha_rad);
-    sec_alpha = 1 ./ cos(alpha_rad);
-    driving_sum = sum(weight .* sin(alpha_rad));
-
+    driving_force = weight .* sin(alpha_rad);
+    driving_sum = sum(driving_force);
     if ~isfinite(driving_sum) || driving_sum <= 0
         error('GeoStability:InvalidDrivingForce', ...
               'The total driving term must be finite and strictly positive.');
@@ -140,23 +132,20 @@ function result = bishop_simplified_fos(slices, options)
 
     fos = double(initial_fos);
     converged = false;
-    residual = NaN;
-
     for iteration = 1:max_iterations
-        m_alpha = 1 + (tan_phi .* tan_alpha) ./ fos;
+        m_alpha = cos(alpha_rad) + sin(alpha_rad) .* tan_phi ./ fos;
         if any(~isfinite(m_alpha)) || any(m_alpha <= 0)
             error('GeoStability:InvalidBishopDenominator', ...
                   'Bishop iteration produced a non-positive slice denominator.');
         end
 
-        rhs = sum(base_resistance .* sec_alpha ./ m_alpha) / driving_sum;
+        rhs = sum(base_resistance ./ m_alpha) / driving_sum;
         if ~isfinite(rhs) || rhs <= 0
             error('GeoStability:InvalidIterate', ...
                   'Bishop iteration produced a non-positive or non-finite FoS.');
         end
 
         next_fos = fos + relaxation * (rhs - fos);
-        residual = rhs - fos;
         if abs(next_fos - fos) <= tolerance * (1 + abs(next_fos))
             fos = next_fos;
             converged = true;
@@ -171,12 +160,12 @@ function result = bishop_simplified_fos(slices, options)
               max_iterations);
     end
 
-    m_alpha = 1 + (tan_phi .* tan_alpha) ./ fos;
+    m_alpha = cos(alpha_rad) + sin(alpha_rad) .* tan_phi ./ fos;
     if any(~isfinite(m_alpha)) || any(m_alpha <= 0)
         error('GeoStability:InvalidBishopDenominator', ...
               'Final Bishop slice denominator is non-positive.');
     end
-    slice_resistance = base_resistance .* sec_alpha ./ m_alpha;
+    slice_resistance = base_resistance ./ m_alpha;
     rhs_final = sum(slice_resistance) / driving_sum;
 
     result = struct();
@@ -186,13 +175,13 @@ function result = bishop_simplified_fos(slices, options)
     result.iterations = iteration;
     result.converged = true;
     result.fixed_point_residual = rhs_final - fos;
-    result.driving_sum_kN = driving_sum;
-    result.resisting_sum_kN = sum(slice_resistance);
+    result.driving_sum_kN_per_m = driving_sum;
+    result.resisting_sum_kN_per_m = sum(slice_resistance);
     result.slices = struct( ...
         'm_alpha', m_alpha, ...
         'base_resistance_kN_per_m', base_resistance, ...
-        'resisting_moment_term_kN_per_m', slice_resistance, ...
-        'driving_force_kN_per_m', weight .* sin(alpha_rad));
+        'slice_resisting_term_kN_per_m', slice_resistance, ...
+        'driving_force_kN_per_m', driving_force);
     result.options = struct( ...
         'initial_fos', initial_fos, ...
         'tolerance', tolerance, ...
