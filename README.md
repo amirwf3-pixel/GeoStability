@@ -11,6 +11,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Capability | Status |
 |---|---|
 | Ordinary / Fellenius FoS kernel | Implemented |
+| Same-circle comparison of both methods | Implemented |
 | Bishop Simplified FoS kernel | Implemented; iterative |
 | Homogeneous circular slip geometry to slices | Implemented |
 | Piecewise-linear ground profile | Supported |
@@ -29,7 +30,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 - **Ordinary / Fellenius:** neglects interslice forces.
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
 
-The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. A plotting helper visualizes the generated slices and selected circular surface. The search routine samples a one-parameter family of circles passing through one fixed ground entry/exit pair. Its minimum is only the best sampled candidate in that family, not a global critical factor of safety.
+The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. Both methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routine samples a one-parameter family of circles passing through one fixed ground entry/exit pair. Its minimum is only the best sampled candidate in that family, not a global critical factor of safety.
 
 See [the method scope and limitations](docs/theory/method-scope.md) and the [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
 
