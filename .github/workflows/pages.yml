@@ -1,37 +1,42 @@
-name: Deploy project site
+name: Deploy GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
       - 'site/**'
+      - 'app/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: github-pages
-  cancel-in-progress: true
+  contents: write
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload static site
-        uses: actions/upload-pages-artifact@v4
+      - uses: actions/checkout@v4
+
+      - name: Assemble Pages output (site/ + app/)
+        run: |
+          mkdir -p _site/app
+          # Landing page at the site root (site/index.html -> /GeoStability/)
+          cp -r site/. _site/
+          # Browser application under /GeoStability/app/
+          cp -r app/. _site/app/
+          # Do not ship test/development files
+          rm -rf _site/app/tests _site/app/package-lock.json
+          find _site -name '.gitignore' -delete
+          echo "Assembled output:"
+          find _site -maxdepth 2 | sort
+
+      - name: Deploy assembled output to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: site
-      - name: Deploy site
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: _site
+          # The previous gh-pages branch contains only site/ output; the
+          # assembled tree (site/ at root + app/) fully replaces it.
+          force_orphan: true

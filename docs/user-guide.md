@@ -158,3 +158,31 @@ The plotting helper is optional and does not alter numerical results.
 Published solver-level verification currently includes ACADS 1(a) and Rocscience Hand Calculation #1 for Bishop, plus two U.S. Bureau of Mines slice-table cases for both Ordinary/Fellenius and Janbu Simplified. See [the benchmark register](verification/benchmark-register.md) and its method-specific reports.
 
 Only ACADS 1(a) checks one generated fixed circular surface; the other references use prescribed slice inputs. These tests do not establish global critical-surface search. Geometry supports homogeneous soil or horizontal layers, with either prescribed base pressure or hydrostatic water-table pressure. Seepage and geometry-derived surcharge/external-water forces are not yet supported. Prescribed slice-level surface-load resultants and moments are accepted by the Bishop kernel only. Tension cracks, seismic loading, and reinforcement are also outside scope.
+
+## 11. Browser application (GeoStability Workbench)
+
+The repository also contains **GeoStability Workbench**, a static browser application
+in `app/` that runs the same verified workflow without installing anything:
+
+1. **Geometry** — preset or custom ground profile, fixed slip circle or bounded
+   critical circle search.
+2. **Materials** — homogeneous or horizontal layered soils, water table, units and
+   ranges with inline validation.
+3. **Method & search** — slice count and direction, primary method, optional
+   prescribed external actions, grid bounds and adaptive refinement budget.
+4. **Results** — factor of safety for all three methods with iteration/convergence
+   diagnostics, critical-circle geometry, slice table, search statistics
+   (refinement levels, evaluations, stopping reason, bound warnings), method
+   comparison, warnings, and assumptions; interactive SVG plot; PDF report export
+   (inputs, results, plot, assumptions, warnings, version) and input JSON export.
+
+The workbench embeds a JavaScript port of `src/*.m`. It is validated by automated
+parity tests against the Octave-generated fixtures and the independent Python
+reference (`app/tests/parity.test.mjs`), so the browser numbers are the same
+numbers the command-line tools produce. Engineering scope is unchanged: no seismic
+loading, reinforcement, non-circular surfaces, general seepage, or certification
+claims — the PDF report states this explicitly.
+
+Run it locally with `python3 -m http.server 8080 --directory app` (or open the
+deployed copy at https://amirwf3-pixel.github.io/GeoStability/app/). Frontend tests:
+`cd app && npm install && npm test`.
