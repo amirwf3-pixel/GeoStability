@@ -10,6 +10,8 @@ From the repository root:
     python3 tests/reference_checks.py
     octave --no-gui --quiet --eval "graphics_toolkit('gnuplot'); addpath('src'); addpath('tests'); test_plot_slope_stability"
 
+The headless plot command additionally requires gnuplot-nox, fonts-freefont-otf, and Ghostscript.
+
 ## 2. Units and conventions
 
 | Quantity | Unit |
