@@ -38,7 +38,9 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 
 The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, a lower circular slip arc, and hydrostatic water-table pore pressure. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
 
-Project site: https://amirwf3-pixel.github.io/GeoStability/\n\nSee the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
+Project site: https://amirwf3-pixel.github.io/GeoStability/
+
+See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
 
 ## Technology
 
@@ -57,7 +59,8 @@ Project site: https://amirwf3-pixel.github.io/GeoStability/\n\nSee the [user gui
     ├── docs/
     │   ├── theory/          # Equations, assumptions, and references
     │   └── verification/    # Benchmark evidence
-    ├── site/                # Public project and verification pages\n    └── .github/workflows/   # Automated checks
+    ├── site/                # Public project and verification pages
+    └── .github/workflows/   # Automated checks
 
 ## Run locally
 
