@@ -6,5 +6,6 @@ function run_tests()
     test_fellenius_fos();
     test_bishop_simplified_fos();
     test_build_circular_slices();
+    test_search_circular_fos();
     fprintf('GeoStability test suite passed.\n');
 end
