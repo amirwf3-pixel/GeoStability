@@ -79,7 +79,7 @@
     </section>
 
     <section class="metrics" aria-label="Project highlights">
-      <div><strong>2</strong><span>Limit-equilibrium methods</span></div>
+      <div><strong>3</strong><span>Limit-equilibrium methods</span></div>
       <div><strong>2D</strong><span>Slice-based analysis</span></div>
       <div><strong>0.987</strong><span>ACADS 1(a) reference FoS</span></div>
       <div><strong>100%</strong><span>Free toolchain</span></div>
@@ -88,7 +88,7 @@
     <section class="section" id="methods">
       <div class="section-heading">
         <p class="eyebrow">CALCULATION ENGINE</p>
-        <h2>Two methods. Explicit assumptions.</h2>
+        <h2>Three methods. Explicit assumptions.</h2>
         <p>Each solver returns per-slice terms and diagnostics instead of hiding the calculation behind a single number.</p>
       </div>
       <div class="method-grid">
@@ -103,6 +103,12 @@
           <h3>Bishop Simplified</h3>
           <p>Implicit factor-of-safety solution using fixed-point iteration, configurable tolerance, iteration limits, and convergence diagnostics.</p>
           <div class="method-tags"><span>Iterative solver</span><span>Residual reporting</span></div>
+        </article>
+        <article class="method-card">
+          <div class="card-index">METHOD 03</div>
+          <h3>Janbu Simplified</h3>
+          <p>Iterative force-equilibrium method for circular or non-circular slip surfaces, with an explicit optional user-supplied correction factor.</p>
+          <div class="method-tags"><span>Horizontal force equilibrium</span><span>Optional correction</span></div>
         </article>
       </div>
     </section>
@@ -136,7 +142,7 @@
             <li>Homogeneous soil unit</li>
             <li>Piecewise-linear ground profile</li>
             <li>Analytical circular-arc slice areas</li>
-            <li>Ordinary and Bishop FoS kernels</li>
+            <li>Ordinary, Bishop, and Janbu FoS kernels</li>
             <li>Sampled entry/exit/centre grid</li>
             <li>Automated Octave and Python checks</li>
           </ul>
@@ -147,7 +153,7 @@
             <li>Layered soil stratigraphy</li>
             <li>Groundwater surface and seepage</li>
             <li>Adaptive global critical-surface search</li>
-            <li>Janbu and rigorous methods</li>
+            <li>Spencer and rigorous methods</li>
             <li>Seismic loading and reinforcement</li>
             <li>Published benchmark suite expansion</li>
           </ul>
