@@ -13,6 +13,7 @@ function run_tests()
     test_acads_1a_bishop_benchmark();
     test_rocscience_hand_calculation_1_bishop();
     test_seven_slice_cross_method_regression();
+    test_bureau_mines_site1_fellenius_janbu();
     test_analyze_circular_slip();
     fprintf('GeoStability test suite passed.\n');
 end

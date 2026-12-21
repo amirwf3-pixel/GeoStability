@@ -291,6 +291,45 @@ def rocscience_hc1_cross_method_reference():
     return ordinary, janbu
 
 
+def bureau_mines_site1_fellenius_janbu_reference():
+    """USBM OFR 84-52 Fig. 5-5, Site 1: seven-slice OMS and Janbu."""
+    ft_to_m = 0.3048
+    kip_per_ft_to_kN_per_m = 4.4482216152605 / ft_to_m
+    widths_ft = [23, 20, 75, 50, 18, 13, 33]
+    alpha = [51, 21, 15.5, 15.5, 9, 6, -10]
+    friction = [38.0, 20.1, 20.1, 20.1, 20.1, 38.0, 38.0]
+    weights_kip_per_ft = [37.38, 55.00, 196.88, 125.00, 42.75, 27.65, 45.38]
+    water_resultant_kip_per_ft = [14.80, 21.78, 77.96, 49.50, 16.93, 10.94, 17.97]
+
+    widths = [b * ft_to_m for b in widths_ft]
+    weights = [w * kip_per_ft_to_kN_per_m for w in weights_kip_per_ft]
+    water_resultant = [
+        u * kip_per_ft_to_kN_per_m for u in water_resultant_kip_per_ft
+    ]
+    base_lengths = [
+        b / math.cos(math.radians(a)) for b, a in zip(widths, alpha)
+    ]
+    driving = sum(
+        w * math.sin(math.radians(a)) for w, a in zip(weights, alpha)
+    )
+
+    # Fellenius kernel represents the published pore-water resultant as u*l.
+    ordinary_resisting = sum(
+        (w * math.cos(math.radians(a)) - u) * math.tan(math.radians(phi))
+        for w, u, a, phi in zip(weights, water_resultant, alpha, friction)
+    )
+    ordinary = ordinary_resisting / driving
+
+    # Janbu kernel represents the same resultant as u*b.
+    janbu_pressure = [
+        u / b for u, b in zip(water_resultant, widths)
+    ]
+    janbu = janbu_bisection(
+        [0.0] * 7, friction, weights, widths, alpha, janbu_pressure
+    )
+    return ordinary, janbu
+
+
 def main():
     fellenius = fellenius_reference(0, 30, 100, 2, 30, 5)
     assert abs(fellenius - 0.884529946162075) < 1e-12
@@ -319,6 +358,11 @@ def main():
     ordinary_hc1, janbu_hc1 = rocscience_hc1_cross_method_reference()
     assert abs(ordinary_hc1 - 2.029039902754947) < 1e-10
     assert abs(janbu_hc1 - 1.968622679577419) < 1e-10
+    usbm_fellenius, usbm_janbu = bureau_mines_site1_fellenius_janbu_reference()
+    assert abs(usbm_fellenius - 0.9347339358326899) < 1e-10
+    assert abs(usbm_fellenius - 0.94) < 0.01
+    assert abs(usbm_janbu - 0.9519649342143346) < 1e-10
+    assert abs(usbm_janbu - 0.954) < 0.005
     layer_areas, total_layered_area = layered_area_reference()
 
     print("Independent Python reference checks passed.")
@@ -329,6 +373,8 @@ def main():
     print(f"Rocscience HC #1 Bishop: {hand_calc_bishop:.9f}")
     print(f"HC #1 slices, Ordinary:   {ordinary_hc1:.9f}")
     print(f"HC #1 slices, Janbu:      {janbu_hc1:.9f}")
+    print(f"USBM Site 1, Fellenius:    {usbm_fellenius:.9f}")
+    print(f"USBM Site 1, Janbu:        {usbm_janbu:.9f}")
     print(f"Layered areas:           {layer_areas[0]:.6f}, {layer_areas[1]:.6f} m2")
     print(f"Total slice area:        {total_layered_area:.6f} m2")
 
