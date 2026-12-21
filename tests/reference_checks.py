@@ -19,10 +19,10 @@ def fellenius_reference(cohesion, friction_deg, weight, base_length,
 
 def bishop_residual(fos, cohesion, friction_deg, weight, width,
                     alpha_deg, pore_pressure, surface_load=None,
-                    surface_load_angle=None, external_moment=None, radius=1.0):
+                    slice_top_inclination=None, external_moment=None, radius=1.0):
     n = len(weight)
     surface_load = [0.0] * n if surface_load is None else surface_load
-    surface_load_angle = [0.0] * n if surface_load_angle is None else surface_load_angle
+    slice_top_inclination = [0.0] * n if slice_top_inclination is None else slice_top_inclination
     external_moment = [0.0] * n if external_moment is None else external_moment
     driving = sum(
         w * math.sin(math.radians(a)) for w, a in zip(weight, alpha_deg)
@@ -30,7 +30,7 @@ def bishop_residual(fos, cohesion, friction_deg, weight, width,
     resisting = 0.0
     for c, phi_deg, w, b, alpha_deg_i, u, load, beta_deg in zip(
         cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
-        surface_load, surface_load_angle
+        surface_load, slice_top_inclination
     ):
         alpha = math.radians(alpha_deg_i)
         phi = math.radians(phi_deg)
@@ -47,7 +47,7 @@ def bishop_residual(fos, cohesion, friction_deg, weight, width,
 
 def bishop_bisection(cohesion, friction_deg, weight, width,
                      alpha_deg, pore_pressure, surface_load=None,
-                     surface_load_angle=None, external_moment=None, radius=1.0):
+                     slice_top_inclination=None, external_moment=None, radius=1.0):
     # Negative base inclinations impose F > -tan(alpha)*tan(phi) so that
     # every Bishop m_alpha denominator remains positive during bracketing.
     lower_guard = max(
@@ -60,11 +60,11 @@ def bishop_bisection(cohesion, friction_deg, weight, width,
     lo, hi = max(0.01, lower_guard * (1.0 + 1e-8)), 10.0
     f_lo = bishop_residual(
         lo, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
-        surface_load, surface_load_angle, external_moment, radius
+        surface_load, slice_top_inclination, external_moment, radius
     )
     f_hi = bishop_residual(
         hi, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
-        surface_load, surface_load_angle, external_moment, radius
+        surface_load, slice_top_inclination, external_moment, radius
     )
     if f_lo * f_hi >= 0:
         raise AssertionError("reference root is not bracketed")
@@ -72,7 +72,7 @@ def bishop_bisection(cohesion, friction_deg, weight, width,
         mid = 0.5 * (lo + hi)
         f_mid = bishop_residual(
             mid, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
-            surface_load, surface_load_angle, external_moment, radius
+            surface_load, slice_top_inclination, external_moment, radius
         )
         if abs(f_mid) < 1e-13 or hi - lo < 1e-13:
             return mid
@@ -392,13 +392,13 @@ def main():
     # USACE C-15 terms, checked with independent scalar bisection.
     external_load_case = bishop_bisection(
         [0], [30], [100], [2], [30], [0],
-        surface_load=[20], surface_load_angle=[0],
+        surface_load=[20], slice_top_inclination=[0],
         external_moment=[0], radius=10
     )
     assert abs(external_load_case - 1.266666666666665) < 1e-10
     external_moment_case = bishop_bisection(
         [0], [30], [100], [2], [30], [0],
-        surface_load=[0], surface_load_angle=[0],
+        surface_load=[0], slice_top_inclination=[0],
         external_moment=[10], radius=10
     )
     assert abs(external_moment_case - 1.0272108843537406) < 1e-10
