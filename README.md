@@ -32,7 +32,8 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Geometry-derived seepage and external water/surcharge forces | Planned |
 | Continuous/global critical-surface optimization | Planned |
 | Broader independent benchmark coverage and source reconciliation | In progress |
-| Browser-based analysis interface | Planned |
+| Browser-based analysis interface (GeoStability Workbench) | Implemented; static no-build app in `app/`, wizard workflow, live SVG plots, PDF export |
+| Frontend numerical parity with the Octave/Python reference | Implemented; automated in CI |
 
 ## Numerical methods
 
@@ -51,7 +52,8 @@ See the [user guide](docs/user-guide.md), [method scope and limitations](docs/th
 - MATLAB-compatible .m computational core.
 - GNU Octave as the free execution and CI target; no proprietary MATLAB runtime is required.
 - Python standard library for an independent numerical reference implementation.
-- GitHub Actions for automated regression tests.
+- Browser application: plain ES modules (no build step), SVG plotting, vendored jsPDF (MIT).
+- GitHub Actions for automated regression tests, frontend parity tests, and Pages deployment.
 - Markdown documentation and a live GitHub Pages project site.
 
 ## Repository layout
@@ -59,12 +61,48 @@ See the [user guide](docs/user-guide.md), [method scope and limitations](docs/th
     GeoStability/
     ├── src/                 # Geometry, search, and calculation kernels
     ├── tests/               # Unit and independent reference tests
+    ├── app/                 # Browser application (GeoStability Workbench)
+    │   ├── js/core/         # JavaScript port of the numerical core
+    │   ├── js/ui/           # Wizard, forms, dashboard, plots, PDF report
+    │   └── tests/           # Node.js unit, frontend, and parity tests
     ├── examples/            # Reproducible inputs
     ├── docs/
     │   ├── theory/          # Equations, assumptions, and references
     │   └── verification/    # Benchmark evidence
     ├── site/                # Public project and verification pages
     └── .github/workflows/   # Automated checks
+
+## Web application (GeoStability Workbench)
+
+A static, no-build browser application lives in `app/`. It runs the verified numerical
+core (a line-faithful JavaScript port of `src/*.m`) entirely in the browser and offers:
+
+- A four-step wizard: geometry → materials → method & search → results,
+  with units, ranges, defaults, and inline validation on every field.
+- One-click presets: ACADS 1(a), layered slope, water table, adaptive search.
+- Results dashboard: factor of safety for all three methods with iteration and
+  convergence diagnostics, critical-circle geometry, slice data, search statistics
+  (refinement levels, candidate budget, stopping reason, bound warnings), method
+  comparison, warnings, and assumptions.
+- Interactive SVG plots built from the computed model (slice boundaries, soil layers,
+  water table, candidate arcs, hover read-outs).
+- PDF report export (inputs, results, plot, assumptions, warnings, version) and
+  input JSON export.
+
+Run the frontend test suite (Node.js ≥ 20):
+
+    cd app && npm install && npm test
+
+Serve the app locally:
+
+    python3 -m http.server 8080 --directory app
+
+The app is deployed to GitHub Pages under `/app/` by the Pages workflow:
+https://amirwf3-pixel.github.io/GeoStability/app/
+
+Numerical trust chain: `src/*.m` (reference) → Octave CI fixtures and the independent
+Python reference → `app/js/core/*` (port) → automated parity tests in CI on every
+change. See [docs/user-guide.md](docs/user-guide.md) for the engineering scope.
 
 ## Run locally
 
@@ -76,6 +114,15 @@ From the repository root:
     octave --no-gui --quiet --eval "graphics_toolkit('gnuplot'); addpath('src'); addpath('tests'); test_plot_slope_stability"
 
 All four checks run automatically on pushes and pull requests to main. The plotting smoke test requires gnuplot-nox, fonts-freefont-otf, and Ghostscript.
+
+Frontend and parity tests:
+
+    cd app && npm install && npm test
+
+The full application test suite (kernels, geometry, search, validation, form/DOM
+behaviour, dashboard, plots, PDF report, and Octave parity) runs automatically on
+pushes and pull requests via `.github/workflows/app-tests.yml`; the parity job
+generates Octave fixtures inside CI.
 
 ## Engineering integrity
 
@@ -104,6 +151,7 @@ Passing regression tests and solver-level published references does not establis
 - [ ] Expand independent published cases, reconcile source discrepancies, and validate geometry/search workflows.
 - [x] Publish benchmark register and solver-level verification records.
 - [x] Publish the project showcase with a benchmark record.
+- [x] Ship the browser-based GeoStability Workbench (wizard, dashboard, plots, PDF export) with automated numerical parity tests.
 
 ## Contributing
 

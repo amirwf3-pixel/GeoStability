@@ -1,0 +1,58 @@
+name: Web application tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  app-unit:
+    name: Browser core unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify committed Python reference fixtures are current
+        run: |
+          python3 tests/web_reference.py
+          git diff --exit-code tests/fixtures/python_reference.json
+      - name: Install frontend dependencies
+        working-directory: app
+        run: npm ci
+      - name: Run browser-core test suite (parity suite skips without Octave fixtures)
+        working-directory: app
+        run: npm test
+
+  octave-parity:
+    name: Octave <-> JavaScript numerical parity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Install GNU Octave
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y octave
+      - name: Generate fixtures from the Octave reference core
+        run: octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); generate_app_fixtures"
+      - name: Upload Octave fixtures
+        uses: actions/upload-artifact@v4
+        with:
+          name: octave-fixtures
+          path: tests/fixtures/octave/fixtures.json
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install frontend dependencies
+        working-directory: app
+        run: npm ci
+      - name: Run full test suite against Octave fixtures
+        working-directory: app
+        run: GEO_PARITY_FIXTURES="$GITHUB_WORKSPACE/tests/fixtures/octave/fixtures.json" npm test

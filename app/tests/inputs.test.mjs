@@ -1,0 +1,196 @@
+// Structured-input validation, presets, and end-to-end runAnalysis tests.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  validateInputs, parseNumberList, formatNumberList,
+  groundFromInputs, soilFromInputs, circleFromInputs, searchSettingsFromInputs,
+  runAnalysis, LIMITS,
+} from '../js/core/inputs.js';
+import {
+  PRESETS, defaultInputs, inputsFromPreset, deriveAcadsCircle,
+} from '../js/core/presets.js';
+import * as core from '../js/core/index.js';
+import { assertClose, FOS_TOL } from './helpers.mjs';
+
+function freshInputs() {
+  return inputsFromPreset('acads1a');
+}
+
+test('number list parsing accepts commas, spaces and semicolons', () => {
+  assert.deepEqual(parseNumberList('30, 31 32;33').values, [30, 31, 32, 33]);
+  const bad = parseNumberList('30, abc, 1x');
+  assert.deepEqual(bad.values, [30]);
+  assert.deepEqual(bad.invalid, ['abc', '1x']);
+  assert.equal(formatNumberList([30, 31.5]), '30, 31.5');
+});
+
+test('default inputs are valid', () => {
+  const issues = validateInputs(defaultInputs());
+  assert.deepEqual(issues, [], JSON.stringify(issues, null, 2));
+});
+
+test('every preset produces valid, runnable inputs', () => {
+  for (const preset of PRESETS) {
+    const inputs = inputsFromPreset(preset.id);
+    assert.ok(inputs, `${preset.id}: preset resolves`);
+    const issues = validateInputs(inputs);
+    assert.deepEqual(issues, [],
+      `${preset.id}: ${JSON.stringify(issues, null, 2)}`);
+    const run = runAnalysis(inputs, core);
+    assert.ok(run.analysis.bishop.factor_of_safety > 0,
+      `${preset.id}: positive FoS`);
+    assert.ok(Number.isFinite(run.analysis.bishop.factor_of_safety));
+  }
+});
+
+test('ACADS preset reproduces the benchmark factor of safety', () => {
+  const inputs = inputsFromPreset('acads1a');
+  const run = runAnalysis(inputs, core);
+  assert.equal(run.kind, 'fixed');
+  assertClose(run.analysis.bishop.factor_of_safety, 0.9872363793,
+    FOS_TOL, 'acads preset');
+  // Published circle values from the example derivation.
+  assertClose(inputs.circle.center_y, 55.52756745356232,
+    { rtol: 1e-12, atol: 1e-12 }, 'centre y');
+  assertClose(inputs.circle.radius, 30.52802387251018,
+    { rtol: 1e-12, atol: 1e-12 }, 'radius');
+});
+
+test('adaptive search preset runs and refines', () => {
+  const inputs = inputsFromPreset('adaptivesearch');
+  const run = runAnalysis(inputs, core);
+  assert.equal(run.kind, 'search');
+  assert.ok(run.search.refinement_levels_completed >= 1);
+  assert.ok(run.analysis.bishop.factor_of_safety > 0);
+  assert.ok(run.search.minimum_sampled_factor_of_safety <=
+    run.search.initial_minimum_sampled_factor_of_safety + 1e-12);
+});
+
+test('preset values are fully editable and revalidated', () => {
+  const inputs = inputsFromPreset('layered');
+  // Edit a vertex outside the circle span: the circle stays valid.
+  inputs.ground.vertices[0] = { x: 18, y: 26 };
+  inputs.slices.count = 16;
+  inputs.soil.layers[0].phi = 30;
+  inputs.method = 'fellenius';
+  assert.deepEqual(validateInputs(inputs), []);
+  const run = runAnalysis(inputs, core);
+  assert.equal(run.analysis.fellenius.method, 'Ordinary/Fellenius');
+  assert.ok(run.analysis.fellenius.factor_of_safety > 0);
+});
+
+test('editing the profile under the circle is flagged for re-derivation', () => {
+  const inputs = inputsFromPreset('acads1a');
+  inputs.ground.vertices[2] = { x: 50, y: 36 };
+  const issues = validateInputs(inputs);
+  assert.ok(issues.some((i) => i.path.startsWith('circle')),
+    `expected circle issue, got ${JSON.stringify(issues)}`);
+  // Re-deriving restores a consistent circle for the edited profile.
+  deriveAcadsCircle(inputs);
+  assert.deepEqual(validateInputs(inputs), []);
+  const run = runAnalysis(inputs, core);
+  assert.ok(run.analysis.bishop.factor_of_safety > 0);
+});
+
+test('invalid inputs produce field-level issues, not silent acceptance', () => {
+  const inputs = freshInputs();
+
+  const badGround = structuredClone(inputs);
+  badGround.ground.vertices = [{ x: 0, y: 0 }, { x: 0, y: 5 }];
+  let issues = validateInputs(badGround);
+  assert.ok(issues.some((i) => i.path.startsWith('ground')),
+    'duplicate x flagged');
+
+  const badPhi = structuredClone(inputs);
+  badPhi.soil.phi = 95;
+  issues = validateInputs(badPhi);
+  assert.ok(issues.some((i) => i.path === 'soil.phi'), 'phi range flagged');
+
+  const badSlices = structuredClone(inputs);
+  badSlices.slices.count = 1;
+  issues = validateInputs(badSlices);
+  assert.ok(issues.some((i) => i.path === 'slices.count'), 'slice min flagged');
+
+  const bigSlices = structuredClone(inputs);
+  bigSlices.slices.count = LIMITS.slice_count_max + 1;
+  issues = validateInputs(bigSlices);
+  assert.ok(issues.some((i) => i.path === 'slices.count'), 'slice max flagged');
+
+  const badWater = structuredClone(inputs);
+  badWater.soil.water = { enabled: true, y: 40, gamma_w: 9.81 };
+  issues = validateInputs(badWater);
+  assert.ok(issues.some((i) => i.path === 'soil.water.y'),
+    'water above ground flagged');
+
+  const badLayer = structuredClone(inputs);
+  badLayer.soil = {
+    type: 'layered',
+    layers: [
+      { top: 40, bottom: 30, gamma: 18, c: 5, phi: 28, u: 0 },
+      { top: 29, bottom: 10, gamma: 20, c: 3, phi: 19.6, u: 0 },
+    ],
+    water: { enabled: false, y: 28, gamma_w: 9.81 },
+  };
+  issues = validateInputs(badLayer);
+  assert.ok(issues.some((i) => i.message.includes('no gaps')),
+    'layer continuity flagged');
+
+  const badSearch = structuredClone(inputs);
+  badSearch.mode = 'search';
+  badSearch.search.entries = [30, 30];
+  issues = validateInputs(badSearch);
+  assert.ok(issues.some((i) => i.path === 'search.entries'),
+    'duplicate grid value flagged');
+
+  const badPairs = structuredClone(inputs);
+  badPairs.mode = 'search';
+  badPairs.search.entries = [55, 60];
+  badPairs.search.exits = [40, 45];
+  issues = validateInputs(badPairs);
+  assert.ok(issues.some((i) => i.message.includes('greater than every entry')),
+    'entry/exit ordering flagged');
+
+  const badBudget = structuredClone(inputs);
+  badBudget.mode = 'search';
+  badBudget.search.adaptive.max_candidates = 8;
+  issues = validateInputs(badBudget);
+  assert.ok(issues.some((i) => i.path === 'search.adaptive.max_candidates'),
+    'candidate budget flagged');
+});
+
+test('external actions validate ranges', () => {
+  const inputs = freshInputs();
+  inputs.external = { enabled: true, P: -5, Mp: 0 };
+  const issues = validateInputs(inputs);
+  assert.ok(issues.some((i) => i.path === 'external.P'));
+
+  inputs.external = { enabled: true, P: 10, Mp: 2 };
+  assert.deepEqual(validateInputs(inputs), []);
+  const run = runAnalysis(inputs, core);
+  assert.equal(run.analysis.external_actions_applied, true);
+  assert.ok(run.analysis.bishop.slices.surface_load_vertical_kN_per_m
+    .every((v) => v > 0));
+});
+
+test('core converters produce reference-shaped structures', () => {
+  const inputs = freshInputs();
+  const ground = groundFromInputs(inputs);
+  assert.deepEqual(ground.x_m, [20, 30, 50, 70]);
+  const soil = soilFromInputs(inputs);
+  assert.equal(soil.gamma_kN_m3, 20);
+  assert.ok(!('layers' in soil));
+  const circle = circleFromInputs(inputs);
+  assert.equal(circle.x_entry_m, 30.027);
+
+  const layered = inputsFromPreset('layered');
+  const layeredSoil = soilFromInputs(layered);
+  assert.equal(layeredSoil.layers.length, 2);
+  assert.equal(layeredSoil.layers[0].top_y_m, 40);
+
+  const searchInputs = inputsFromPreset('adaptivesearch');
+  const settings = searchSettingsFromInputs(searchInputs);
+  assert.equal(settings.method, 'bishop');
+  assert.equal(settings.max_refinement_levels, 2);
+  assert.deepEqual(settings.entry_bounds_m, [28, 34]);
+});
