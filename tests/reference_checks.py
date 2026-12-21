@@ -234,6 +234,17 @@ def layered_area_reference():
     return areas, total_area
 
 
+def rocscience_hand_calculation_1_bishop_reference():
+    """Rocscience Hand Calculation #1: published seven-slice Bishop input."""
+    widths = [2.5] * 7
+    heights = [0.8, 2.3, 3.3, 3.9, 4.1, 3.6, 1.65]
+    alpha = [-9, 0.5, 9, 18.5, 28, 39, 52]
+    weights = [b * h * 20.0 for b, h in zip(widths, heights)]
+    return bishop_bisection(
+        [20.0] * 7, [20.0] * 7, weights, widths, alpha, [0.0] * 7
+    )
+
+
 def main():
     fellenius = fellenius_reference(0, 30, 100, 2, 30, 5)
     assert abs(fellenius - 0.884529946162075) < 1e-12
@@ -256,6 +267,9 @@ def main():
 
     acads_bishop = acads_1a_bishop_reference()
     assert abs(acads_bishop - 0.9872363793) < 1e-8
+    hand_calc_bishop = rocscience_hand_calculation_1_bishop_reference()
+    assert abs(hand_calc_bishop - 2.1129426616473954) < 1e-10
+    assert abs(hand_calc_bishop - 2.113) <= 0.005
     layer_areas, total_layered_area = layered_area_reference()
 
     print("Independent Python reference checks passed.")
@@ -263,6 +277,7 @@ def main():
     print(f"Bishop synthetic FoS:    {bishop:.12f}")
     print(f"Janbu synthetic FoS:      {janbu:.12f}")
     print(f"ACADS 1(a) Bishop FoS:   {acads_bishop:.6f}")
+    print(f"Rocscience HC #1 Bishop: {hand_calc_bishop:.9f}")
     print(f"Layered areas:           {layer_areas[0]:.6f}, {layer_areas[1]:.6f} m2")
     print(f"Total slice area:        {total_layered_area:.6f} m2")
 
