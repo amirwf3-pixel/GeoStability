@@ -78,6 +78,11 @@ function result = search_circular_fos(ground, entry_exit, soil, settings)
               'sliding_direction must be +1 or -1.');
     end
 
+    if ~isstruct(ground) || ~isscalar(ground) || ...
+            ~isfield(ground, 'x_m') || ~isfield(ground, 'y_m')
+        error('GeoStability:InvalidGround', ...
+              'ground must contain x_m and y_m vectors.');
+    end
     ground_x = ground.x_m(:);
     ground_y = ground.y_m(:);
     y_entry = interp1(ground_x, ground_y, x_entry, 'linear');
