@@ -33,7 +33,7 @@ Source: [Rocscience Hand Calculation #1: Simple Homogeneous Dry Slope](https://s
 - Material inputs are homogeneous: c' = 20 kPa, φ' = 20°, γ = 20 kN/m³; no pore pressure is applied. Slice weights are reconstructed directly as W = b h γ.
 - Rocscience reports Bishop Simplified FoS = 2.113 and states a hand-calculation tolerance of 0.005; its Slide verification result is also 2.113.
 - Independent bisection using the published slice inputs gives FoS = 2.112942662, within the published tolerance.
-- Automated checks: tests/test_rocscience_hand_calculation_1_bishop.m and tests/reference_checks.py.
+- Detailed protocol: docs/verification/rocscience-hand-calculation-1-bishop.md. Automated checks: tests/test_rocscience_hand_calculation_1_bishop.m and tests/reference_checks.py.
 
 **Scope:** this is a solver-level benchmark using prescribed slice data. The source says the slice geometry was measured from a scaled diagram, so this case does not independently validate GeoStability's geometry-generation routines.
 
