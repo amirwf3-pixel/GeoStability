@@ -54,9 +54,9 @@ The implicit equation is solved by fixed-point iteration. Defaults are initial F
 Janbu Simplified is a force-equilibrium method. It satisfies vertical equilibrium for each slice and overall horizontal force equilibrium, but not overall moment equilibrium. It neglects interslice shear and is applicable to circular and non-circular slip surfaces. The uncorrected factor of safety is implicit:
 
 \[
-F_0 = \\frac{\\displaystyle\\sum_i \\left[c'_i b_i + (W_i-u_i b_i)\\tan\\phi'_i\\right]/n_{\\alpha,i}}{\\displaystyle\\sum_i W_i\\tan\\alpha_i}
-\\qquad
-n_{\\alpha,i}=\\cos^2\\alpha_i\\left(1+\\frac{\\tan\\alpha_i\\tan\\phi'_i}{F_0}\\right)
+F_0 = \frac{\displaystyle\sum_i \left[c'_i b_i + (W_i-u_i b_i)\tan\phi'_i\right]/n_{\alpha,i}}{\displaystyle\sum_i W_i\tan\alpha_i}
+\qquad
+n_{\alpha,i}=\cos^2\alpha_i\left(1+\frac{\tan\alpha_i\tan\phi'_i}{F_0}\right)
 \]
 
 The implementation is src/janbu_simplified_fos.m. It solves the uncorrected value F0 by fixed-point iteration. An optional user-supplied correction factor f0 is applied afterward; the function does not infer an empirical correction factor. The default f0 is 1.0, so the default result is the uncorrected Janbu Simplified value. The formulation follows the Janbu simplified equations summarized in [OGR Slip2D theory](https://opengeorock.org/docs/slip2d/theory/methods.html) and the published method comparison by [Zhang et al.](https://www.mdpi.com/2071-1050/14/7/3872).
