@@ -21,7 +21,7 @@ function test_build_circular_slices()
     assert(all(model.fellenius.weight_kN_per_m > 0));
     assert(all(model.bishop.slice_width_m > 0));
 
-    fellenius = fellenius_fos(model.fellenius);
+    % A profile vertex numerically coincident with a nominal slice edge must\n    % not create a sliver slice.\n    near_break_x = 4.5 + 1e-12;\n    near_ground = struct('x_m', [0, near_break_x, 9], ...\n        'y_m', [y_entry, y_entry + (y_exit-y_entry)*near_break_x/9, y_exit]);\n    near_model = build_circular_slices(near_ground, circle, soil, 8, -1);\n    assert(near_model.slice_count == 8);\n\n    fellenius = fellenius_fos(model.fellenius);
     bishop = bishop_simplified_fos(model.bishop);
     assert(fellenius.factor_of_safety > 0);
     assert(bishop.factor_of_safety > 0);
