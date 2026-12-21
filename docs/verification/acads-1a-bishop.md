@@ -13,7 +13,7 @@
 | Cohesion, c' | 3.0 kPa |
 | Friction angle, phi' | 19.6 degrees |
 | Unit weight, gamma | 20.0 kN/m3 |
-| Pore pressure | 0 kPa (dry / total-stress case) |
+| Pore pressure | 0 kPa (no pore-water pressure applied) |
 | Ground profile | (20,25), (30,25), (50,35), (70,35) m |
 | Reported Bishop FoS | 0.987 |
 | Reported circle centre | (29.104, 55.527) m |
@@ -21,7 +21,7 @@
 | Reported entry | (30.027, 25.014) m |
 | Reported exit | (51.700, 35.000) m |
 
-The published centre and radius are rounded. The regression test retains the reported centre x-coordinate and entry/exit x-coordinates, then recomputes centre y and radius so the lower arc intersects the piecewise-linear ground exactly. The resulting circle is centre (29.104, 55.527567) m and radius 30.528024 m.
+The published centre and radius are rounded. The regression test retains the reported centre x-coordinate and entry/exit x-coordinates, then recomputes centre y and radius so the lower arc intersects the piecewise-linear ground exactly. The resulting circle is centre (29.104, 55.527567454) m and radius 30.528023873 m. These values are recomputed from the published centre x-coordinate and the reported entry/exit coordinates; they are not the rounded centre and radius copied verbatim from the manual.
 
 ## Reproduction protocol
 
@@ -41,9 +41,9 @@ The published centre and radius are rounded. The regression test retains the rep
 | Absolute difference | 0.000236 | — |
 | Relative difference | 0.024% | — |
 
-The result is within the published three-decimal precision. The small difference is expected from rounded reported circle coordinates and the independently generated slice boundaries.
+The result is within the published three-decimal precision. The small difference is expected because the published circle coordinates are rounded and GeoStability reconstructs the arc to pass through the reported ground entry/exit points. The 10 nominal intervals are split at the ground-profile vertex x = 50 m, producing 11 slices.
 
-The source also reports an ACADS referee factor of safety of 1.00. That is a benchmark reference for the overall problem/search, not the value used for this fixed-circle regression. This test verifies one reported circular surface; it does not verify global critical-surface search or establish design suitability.
+The source also reports an ACADS referee factor of safety of 1.00. That is a benchmark reference for the overall problem/search, not the value used for this fixed-circle regression. The published Slide2 value is reported to three decimal places; the additional digits shown for GeoStability are the numerical output of this reconstruction, not additional precision in the published reference. This test verifies one reported circular surface; it does not verify global critical-surface search or establish design suitability.
 
 ## Automated test
 
