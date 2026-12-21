@@ -35,7 +35,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 
 The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
 
-See [the method scope and limitations](docs/theory/method-scope.md) and the [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
+See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
 
 ## Technology
 
