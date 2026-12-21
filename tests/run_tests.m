@@ -7,6 +7,7 @@ function run_tests()
     test_bishop_simplified_fos();
     test_janbu_simplified_fos();
     test_build_circular_slices();
+    test_layered_soil_slices();
     test_search_circular_fos();
     test_search_critical_circular_fos();
     test_acads_1a_bishop_benchmark();
