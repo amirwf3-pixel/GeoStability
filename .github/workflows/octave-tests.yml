@@ -16,7 +16,7 @@ jobs:
       - name: Install GNU Octave
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y octave gnuplot-nox fonts-freefont-otf
+          sudo apt-get install --no-install-recommends -y octave gnuplot-nox fonts-freefont-otf ghostscript
       - name: Run MATLAB-compatible tests
         run: octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
       - name: Run independent Python reference checks
