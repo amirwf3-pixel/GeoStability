@@ -69,6 +69,26 @@ F=\frac{1476}{764-8363/281}=2.01024617\approx2.01.
 
 The arithmetic of the published summary totals is internally consistent to the reported precision. This does not resolve the row-equation discrepancy: the table's Column 21 convention differs from C-15, so the aggregate total cannot be used to certify a C-15 row-by-row reproduction.
 
+### Source equation and geometry inconsistencies
+
+The printed Figure F-17 table (Column 21) and Appendix F Eq. F-4 use the pore-pressure term `u b`, without `sec(alpha)`. Appendix C Eq. C-15 instead uses `u b sec(alpha)`, the inclined-base pore-pressure resultant. These are materially different formulations, not a rounding difference.
+
+For the first F-17 slice, the printed table gives approximately `b = 31 ft`, `W = 108 kips`, `u = 1.00 ksf`, `alpha = 53 deg`, `c = 0`, and `phi = 34 deg`. The Appendix F expression gives:
+
+`(108 - 1.00 * 31) * tan(34 deg) = 51.94 kips`
+
+which rounds to the printed Column 21 value of 52 kips. Using C-15 instead gives:
+
+`(108 - 1.00 * 31 * sec(53 deg)) * tan(34 deg) ≈ 37.9 kips`
+
+and does not reproduce the printed intermediate value. GeoStability must retain its C-15 formulation; it must not drop `sec(alpha)` merely to force agreement with Appendix F.
+
+A separate geometry discrepancy remains: Figure F-16 labels the radius as approximately 280 ft, while the F-17 summary calculation uses 281 ft. The published summary arithmetic is internally consistent with 281 ft:
+
+`1476 / (764 - 8363 / 281) = 2.010246...`
+
+The aggregate totals therefore reproduce the reported FoS to rounding, but they do not establish that the table rows follow C-15 or that the radius discrepancy is resolved.
+
 ### Why F-17 is not a direct regression for the current kernel
 
 The Bishop kernel now implements the USACE C-15 slice equation, including the inclined-base pore-pressure resultant, prescribed surface-load component, and signed external moment. The external actions and circle radius must be supplied explicitly at slice level. The geometry workflow does not derive surface-load resultants or moment arms from the F-17 surface-water geometry, nor does it reconstruct the complete embankment/foundation weight partition and non-horizontal piezometric profile.
@@ -77,11 +97,11 @@ Therefore the new solver interface is a necessary kernel capability, but it is n
 
 ### Remaining requirements before F-17 can be considered
 
-1. Transcribe the nine-slice surface-load resultants, inclinations, moment arms, and signed moments from the source table.
-2. Reconstruct the source piezometric profile and derive slice-base pore pressures consistently.
-3. Reconstruct the embankment/foundation weight partition and base-material assignment.
-4. Independently verify all intermediate columns at the stated trial FoS = 2.01 and the final moment-equilibrium calculation.
-5. Add a dedicated F-17 regression only after the input transcription and all intermediate values have been independently reviewed.
+1. Preserve the Appendix F `u b` table calculation as a distinct source procedure; do not compare it directly with the C-15 kernel.
+2. Resolve whether the intended trial-circle radius is 280 ft or 281 ft from a higher-fidelity source.
+3. Transcribe all nine-slice surface-load resultants, top inclinations, moment arms, signed moments, and piezometric data.
+4. Reconstruct the embankment/foundation weight partition and base-material assignment.
+5. Independently verify every intermediate column at trial FoS = 2.01 before considering a separate Appendix F regression fixture.
 
 The kernel-level equation is implemented, but the complete source model and geometry-to-load workflow are not.
 
@@ -89,38 +109,6 @@ The kernel-level equation is implemented, but the complete source model and geom
 
 - F-1: retain as a procedural reference only.
 - F-11: retain as an unresolved source-data discrepancy; not an accepted benchmark.
-- F-17: retain as a future model-extension target; not a direct benchmark for the current Bishop kernel.
+- F-17: retain as a source-audit target; its Appendix F table convention is not a direct benchmark for the current C-15 Bishop kernel. A separate Appendix F reproduction requires complete row transcription and resolution of the radius discrepancy.
 
 No USACE Appendix F example is currently accepted as an additional automated numerical benchmark for the existing GeoStability implementation.
-
-
-## Figure F-17 source-table reconciliation — 21 December 2026
-
-The page image for printed page F-28 was inspected directly (the figure is rotated in the PDF). This resolves an important issue that was not visible in the text extraction: **the F-17 table's Column 21 does not use the same pore-pressure resultant as the Appendix C Bishop equation C-15.**
-
-- Appendix C, Eq. C-15, defines the Bishop resistance term with `u b sec(alpha)` (the pore pressure acts over the inclined base length).
-- Figure F-17, Column 21, explicitly prints `c b + (W + p cos(beta) - u b) tan(phi)`, without `sec(alpha)`.
-- Appendix F's procedural Eq. F-4 likewise prints `u b`, without `sec(alpha)`.
-
-This is not a negligible display-rounding difference. For the first F-17 slice, the printed table gives approximately `b = 31 ft`, `W = 108 kips`, `u = 1.00 ksf`, `alpha = 53 deg`, `c = 0`, and `phi = 34 deg`. Using the Appendix F table expression gives:
-
-`(108 - 1.00 * 31) * tan(34 deg) = 51.94 kips`, which rounds to the printed Column 21 value of 52 kips.
-
-Using the Appendix C Eq. C-15 inclined-base resultant instead gives:
-
-`(108 - 1.00 * 31 * sec(53 deg)) * tan(34 deg) ≈ 37.9 kips`, which does not reproduce the printed value.
-
-GeoStability's Bishop kernel implements the Appendix C Eq. C-15 form, including `u b sec(alpha)`. It must not be changed to the Appendix F table's `u b` expression merely to force agreement with F-17. Doing so would silently change the governing formulation and invalidate the separately documented C-15 implementation.
-
-There is a second source-detail discrepancy to retain in the audit: Figure F-16 labels the circular radius as approximately 280 ft, while the F-17 summary calculation uses 281 ft. The published summary arithmetic is internally consistent with 281 ft:
-
-`1476 / (764 - 8363 / 281) = 2.010246...`.
-
-### F-17 disposition after page-image inspection
-
-F-17 is **not an accepted C-15 regression benchmark**. The mismatch between the table's pore-pressure term and Eq. C-15 is material and occurs in the source itself. The row-by-row F-17 table can be used as an audit of the Appendix F worked procedure only if its distinct `u b` convention is explicitly isolated as a separate formulation; it must not be fed into the C-15 kernel and represented as a direct reproduction. The radius difference (280 ft in Figure F-16 versus 281 ft in the summary calculation) also requires source clarification before any geometry-level reproduction.
-
-Primary references:
-
-- [USACE EM 1110-2-1902, Appendix C, Eq. C-15 and Appendix F, Figure F-17 (public PDF copy, printed page F-28)](https://www.civil.uwaterloo.ca/maknight/courses/EarthDams/US-Army/US%20Corps-slope%20stabilty.pdf#page=178).
-- [USACE official publication PDF](https://www.publications.usace.army.mil/Portals/76/Publications/EngineerManuals/EM-1110-2-1902.pdf).
