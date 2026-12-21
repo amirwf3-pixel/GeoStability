@@ -31,7 +31,7 @@ function test_janbu_simplified_fos()
     s.phi_deg(1) = 90;
     assert_error(@() janbu_simplified_fos(s));
 
-    fprintf('All Janbu Simplified tests passed.\n');
+    % Damping must not satisfy convergence while the unrelaxed residual is large.\n    s = struct('c_kPa', 0, 'phi_deg', 30, ...\n        'weight_kN_per_m', 100, 'slice_width_m', 2, ...\n        'alpha_deg', 30, 'pore_pressure_kPa', 0);\n    assert_error(@() janbu_simplified_fos(s, struct( ...\n        'initial_fos', 2, 'relaxation', 1e-8, ...\n        'max_iterations', 1, 'tolerance', 1e-6)));\n\n    fprintf('All Janbu Simplified tests passed.\\n');
 end
 
 function assert_error(callback)
