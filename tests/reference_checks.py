@@ -38,7 +38,16 @@ def bishop_residual(fos, cohesion, friction_deg, weight, width,
 
 def bishop_bisection(cohesion, friction_deg, weight, width,
                      alpha_deg, pore_pressure):
-    lo, hi = 0.01, 10.0
+    # Negative base inclinations impose F > -tan(alpha)*tan(phi) so that
+    # every Bishop m_alpha denominator remains positive during bracketing.
+    lower_guard = max(
+        (
+            -math.tan(math.radians(alpha)) * math.tan(math.radians(phi))
+            for alpha, phi in zip(alpha_deg, friction_deg)
+        ),
+        default=0.0,
+    )
+    lo, hi = max(0.01, lower_guard * (1.0 + 1e-8)), 10.0
     f_lo = bishop_residual(
         lo, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
     )
@@ -82,7 +91,16 @@ def janbu_residual(fos, cohesion, friction_deg, weight, width,
 
 def janbu_bisection(cohesion, friction_deg, weight, width,
                     alpha_deg, pore_pressure):
-    lo, hi = 0.01, 10.0
+    # Negative base inclinations impose F > -tan(alpha)*tan(phi) so that
+    # every Janbu n_alpha denominator remains positive during bracketing.
+    lower_guard = max(
+        (
+            -math.tan(math.radians(alpha)) * math.tan(math.radians(phi))
+            for alpha, phi in zip(alpha_deg, friction_deg)
+        ),
+        default=0.0,
+    )
+    lo, hi = max(0.01, lower_guard * (1.0 + 1e-8)), 10.0
     f_lo = janbu_residual(
         lo, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
     )
