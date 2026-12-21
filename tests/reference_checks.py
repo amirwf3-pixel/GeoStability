@@ -245,6 +245,34 @@ def rocscience_hand_calculation_1_bishop_reference():
     )
 
 
+def rocscience_hc1_cross_method_reference():
+    """Independent Ordinary and Janbu checks on the same HC #1 slice inputs."""
+    widths = [2.5] * 7
+    heights = [0.8, 2.3, 3.3, 3.9, 4.1, 3.6, 1.65]
+    alpha = [-9, 0.5, 9, 18.5, 28, 39, 52]
+    cohesion = [20.0] * 7
+    friction = [20.0] * 7
+    weights = [b * h * 20.0 for b, h in zip(widths, heights)]
+    base_lengths = [
+        b / math.cos(math.radians(a)) for b, a in zip(widths, alpha)
+    ]
+    driving = sum(
+        w * math.sin(math.radians(a)) for w, a in zip(weights, alpha)
+    )
+    ordinary_resisting = sum(
+        c * length + w * math.cos(math.radians(a))
+        * math.tan(math.radians(phi))
+        for c, length, w, a, phi in zip(
+            cohesion, base_lengths, weights, alpha, friction
+        )
+    )
+    ordinary = ordinary_resisting / driving
+    janbu = janbu_bisection(
+        cohesion, friction, weights, widths, alpha, [0.0] * 7
+    )
+    return ordinary, janbu
+
+
 def main():
     fellenius = fellenius_reference(0, 30, 100, 2, 30, 5)
     assert abs(fellenius - 0.884529946162075) < 1e-12
@@ -270,6 +298,9 @@ def main():
     hand_calc_bishop = rocscience_hand_calculation_1_bishop_reference()
     assert abs(hand_calc_bishop - 2.1129426616473954) < 1e-10
     assert abs(hand_calc_bishop - 2.113) <= 0.005
+    ordinary_hc1, janbu_hc1 = rocscience_hc1_cross_method_reference()
+    assert abs(ordinary_hc1 - 2.029039902754947) < 1e-10
+    assert abs(janbu_hc1 - 1.968622679577419) < 1e-10
     layer_areas, total_layered_area = layered_area_reference()
 
     print("Independent Python reference checks passed.")
@@ -278,6 +309,8 @@ def main():
     print(f"Janbu synthetic FoS:      {janbu:.12f}")
     print(f"ACADS 1(a) Bishop FoS:   {acads_bishop:.6f}")
     print(f"Rocscience HC #1 Bishop: {hand_calc_bishop:.9f}")
+    print(f"HC #1 slices, Ordinary:   {ordinary_hc1:.9f}")
+    print(f"HC #1 slices, Janbu:      {janbu_hc1:.9f}")
     print(f"Layered areas:           {layer_areas[0]:.6f}, {layer_areas[1]:.6f} m2")
     print(f"Total slice area:        {total_layered_area:.6f} m2")
 
