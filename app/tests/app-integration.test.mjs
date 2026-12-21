@@ -3,7 +3,7 @@
 
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { setupDom, sleep } from './dom-setup.mjs';
+import { setupDom, sleep, waitUntil } from './dom-setup.mjs';
 
 let dom;
 
@@ -14,7 +14,8 @@ before(async () => {
   dom.window.Element.prototype.scrollIntoView = () => {};
   await import('../js/ui/app.js');
   // The app may wait for DOMContentLoaded.
-  await sleep(30);
+  await waitUntil(() => document.getElementById('app-version').textContent.includes('core'),
+    { label: 'app boot' });
 });
 
 function panel(n) {
@@ -57,8 +58,7 @@ test('wizard navigation gates forward moves on validation', () => {
 
 test('run analysis renders the full results dashboard', async () => {
   document.getElementById('btn-run').click();
-  await sleep(150);
-  assert.equal(panel(4).hidden, false, 'navigated to results');
+  await waitUntil(() => panel(4).hidden === false, { label: 'results step' });
   const content = document.getElementById('results-content');
   assert.equal(content.hidden, false);
   assert.match(content.textContent, /Bishop Simplified/);
@@ -83,9 +83,8 @@ test('preset switching resets the run state', () => {
 
 test('adaptive search run completes and reports search statistics', async () => {
   document.getElementById('btn-run').click();
-  await sleep(400);
   const content = document.getElementById('results-content');
-  assert.equal(content.hidden, false);
+  await waitUntil(() => content.hidden === false, { label: 'adaptive results' });
   assert.match(content.textContent, /Critical search diagnostics/);
   assert.match(content.textContent, /Stopping reason/);
   assert.match(content.textContent, /Grid evaluations/);
@@ -98,9 +97,14 @@ test('invalid search grids are rejected before running', async () => {
   entries.value = '31, 31';
   entries.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   document.getElementById('btn-run').click();
-  await sleep(120);
+  // The summary may already be visible from live validation; wait for the
+  // run itself to finish (overlay cycle) before asserting its output.
+  assert.equal(document.getElementById('run-overlay').hidden, false,
+    'run overlay shown while validating');
+  await waitUntil(() => document.getElementById('run-overlay').hidden === true,
+    { label: 'run cycle finished' });
   const summary = document.getElementById('error-summary');
-  assert.equal(summary.hidden, false);
+  assert.equal(summary.hidden, false, 'validation summary shown');
   assert.match(document.getElementById('error-summary-list').textContent,
     /unique/i);
   assert.equal(document.getElementById('results-content').hidden, true);

@@ -41,3 +41,21 @@ export function setupDom() {
 export function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
+/** Poll until fn() is truthy; throws after timeout (slow-runner safe). */
+export async function waitUntil(fn, { timeout = 8000, interval = 20, label = 'condition' } = {}) {
+  const start = Date.now();
+  for (;;) {
+    let ok = false;
+    try {
+      ok = Boolean(fn());
+    } catch {
+      ok = false;
+    }
+    if (ok) return;
+    if (Date.now() - start > timeout) {
+      throw new Error(`Timed out after ${timeout}ms waiting for ${label}`);
+    }
+    await sleep(interval);
+  }
+}
