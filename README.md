@@ -99,8 +99,8 @@ Passing regression tests and solver-level published references does not establis
 - [x] Add hydrostatic water-table pore-pressure model.
 - [ ] Add seepage and external water-force models.
 - [ ] Extend to inclined/irregular stratigraphy.
-- [ ] Add further published benchmark cases and methods.
-- [ ] Publish a complete benchmark verification report.
+- [ ] Expand independent published cases, reconcile source discrepancies, and validate geometry/search workflows.
+- [x] Publish benchmark register and solver-level verification records.
 - [x] Publish the project showcase with a benchmark record.
 
 ## Contributing
