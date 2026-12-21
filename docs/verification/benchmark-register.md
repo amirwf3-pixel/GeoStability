@@ -121,3 +121,10 @@ A Scribd-hosted excerpt of the manual reports a Janbu Simplified result of 1.352
 5. Add the Pockoski–Duncan Problem #55 three-method case only after the piecewise-linear pore-pressure profile and compatible search protocol are implemented.
 
 All published values remain separate from synthetic unit tests. A benchmark is marked passed only after the executable inputs and method assumptions are independently reviewed.
+
+
+### Figure F-17 formulation discrepancy (page-image audit, 21 December 2026)
+
+Direct inspection of the rotated table image on printed page F-28 identified a material equation mismatch: Figure F-17 Column 21 and Appendix F Eq. F-4 use `u b`, whereas Appendix C Eq. C-15 uses `u b sec(alpha)` for the inclined-base pore-pressure resultant. For the first F-17 slice (`b = 31 ft`, `W = 108 kips`, `u = 1.00 ksf`, `alpha = 53 deg`, `phi = 34 deg`), the Appendix F expression gives 51.94 kips (printed as 52); the C-15 expression gives approximately 37.9 kips. GeoStability implements C-15 and must not be modified to match the Appendix F table by dropping `sec(alpha)`. Figure F-16 also labels the circle radius as 280 ft, while the F-17 summary arithmetic uses 281 ft.
+
+**Benchmark decision:** F-17 remains excluded from the C-15 regression suite. It is not a valid direct benchmark for the current kernel unless USACE source clarification establishes which formulation and radius are intended. See `usace-appendix-f-bishop-audit.md` for the worked comparison and references.
