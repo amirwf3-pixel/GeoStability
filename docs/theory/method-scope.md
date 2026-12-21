@@ -18,7 +18,7 @@ The function src/plot_slope_stability.m plots the ground profile, sliding mass, 
 
 The function src/search_circular_fos.m samples circle centres along the upward normal to a fixed entry/exit chord. For each supplied centre offset, it constructs the circle, generates slices, evaluates the selected method, and retains valid results. Invalid geometry and solver failures are recorded as rejected candidates.
 
-The minimum returned FoS is only the minimum among the valid candidates in the supplied one-dimensional offset grid for the fixed entry/exit pair. It is not a global critical-surface search: entry and exit points are fixed, only one centre parameter is sampled, and no refinement or proof of global optimality is performed.
+The function src/search_critical_circular_fos.m extends this approach to a finite grid of entry coordinates, exit coordinates, and centre offsets. The minimum returned FoS is only the best candidate in that supplied grid. It is not a proof of global criticality: no continuous optimization, adaptive refinement, or proof of global optimality is performed.
 
 ## Ordinary / Fellenius method
 
