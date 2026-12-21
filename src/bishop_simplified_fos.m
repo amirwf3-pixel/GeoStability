@@ -104,6 +104,11 @@ function result = bishop_simplified_fos(slices, options)
         error('GeoStability:InvalidPorePressure', 'Pore pressure must be non-negative; suction is outside scope.');
     end
 
+    if isfield(slices, 'surface_load_angle_deg')
+        error('GeoStability:RenamedSliceTopInclination', ...
+            ['surface_load_angle_deg is ambiguous and unsupported; use ' ...
+             'slice_top_inclination_deg for the signed inclination of the slice top.']);
+    end
     load_fields = {'surface_load_kN_per_m', 'slice_top_inclination_deg', ...
                    'surface_load_moment_kN', 'slip_radius_m'};
     present = false(size(load_fields));
