@@ -74,7 +74,7 @@ main { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
 .section-heading { max-width: 670px; margin-bottom: 30px; }
 .section-heading h2, .verification h2 { margin: 11px 0 12px; font-size: clamp(27px, 3vw, 38px); line-height: 1.15; letter-spacing: -.04em; }
 .section-heading p:not(.eyebrow), .verification-copy p:not(.eyebrow) { color: var(--muted); font-size: 14px; max-width: 620px; }
-.method-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+.method-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
 .method-card { padding: 26px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .method-featured { border-color: rgba(119,215,189,.42); background: linear-gradient(145deg, #1a303a, #172235 65%); }
 .card-index { color: var(--soft); font: 10px ui-monospace, monospace; letter-spacing: .12em; }
