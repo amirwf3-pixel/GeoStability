@@ -16,6 +16,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Janbu Simplified FoS kernel | Implemented; iterative; optional external correction factor |
 | Homogeneous and horizontal-layer circular geometry to slices | Implemented |
 | Horizontal layered soil units and slice-weight partition | Implemented |
+| Hydrostatic water-table base pore pressure | Implemented |
 | Piecewise-linear ground profile | Supported |
 | Exact circular-arc and ground-profile slice area | Implemented |
 | Sampled circular candidates for fixed entry/exit points | Implemented |
@@ -24,7 +25,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
 | Inclined/irregular stratigraphy | Planned |
-| Groundwater surface and seepage model | Planned |
+| Seepage and external water forces | Planned |
 | Full critical circular slip-surface search | Planned |
 | Broader published benchmark suite | Planned |
 | Browser-based analysis interface | Planned |
@@ -35,7 +36,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
 - **Janbu Simplified:** satisfies vertical slice force equilibrium and overall horizontal force equilibrium, but not overall moment equilibrium. The implicit uncorrected FoS is solved iteratively; an optional externally supplied correction factor is applied only after convergence.
 
-The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, and a lower circular slip arc. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
+The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, a lower circular slip arc, and hydrostatic water-table pore pressure. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
 
 See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
 
@@ -70,7 +71,7 @@ All three checks run automatically on pushes and pull requests to main. The plot
 
 ## Engineering integrity
 
-The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. It does not validate global critical-surface search. The current geometry builder does not model inclined/irregular stratigraphy or groundwater flow, external water forces, surcharge, or tension cut-offs.
+The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. It does not validate global critical-surface search. The current geometry builder does not model inclined/irregular stratigraphy, seepage, or external water forces, external water forces, surcharge, or tension cut-offs.
 
 Passing one benchmark and unit tests does not establish engineering suitability. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
 
