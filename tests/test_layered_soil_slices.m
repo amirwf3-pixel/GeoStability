@@ -46,20 +46,25 @@ function test_layered_soil_slices()
     assert(janbu.factor_of_safety > 0);
 
     % Hydrostatic pressure is checked on a separate submerged-base case.
-    water_ground = struct('x_m', [0, 20, 40, 60, 80], ...
-                          'y_m', [30, 30, 30, 30, 30]);
-    water_circle = struct('center_x_m', 40, 'center_y_m', 60, ...
-        'radius_m', sqrt(1300), 'x_entry_m', 20, 'x_exit_m', 60);
+    water_ground = struct('x_m', [0, 20, 60, 80], ...
+                          'y_m', [30, 30, 35, 35]);
+    water_center_x = 25;
+    water_center_y = ((60-water_center_x)^2 + 35^2 - ...
+        (20-water_center_x)^2 - 30^2) / (2*(35-30));
+    water_radius = sqrt((20-water_center_x)^2 + (30-water_center_y)^2);
+    water_circle = struct('center_x_m', water_center_x, ...
+        'center_y_m', water_center_y, 'radius_m', water_radius, ...
+        'x_entry_m', 20, 'x_exit_m', 60);
     water_soil = struct('gamma_kN_m3', 20, 'c_kPa', 3, ...
         'phi_deg', 25, 'pore_pressure_kPa', 0);
     dry_model = build_circular_slices(water_ground, water_circle, ...
         water_soil, 10, -1);
     wet_soil = water_soil;
-    wet_soil.water_table_y_m = 27;
+    wet_soil.water_table_y_m = 30;
     wet_soil.water_unit_weight_kN_m3 = 9.81;
     wet_model = build_circular_slices(water_ground, water_circle, ...
         wet_soil, 10, -1);
-    expected_u = 9.81 .* max(0, 27 - dry_model.geometry.base_midpoint_y_m);
+    expected_u = 9.81 .* max(0, 30 - dry_model.geometry.base_midpoint_y_m);
     assert(max(abs(wet_model.bishop.pore_pressure_kPa - expected_u)) < 1e-10);
     dry_bishop = bishop_simplified_fos(dry_model.bishop);
     wet_bishop = bishop_simplified_fos(wet_model.bishop);
