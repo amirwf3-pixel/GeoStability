@@ -80,7 +80,7 @@ Passing one benchmark and unit tests does not establish engineering suitability.
 - [x] Implement Bishop Simplified kernel and iterative tests.
 - [x] Implement Janbu Simplified kernel and iterative tests.
 - [x] Add independent Python reference checks.
-- [x] Build homogeneous circular geometry-to-slice generator.
+- [x] Build homogeneous and horizontal-layer circular geometry-to-slice generator.
 - [x] Add sampled fixed-entry/exit circular candidate search.
 - [x] Add finite entry/exit/centre-offset grid search.
 - [x] Verify Bishop fixed-circle result against ACADS 1(a) / Slide2.
