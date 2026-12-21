@@ -32,14 +32,14 @@ The manual reports a nine-slice example with a factor of safety of 2.01. The pri
 
 - Slice resistance includes the external surface-load component p cos β as well as pore pressure u.
 - The external load also has horizontal and vertical moment arms, producing a moment Mₚ about the centre of the circular surface.
-- The pore-pressure distribution is derived from the piezometric height hₚ; it is not represented by a single horizontal water-table elevation.
+- The pore-pressure distribution is derived from the piezometric height hₚ; it is not represented by a single horizontal water-table elevation. The printed table's `u b` resultant also differs from the C-15 inclined-base resultant.
 - Slices 4–9 contain both embankment and foundation portions for weight calculation. The manual assigns base strength according to whether the slice base lies in the embankment or foundation.
 
-The governing expression shown by the manual is:
+**Equation-form caution:** the printed Figure F-17 table (Column 21) and Appendix F procedure use `u b`, not `u b sec(alpha)`. This differs materially from Appendix C Eq. C-15, which uses the inclined-base resultant `u b sec(alpha)`. The row calculation and the Appendix C equation must therefore not be treated as one internally consistent formulation. The printed table expression is transcribed below for audit only:
 
 \[
 F = \frac{\displaystyle\sum_i
-\frac{c'_i b_i + (W_i + p_i\cos\beta_i - u_i b_i\sec\alpha_i)\tan\phi'_i}
+\frac{c'_i b_i + (W_i + p_i\cos\beta_i - u_i b_i)\tan\phi'_i}
 {m_{\alpha,i}}}
 {\displaystyle\sum_i W_i\sin\alpha_i - \frac{\sum_i M_{p,i}}{R}}
 \]
@@ -67,7 +67,7 @@ Substitution gives:
 F=\frac{1476}{764-8363/281}=2.01024617\approx2.01.
 \]
 
-The arithmetic of the published summary equation is internally consistent to the reported precision.
+The arithmetic of the published summary totals is internally consistent to the reported precision. This does not resolve the row-equation discrepancy: the table's Column 21 convention differs from C-15, so the aggregate total cannot be used to certify a C-15 row-by-row reproduction.
 
 ### Why F-17 is not a direct regression for the current kernel
 
