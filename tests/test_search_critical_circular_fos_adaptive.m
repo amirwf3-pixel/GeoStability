@@ -24,7 +24,8 @@ function test_search_critical_circular_fos_adaptive()
     assert(result.refinement_history(1).level == 0);
     assert(result.minimum_sampled_factor_of_safety <= ...
         result.initial_minimum_sampled_factor_of_safety + 1e-12);
-    assert(result.evaluated_grid_count <= settings.max_candidates);
+    assert(result.final_grid_combination_count <= settings.max_candidates);
+    assert(result.cumulative_grid_evaluations >= result.final_grid_combination_count);
     assert(result.valid_candidate_count > 0);
     assert(result.best_candidate.entry_x_m >= min(settings.entry_x_m));
     assert(result.best_candidate.entry_x_m <= max(settings.entry_x_m));
@@ -52,7 +53,7 @@ function test_search_critical_circular_fos_adaptive()
     assert(budget_result.refinement_levels_completed == 0);
     assert(strcmp(budget_result.stopping_reason, ...
         'maximum_candidate_budget_reached'));
-    assert(budget_result.evaluated_grid_count <= 30);
+    assert(budget_result.final_grid_combination_count <= 30);
 
     invalid = settings;
     invalid.refine_top_n = 0;
