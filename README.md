@@ -11,7 +11,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Capability | Status |
 |---|---|
 | Ordinary / Fellenius FoS kernel | Implemented |
-| Same-circle comparison of both methods | Implemented |
+| Same-circle comparison of all three methods | Implemented |
 | Bishop Simplified FoS kernel | Implemented; iterative |
 | Janbu Simplified FoS kernel | Implemented; iterative; optional external correction factor |
 | Homogeneous circular slip geometry to slices | Implemented |
