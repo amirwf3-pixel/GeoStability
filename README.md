@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous and horizontal-layer circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. Six solver-level comparisons against published slice calculations now cover all three methods; ACADS 1(a) additionally verifies one fixed circular surface through the geometry pipeline. Global critical-surface optimization, inclined/irregular stratigraphy, and broader independent benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous and horizontal-layer circular geometry generation, and sampled plus bounded adaptive circular-candidate search are implemented. Six solver-level comparisons against published slice calculations now cover all three methods; ACADS 1(a) additionally verifies one fixed circular surface through the geometry pipeline. Global critical-surface optimization, inclined/irregular stratigraphy, and broader independent benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
 
 ## Current capabilities
 
@@ -21,6 +21,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Exact circular-arc and ground-profile slice area | Implemented |
 | Sampled circular candidates for fixed entry/exit points | Implemented |
 | Three-parameter entry/exit/centre grid search | Implemented; finite grid only |
+| Bounded adaptive refinement of the three-parameter grid | Implemented; explicit bounds and candidate budget |
 | ACADS 1(a) Bishop fixed-circle geometry + solver verification | Passed |
 | Rocscience Hand Calculation #1 Bishop slice benchmark | Passed |
 | U.S. Bureau of Mines Fellenius slice benchmarks (2 cases) | Passed with source-precision caveats |
@@ -29,7 +30,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Independent Python numerical cross-checks | Passing |
 | Inclined/irregular stratigraphy | Planned |
 | Geometry-derived seepage and external water/surcharge forces | Planned |
-| Full critical circular slip-surface search | Planned |
+| Continuous/global critical-surface optimization | Planned |
 | Broader independent benchmark coverage and source reconciliation | In progress |
 | Browser-based analysis interface | Planned |
 
@@ -39,11 +40,11 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
 - **Janbu Simplified:** satisfies vertical slice force equilibrium and overall horizontal force equilibrium, but not overall moment equilibrium. The implicit uncorrected FoS is solved iteratively; an optional externally supplied correction factor is applied only after convergence.
 
-The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, a lower circular slip arc, and hydrostatic water-table pore pressure. The Bishop slice kernel additionally accepts prescribed external surface-load resultants, load inclinations, signed external moments, and slip-circle radius; the geometry workflow does not yet derive these actions from surcharge or surface-water geometry. The water table must remain at or below the ground surface across the analysed interval; ponded water and seepage faces are not modelled. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
+The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, a lower circular slip arc, and hydrostatic water-table pore pressure. The Bishop slice kernel additionally accepts prescribed external surface-load resultants, load inclinations, signed external moments, and slip-circle radius; the geometry workflow does not yet derive these actions from surcharge or surface-water geometry. The water table must remain at or below the ground surface across the analysed interval; ponded water and seepage faces are not modelled. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The adaptive routine inserts midpoints around top candidates within explicit bounds and a per-level candidate budget. The minimum is still only the best candidate in a bounded finite grid, not a guaranteed global critical factor of safety. See the [adaptive-search method note](docs/theory/adaptive-search.md).
 
 Project site: https://amirwf3-pixel.github.io/GeoStability/
 
-See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [published benchmark register](docs/verification/benchmark-register.md). Detailed records: [ACADS 1(a) Bishop](docs/verification/acads-1a-bishop.md), [Rocscience Hand Calculation #1 Bishop](docs/verification/rocscience-hand-calculation-1-bishop.md), [Bureau of Mines Site 1 Fellenius/Janbu](docs/verification/bureau-mines-site1-fellenius-janbu.md), and [Bureau of Mines Example 2 Fellenius/Janbu](docs/verification/bureau-mines-example2-deep-fellenius-janbu.md).
+See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), [adaptive-search method note](docs/theory/adaptive-search.md), and [published benchmark register](docs/verification/benchmark-register.md). Detailed records: [ACADS 1(a) Bishop](docs/verification/acads-1a-bishop.md), [Rocscience Hand Calculation #1 Bishop](docs/verification/rocscience-hand-calculation-1-bishop.md), [Bureau of Mines Site 1 Fellenius/Janbu](docs/verification/bureau-mines-site1-fellenius-janbu.md), and [Bureau of Mines Example 2 Fellenius/Janbu](docs/verification/bureau-mines-example2-deep-fellenius-janbu.md).
 
 ## Technology
 
@@ -92,6 +93,7 @@ Passing regression tests and solver-level published references does not establis
 - [x] Build homogeneous and horizontal-layer circular geometry-to-slice generator.
 - [x] Add sampled fixed-entry/exit circular candidate search.
 - [x] Add finite entry/exit/centre-offset grid search.
+- [x] Add bounded adaptive midpoint refinement of the circular candidate grid.
 - [x] Verify Bishop fixed-circle geometry and solver against ACADS 1(a) / Slide2.
 - [x] Add published slice-level solver references for Bishop, Fellenius, and Janbu.
 - [ ] Expand to a robust global critical-surface search.
