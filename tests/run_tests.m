@@ -8,5 +8,6 @@ function run_tests()
     test_build_circular_slices();
     test_search_circular_fos();
     test_acads_1a_bishop_benchmark();
+    test_analyze_circular_slip();
     fprintf('GeoStability test suite passed.\n');
 end
