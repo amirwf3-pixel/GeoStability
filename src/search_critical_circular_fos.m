@@ -10,7 +10,7 @@ function result = search_critical_circular_fos(ground, soil, settings)
 %
 %   Optional: bishop_options and janbu_options passed to their solvers.
 %
-%   Every entry/exit pair is evaluated by search_circular_fos. The minimum
+%   Every entry/exit pair is evaluated by search_circular_fos using the selected method. The minimum
 %   is the best valid candidate in the supplied finite grid only. It is not
 %   a proof of global criticality; refine the grid and expand the search
 %   domain before relying on the result.
