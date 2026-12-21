@@ -16,8 +16,10 @@ jobs:
       - name: Install GNU Octave
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y octave
+          sudo apt-get install --no-install-recommends -y octave gnuplot-nox
       - name: Run MATLAB-compatible tests
         run: octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
       - name: Run independent Python reference checks
         run: python3 tests/reference_checks.py
+      - name: Run headless plotting smoke test
+        run: octave --no-gui --quiet --eval "graphics_toolkit('gnuplot'); addpath('src'); addpath('tests'); test_plot_slope_stability"
