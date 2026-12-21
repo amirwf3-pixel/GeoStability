@@ -3,8 +3,7 @@ function run_tests()
     root = fileparts(fileparts(mfilename('fullpath')));
     addpath(fullfile(root, 'src'));
     addpath(fullfile(root, 'tests'));
-
     test_fellenius_fos();
-
+    test_bishop_simplified_fos();
     fprintf('GeoStability test suite passed.\n');
 end
