@@ -59,7 +59,7 @@ function test_search_critical_circular_fos_adaptive()
     assert_error(@() search_critical_circular_fos_adaptive( ...
         ground, soil, invalid));
 
-    fprintf('All adaptive critical circular search tests passed.\\n');
+    fprintf('All adaptive critical circular search tests passed.\n');
 end
 
 function assert_error(callback)
