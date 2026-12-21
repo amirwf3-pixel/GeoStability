@@ -21,7 +21,10 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Exact circular-arc and ground-profile slice area | Implemented |
 | Sampled circular candidates for fixed entry/exit points | Implemented |
 | Three-parameter entry/exit/centre grid search | Implemented; finite grid only |
-| ACADS 1(a) Bishop fixed-circle geometry + solver verification | Passed |\n| Rocscience Hand Calculation #1 Bishop slice benchmark | Passed |\n| U.S. Bureau of Mines Fellenius slice benchmarks (2 cases) | Passed with source-precision caveats |\n| U.S. Bureau of Mines Janbu Simplified slice benchmarks (2 cases) | Passed with source-precision caveats |
+| ACADS 1(a) Bishop fixed-circle geometry + solver verification | Passed |
+| Rocscience Hand Calculation #1 Bishop slice benchmark | Passed |
+| U.S. Bureau of Mines Fellenius slice benchmarks (2 cases) | Passed with source-precision caveats |
+| U.S. Bureau of Mines Janbu Simplified slice benchmarks (2 cases) | Passed with source-precision caveats |
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
 | Inclined/irregular stratigraphy | Planned |
@@ -89,7 +92,8 @@ Passing regression tests and solver-level published references does not establis
 - [x] Build homogeneous and horizontal-layer circular geometry-to-slice generator.
 - [x] Add sampled fixed-entry/exit circular candidate search.
 - [x] Add finite entry/exit/centre-offset grid search.
-- [x] Verify Bishop fixed-circle geometry and solver against ACADS 1(a) / Slide2.\n- [x] Add published slice-level solver references for Bishop, Fellenius, and Janbu.
+- [x] Verify Bishop fixed-circle geometry and solver against ACADS 1(a) / Slide2.
+- [x] Add published slice-level solver references for Bishop, Fellenius, and Janbu.
 - [ ] Expand to a robust global critical-surface search.
 - [x] Add horizontal layered soil profiles and exact area partition.
 - [x] Add hydrostatic water-table pore-pressure model.
