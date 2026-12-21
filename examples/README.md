@@ -6,5 +6,6 @@
 - circular_search_demo.m: sampled fixed-entry/exit circle-centre search.
 - acads_1a_bishop_benchmark.m: published fixed-circle verification case.
 - plot_acads_1a_result.m: plot the benchmark ground profile, slip arc, and slices.
+- compare_acads_1a_methods.m: compare Ordinary/Fellenius and Bishop on the same benchmark circle.
 
 Synthetic examples are not published engineering benchmarks. Examples must be reproducible and must not imply design approval.
