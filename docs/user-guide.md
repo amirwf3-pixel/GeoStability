@@ -84,9 +84,12 @@ The builder may create more slices than requested when the ground profile contai
 
 The Bishop slice solver accepts external actions only when all four fields are supplied. These are prescribed slice-level resultants; the geometry builder does not calculate loads or moment arms from surcharge or surface-water geometry. Positive external moment is subtracted from the driving term, following USACE EM 1110-2-1902 Eq. C-15.
 
-    model.bishop.surface_load_kN_per_m = [0, 20, 0];
-    model.bishop.surface_load_angle_deg = [0, 0, 0];
-    model.bishop.surface_load_moment_kN = [0, 5, 0];
+    n = numel(model.bishop.slice_width_m);
+    model.bishop.surface_load_kN_per_m = zeros(1, n);
+    model.bishop.surface_load_angle_deg = zeros(1, n);
+    model.bishop.surface_load_moment_kN = zeros(1, n);
+    model.bishop.surface_load_kN_per_m(1) = 20;
+    model.bishop.surface_load_moment_kN(1) = 5;
     model.bishop.slip_radius_m = circle.radius_m;
     bishop = bishop_simplified_fos(model.bishop);
 
