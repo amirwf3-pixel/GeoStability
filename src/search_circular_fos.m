@@ -61,9 +61,10 @@ function result = search_circular_fos(ground, entry_exit, soil, settings)
 
     method = settings.method;
     if ~ischar(method) || ...
-            ~(strcmpi(method, 'bishop') || strcmpi(method, 'fellenius'))
+            ~(strcmpi(method, 'bishop') || strcmpi(method, 'fellenius') || ...
+              strcmpi(method, 'janbu'))
         error('GeoStability:InvalidMethod', ...
-              'method must be ''bishop'' or ''fellenius''.');
+              'method must be ''bishop'', ''fellenius'', or ''janbu''.');
     end
     if ~isnumeric(settings.n_slices) || ~isscalar(settings.n_slices) || ...
             ~isfinite(settings.n_slices) || settings.n_slices < 2 || ...
@@ -130,8 +131,15 @@ function result = search_circular_fos(ground, entry_exit, soil, settings)
                 else
                     solver_result = bishop_simplified_fos(model.bishop);
                 end
-            else
+            elseif strcmpi(method, 'fellenius')
                 solver_result = fellenius_fos(model.fellenius);
+            else
+                if isfield(settings, 'janbu_options')
+                    solver_result = janbu_simplified_fos( ...
+                        model.janbu, settings.janbu_options);
+                else
+                    solver_result = janbu_simplified_fos(model.janbu);
+                end
             end
 
             candidate = struct( ...
