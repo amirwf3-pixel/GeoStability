@@ -85,7 +85,9 @@ Passing one benchmark and unit tests does not establish engineering suitability.
 - [x] Add finite entry/exit/centre-offset grid search.
 - [x] Verify Bishop fixed-circle result against ACADS 1(a) / Slide2.
 - [ ] Expand to a robust global critical-surface search.
-- [x] Add horizontal layered soil profiles and exact area partition.\n- [ ] Add groundwater surface and seepage models.\n- [ ] Extend to inclined/irregular stratigraphy.
+- [x] Add horizontal layered soil profiles and exact area partition.
+- [ ] Add groundwater surface and seepage models.
+- [ ] Extend to inclined/irregular stratigraphy.
 - [ ] Add further published benchmark cases and methods.
 - [ ] Publish a complete benchmark verification report.
 - [ ] Build a browser-based project showcase.
