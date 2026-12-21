@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. The Bishop kernel and geometry pipeline pass an ACADS 1(a) fixed-circle verification against the published Slide2 result. Global critical-surface search, layered stratigraphy, and broader benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous and horizontal-layer circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. The Bishop kernel and geometry pipeline pass an ACADS 1(a) fixed-circle verification against the published Slide2 result. Global critical-surface search, layered stratigraphy, and broader benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
 
 ## Current capabilities
 
@@ -15,6 +15,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Bishop Simplified FoS kernel | Implemented; iterative |
 | Janbu Simplified FoS kernel | Implemented; iterative; optional external correction factor |
 | Homogeneous circular slip geometry to slices | Implemented |
+| Horizontal layered soil units and slice-weight partition | Implemented |
 | Piecewise-linear ground profile | Supported |
 | Exact circular-arc and ground-profile slice area | Implemented |
 | Sampled circular candidates for fixed entry/exit points | Implemented |
@@ -22,7 +23,8 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | ACADS 1(a) Bishop fixed-circle verification | Passed |
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
-| Layered soil and groundwater model | Planned |
+| Inclined/irregular stratigraphy | Planned |
+| Groundwater surface and seepage model | Planned |
 | Full critical circular slip-surface search | Planned |
 | Broader published benchmark suite | Planned |
 | Browser-based analysis interface | Planned |
@@ -33,7 +35,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
 - **Janbu Simplified:** satisfies vertical slice force equilibrium and overall horizontal force equilibrium, but not overall moment equilibrium. The implicit uncorrected FoS is solved iteratively; an optional externally supplied correction factor is applied only after convergence.
 
-The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
+The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, and a lower circular slip arc. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
 
 See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
 
@@ -67,7 +69,7 @@ Both checks run automatically on pushes and pull requests to main.
 
 ## Engineering integrity
 
-The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. It does not validate global critical-surface search. The current geometry builder does not model stratigraphy, groundwater flow, external water forces, surcharge, or tension cut-offs.
+The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. It does not validate global critical-surface search. The current geometry builder does not model inclined/irregular stratigraphy or groundwater flow, external water forces, surcharge, or tension cut-offs.
 
 Passing one benchmark and unit tests does not establish engineering suitability. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
 
@@ -83,7 +85,7 @@ Passing one benchmark and unit tests does not establish engineering suitability.
 - [x] Add finite entry/exit/centre-offset grid search.
 - [x] Verify Bishop fixed-circle result against ACADS 1(a) / Slide2.
 - [ ] Expand to a robust global critical-surface search.
-- [ ] Add layered soil and groundwater profile models.
+- [x] Add horizontal layered soil profiles and exact area partition.\n- [ ] Add groundwater surface and seepage models.\n- [ ] Extend to inclined/irregular stratigraphy.
 - [ ] Add further published benchmark cases and methods.
 - [ ] Publish a complete benchmark verification report.
 - [ ] Build a browser-based project showcase.
