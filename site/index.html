@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GeoStability is an open-source MATLAB and GNU Octave toolkit for transparent 2D geotechnical slope stability analysis.">
+  <meta name="theme-color" content="#101827">
+  <title>GeoStability — Slope Stability Analysis</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="GeoStability home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" role="img">
+          <path d="M4 28 13 8l7 12 5-7 7 15H4Z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M7 28c6-11 17-11 23 0" fill="none" stroke="#77d7bd" stroke-width="2"/>
+        </svg>
+      </span>
+      <span>GeoStability</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#methods">Methods</a>
+      <a href="#verification">Verification</a>
+      <a href="#scope">Scope</a>
+      <a class="nav-source" href="https://github.com/amirwf3-pixel/GeoStability">Source code ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">GEOTECHNICAL ENGINEERING / 2D LIMIT EQUILIBRIUM</p>
+        <h1>Make slope stability calculations <span>transparent.</span></h1>
+        <p class="hero-lead">An open-source MATLAB-compatible toolkit for slice-based slope stability analysis, built to expose the equations, assumptions, and numerical checks behind every factor of safety.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="https://github.com/amirwf3-pixel/GeoStability">Explore repository <span aria-hidden="true">↗</span></a>
+          <a class="button button-secondary" href="verification/">View benchmark report</a>
+        </div>
+        <div class="hero-meta">
+          <span><i class="status-dot"></i> Active research prototype</span>
+          <span>MATLAB / GNU Octave</span>
+          <span>MIT License</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-label">CIRCULAR FAILURE MECHANISM</div>
+        <svg viewBox="0 0 620 390" role="img" aria-labelledby="slope-title slope-desc">
+          <title id="slope-title">Slope cross-section with a circular slip surface</title>
+          <desc id="slope-desc">A sloping soil mass divided into vertical slices, with a circular failure arc below the ground surface.</desc>
+          <defs>
+            <linearGradient id="soil-fill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#34445a"/>
+              <stop offset="1" stop-color="#1b2b40"/>
+            </linearGradient>
+            <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+              <path d="M28 0H0V28" fill="none" stroke="#26364a" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="620" height="390" rx="14" fill="url(#grid)"/>
+          <path d="M44 278H176L354 118H568V340H44Z" fill="url(#soil-fill)" stroke="#8fa1b6" stroke-width="2"/>
+          <path d="M44 278H176L354 118H568" fill="none" stroke="#d7e1eb" stroke-width="3"/>
+          <path d="M176 278L354 118" fill="none" stroke="#a8bacd" stroke-width="1.5" stroke-dasharray="5 6"/>
+          <g stroke="#8296ad" stroke-width="1" opacity=".8">
+            <path d="M198 258V340M222 237V340M246 216V340M270 194V340M294 172V340M318 151V340M342 129V340"/>
+          </g>
+          <path d="M78 278C110 188 214 139 331 157C421 171 478 233 501 340" fill="none" stroke="#77d7bd" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M78 278C110 188 214 139 331 157C421 171 478 233 501 340L78 340Z" fill="#77d7bd" opacity=".07"/>
+          <circle cx="296" cy="79" r="5" fill="#ffbe72"/>
+          <path d="M296 79L315 50" stroke="#ffbe72" stroke-width="1.5"/>
+          <text x="322" y="47" fill="#ffcf96" font-size="12" font-family="ui-monospace, monospace">CIRCLE CENTRE</text>
+          <text x="82" y="312" fill="#77d7bd" font-size="12" font-family="ui-monospace, monospace">SLIP ARC</text>
+          <text x="390" y="102" fill="#d7e1eb" font-size="12" font-family="ui-monospace, monospace">GROUND PROFILE</text>
+          <path d="M78 278L78 340M501 340V278" stroke="#77d7bd" stroke-width="1" stroke-dasharray="3 5" opacity=".65"/>
+          <text x="44" y="366" fill="#71859d" font-size="10" font-family="ui-monospace, monospace">SCHEMATIC — NOT A DESIGN MODEL</text>
+        </svg>
+        <div class="visual-caption"><span>01 / Geometry</span><span>02 / Slice forces</span><span>03 / Factor of safety</span></div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Project highlights">
+      <div><strong>2</strong><span>Limit-equilibrium methods</span></div>
+      <div><strong>2D</strong><span>Slice-based analysis</span></div>
+      <div><strong>0.987</strong><span>ACADS 1(a) reference FoS</span></div>
+      <div><strong>100%</strong><span>Free toolchain</span></div>
+    </section>
+
+    <section class="section" id="methods">
+      <div class="section-heading">
+        <p class="eyebrow">CALCULATION ENGINE</p>
+        <h2>Two methods. Explicit assumptions.</h2>
+        <p>Each solver returns per-slice terms and diagnostics instead of hiding the calculation behind a single number.</p>
+      </div>
+      <div class="method-grid">
+        <article class="method-card">
+          <div class="card-index">METHOD 01</div>
+          <h3>Ordinary / Fellenius</h3>
+          <p>Direct factor-of-safety evaluation with interslice forces neglected. Negative effective normal forces are reported, not silently clamped.</p>
+          <div class="method-tags"><span>Explicit equation</span><span>Per-slice diagnostics</span></div>
+        </article>
+        <article class="method-card method-featured">
+          <div class="card-index">METHOD 02</div>
+          <h3>Bishop Simplified</h3>
+          <p>Implicit factor-of-safety solution using fixed-point iteration, configurable tolerance, iteration limits, and convergence diagnostics.</p>
+          <div class="method-tags"><span>Iterative solver</span><span>Residual reporting</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="verification" id="verification">
+      <div class="verification-copy">
+        <p class="eyebrow">NUMERICAL VERIFICATION</p>
+        <h2>Reproducing ACADS 1(a).</h2>
+        <p>The homogeneous-slope benchmark uses the published ground profile, strength parameters, and a reported Bishop circular surface. The rounded published circle is reconstructed to intersect the supplied ground coordinates exactly.</p>
+        <a class="text-link" href="verification/">Read the full verification record <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="verification-result">
+        <div class="result-label">BISHOP SIMPLIFIED / FIXED CIRCLE</div>
+        <div class="result-value">0.987236</div>
+        <div class="result-compare"><span>Published Slide2</span><strong>0.987</strong></div>
+        <div class="result-delta"><i></i> 0.024% absolute relative difference</div>
+        <div class="result-footnote">11 generated slices · GNU Octave CI · Independent Python bisection check</div>
+      </div>
+    </section>
+
+    <section class="section" id="scope">
+      <div class="section-heading">
+        <p class="eyebrow">MODEL SCOPE</p>
+        <h2>What is implemented — and what is not.</h2>
+        <p>Engineering integrity requires clear limits. This prototype does not present an incomplete model as a complete design workflow.</p>
+      </div>
+      <div class="scope-grid">
+        <div class="scope-column">
+          <h3><span class="scope-icon scope-yes">✓</span> Implemented</h3>
+          <ul>
+            <li>Homogeneous soil unit</li>
+            <li>Piecewise-linear ground profile</li>
+            <li>Analytical circular-arc slice areas</li>
+            <li>Ordinary and Bishop FoS kernels</li>
+            <li>Sampled entry/exit/centre grid</li>
+            <li>Automated Octave and Python checks</li>
+          </ul>
+        </div>
+        <div class="scope-column">
+          <h3><span class="scope-icon scope-next">→</span> Still in development</h3>
+          <ul>
+            <li>Layered soil stratigraphy</li>
+            <li>Groundwater surface and seepage</li>
+            <li>Adaptive global critical-surface search</li>
+            <li>Janbu and rigorous methods</li>
+            <li>Seismic loading and reinforcement</li>
+            <li>Published benchmark suite expansion</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="integrity-note">
+      <div class="integrity-symbol" aria-hidden="true">!</div>
+      <div>
+        <h2>Research software — not a design approval tool.</h2>
+        <p>Passing regression tests and one published fixed-circle benchmark does not establish certification, code compliance, or construction readiness. Project-specific geotechnical investigation, engineering judgement, and independent review remain essential.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="./"><span class="brand-mark">G</span><span>GeoStability</span></a>
+    <span>Open engineering software · MIT License</span>
+    <a href="https://github.com/amirwf3-pixel/GeoStability">GitHub repository ↗</a>
+  </footer>
+</body>
+</html>
