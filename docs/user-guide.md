@@ -82,7 +82,7 @@ The builder may create more slices than requested when the ground profile contai
 
 ## 6. Prescribe Bishop external loads
 
-The Bishop slice solver accepts external actions only when all four fields are supplied. These are prescribed slice-level resultants; the geometry builder does not calculate loads or moment arms from surcharge or surface-water geometry. Positive external moment is subtracted from the driving term, following USACE EM 1110-2-1902 Eq. C-15.
+The Bishop slice solver accepts external actions only when all four fields are supplied. These are prescribed slice-level resultants; the geometry builder does not calculate loads or moment arms from surcharge or surface-water geometry. `surface_load_kN_per_m` is the magnitude P of a resultant acting normal to the slice top. `slice_top_inclination_deg` is the signed inclination β of that top from horizontal, not the force direction; therefore P cos β is the vertical component used in the Bishop numerator. Positive external moment is subtracted from the driving term, following USACE EM 1110-2-1902 Eq. C-15.
 
     n = numel(model.bishop.slice_width_m);
     model.bishop.surface_load_kN_per_m = zeros(1, n);
