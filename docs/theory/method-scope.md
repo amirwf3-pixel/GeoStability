@@ -2,7 +2,27 @@
 
 ## Analysis model
 
-The initial target is two-dimensional limit-equilibrium analysis of a soil mass divided into vertical slices, with circular trial failure surfaces. The kernels accept already-derived slice properties; they do not yet create slope geometry, assign layers, or generate pore-pressure distributions.
+GeoStability targets two-dimensional limit-equilibrium analysis using vertical slices and circular trial failure surfaces. Current calculation kernels accept slice properties directly; the initial geometry builder generates those properties for a homogeneous soil unit.
+
+## Geometry-to-slice generation
+
+The function src/build_circular_slices.m accepts:
+- a piecewise-linear ground profile;
+- a lower circular arc defined by its centre, radius, and ground entry/exit coordinates;
+- one homogeneous soil unit with unit weight, effective cohesion, effective friction angle, and constant average base pore pressure;
+- a requested nominal slice count and sliding direction.
+
+All ground-profile vertices inside the entry/exit interval are inserted as slice boundaries. This keeps the ground surface linear within each slice. The ground area is integrated exactly by the trapezoidal rule on each linear segment. The circular-arc area uses the analytic primitive:
+
+\[
+\int \sqrt{R^2-(x-x_c)^2}\,dx =
+\frac{1}{2}\left[z\sqrt{R^2-z^2}+R^2\sin^{-1}(z/R)\right],
+\qquad z=x-x_c
+\]
+
+Slice weight is unit weight times cross-sectional area, giving kN/m for unit out-of-plane thickness. Circular base length is computed from the angular span, and the base inclination is evaluated from the circle tangent at the slice midpoint.
+
+The builder returns separate input structures for Ordinary/Fellenius (inclined base length) and Bishop Simplified (horizontal slice width). It requires the lower circular branch to intersect the ground at both entry and exit and remain below the ground surface. It currently does not support layered soils, non-constant pore pressure, surcharge, external water forces, or tension cracks.
 
 ## Ordinary / Fellenius method
 
@@ -33,8 +53,6 @@ Here b is the horizontal slice width, not the inclined base length. Weight is pe
 
 The implicit equation is solved by fixed-point iteration. Defaults are initial FoS 1.0, tolerance 1e-8, and maximum 200 iterations. Optional relaxation is available. Non-positive slice denominators, non-positive iterates, invalid driving terms, and non-convergence raise explicit errors. The final fixed-point residual and iteration count are returned.
 
-The Bishop kernel does not construct geometry, infer pore pressure, apply a tension cut-off, or handle non-circular surfaces. Its output must be interpreted with the supplied slice model and assumptions.
-
 ## Sign convention and input contract
 
 - Alpha is positive when the slice base descends in the assumed direction of sliding, so W*sin(alpha) contributes positively to driving.
@@ -47,7 +65,7 @@ The Bishop kernel does not construct geometry, infer pore pressure, apply a tens
 ## Verification requirements
 
 A passing unit-test suite is necessary but does not establish engineering suitability. Before claiming independent verification, each method must have:
-1. Unit tests for valid and invalid slice inputs.
+1. Unit tests for valid and invalid geometry and slice inputs.
 2. Hand-checkable limiting cases and cross-method consistency checks.
 3. At least one traceable published benchmark with complete input data and reference output.
 4. Regression tolerances justified by the source data.
@@ -56,7 +74,9 @@ A passing unit-test suite is necessary but does not establish engineering suitab
 
 ## Current limitations
 
-- No automatic slope geometry or stratigraphy generation.
+- Homogeneous soil only; no stratigraphy.
+- Constant average pore pressure per slice; no groundwater surface or seepage analysis.
+- No surcharge or external water forces.
 - No critical slip-surface search.
 - No seismic pseudo-static loading.
 - No non-circular failure surfaces.
@@ -64,4 +84,4 @@ A passing unit-test suite is necessary but does not establish engineering suitab
 - No reinforcement or anchors.
 - No automatic engineering design recommendations.
 
-These capabilities may be considered only after the current kernels are benchmarked and the geometry model is verified.
+These capabilities may be considered only after the current geometry model and kernels are benchmarked and verified.
