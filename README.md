@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels, homogeneous circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. The Bishop kernel and geometry pipeline pass an ACADS 1(a) fixed-circle verification against the published Slide2 result. Global critical-surface search, layered stratigraphy, and broader benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. The Bishop kernel and geometry pipeline pass an ACADS 1(a) fixed-circle verification against the published Slide2 result. Global critical-surface search, layered stratigraphy, and broader benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
 
 ## Current capabilities
 
@@ -13,6 +13,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Ordinary / Fellenius FoS kernel | Implemented |
 | Same-circle comparison of both methods | Implemented |
 | Bishop Simplified FoS kernel | Implemented; iterative |
+| Janbu Simplified FoS kernel | Implemented; iterative; optional external correction factor |
 | Homogeneous circular slip geometry to slices | Implemented |
 | Piecewise-linear ground profile | Supported |
 | Exact circular-arc and ground-profile slice area | Implemented |
@@ -30,8 +31,9 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 
 - **Ordinary / Fellenius:** neglects interslice forces.
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
+- **Janbu Simplified:** satisfies vertical slice force equilibrium and overall horizontal force equilibrium, but not overall moment equilibrium. The implicit uncorrected FoS is solved iteratively; an optional externally supplied correction factor is applied only after convergence.
 
-The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. Both methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
+The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
 
 See [the method scope and limitations](docs/theory/method-scope.md) and the [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
 
@@ -74,6 +76,7 @@ Passing one benchmark and unit tests does not establish engineering suitability.
 - [x] Establish project scope and repository structure.
 - [x] Implement Ordinary/Fellenius kernel and unit tests.
 - [x] Implement Bishop Simplified kernel and iterative tests.
+- [x] Implement Janbu Simplified kernel and iterative tests.
 - [x] Add independent Python reference checks.
 - [x] Build homogeneous circular geometry-to-slice generator.
 - [x] Add sampled fixed-entry/exit circular candidate search.
