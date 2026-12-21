@@ -37,7 +37,21 @@ The homogeneous material is:
 
 The geometry builder accepts a lower circular arc that intersects the ground at entry and exit. It inserts ground-profile vertices into slice boundaries and calculates cross-sectional areas analytically.
 
-## 4. Generate slices and run the methods
+## 4. Define horizontal soil layers
+
+For horizontal stratigraphy, provide an ordered `layers` struct array. Each layer must have contiguous top/bottom elevations and its own unit weight, effective strength parameters, and constant base pore pressure:
+
+    layers(1) = struct('top_y_m', 40, 'bottom_y_m', 28, ...
+        'gamma_kN_m3', 18, 'c_kPa', 5, 'phi_deg', 28, ...
+        'pore_pressure_kPa', 0);
+    layers(2) = struct('top_y_m', 28, 'bottom_y_m', 10, ...
+        'gamma_kN_m3', 20, 'c_kPa', 3, 'phi_deg', 19.6, ...
+        'pore_pressure_kPa', 0);
+    soil = struct('layers', layers);
+
+The builder splits slices where the base or ground crosses a layer interface, integrates each layer area analytically, sums layer-specific weights, and assigns base strength from the layer containing each slice-base midpoint. Layer gaps and overlaps are rejected.
+
+## 5. Generate slices and run the methods
 
 For a specified circle:
 
@@ -55,7 +69,7 @@ For a specified circle:
 
 The builder may create more slices than requested when the ground profile contains interior vertices. This is intentional: it prevents a slice from crossing a piecewise-linear ground break.
 
-## 5. Compare all methods
+## 6. Compare all methods
 
 Use the convenience wrapper:
 
@@ -63,7 +77,7 @@ Use the convenience wrapper:
 
 The result contains the generated model and the three method outputs. Method differences are descriptive; they are not correction factors.
 
-## 6. Search circular candidates
+## 7. Search circular candidates
 
 A fixed entry/exit search samples centre offsets:
 
@@ -90,13 +104,13 @@ The minimum is the best candidate in the supplied finite grid, not a mathematica
 
 The method setting accepts bishop, fellenius, or janbu. Optional solver settings can be supplied as bishop_options or janbu_options.
 
-## 7. Plot a result
+## 8. Plot a result
 
     plot_slope_stability(ground, circle, model, bishop);
 
 The plotting helper is optional and does not alter numerical results.
 
-## 8. Verification
+## 9. Verification
 
 The ACADS 1(a) Bishop fixed-circle case is reproduced in:
 - examples/acads_1a_bishop_benchmark.m
