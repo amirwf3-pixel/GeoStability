@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amirwf3-pixel.github.io/GeoStability/sitemap.xml

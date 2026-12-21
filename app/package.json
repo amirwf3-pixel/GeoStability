@@ -1,0 +1,15 @@
+{
+  "name": "geostability-web-app",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-based GeoStability slope-stability analysis application (static, no build step).",
+  "scripts": {
+    "test": "node --test",
+    "test:parity": "node --test tests/parity.test.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
