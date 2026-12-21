@@ -6,8 +6,6 @@
 // Full geometric validation happens when the core runs; its error
 // messages are surfaced verbatim to the user.
 
-import { GeoError } from './errors.js';
-
 export const LIMITS = {
   slice_count_min: 2,
   slice_count_max: 500,
@@ -415,6 +413,51 @@ export function validateInputs(inputs) {
   return out.issues;
 }
 
+/**
+ * Non-blocking advisory warnings for admissible-but-ambiguous inputs.
+ * These never prevent an analysis; they explain what will be ignored or
+ * how the method comparison must be interpreted.
+ *
+ * @param {object} inputs normalized application inputs
+ * @returns {FormIssue[]}
+ */
+export function advisoryWarnings(inputs) {
+  const out = issueList();
+  const soil = inputs.soil ?? {};
+
+  // 1) A water table overrides prescribed pore pressures.
+  if (soil.water?.enabled) {
+    if (soil.type === 'homogeneous' && isNum(parseNumber(soil.u)) && parseNumber(soil.u) > 0) {
+      out.add('soil.u',
+        `The water table is active, so the prescribed base pore pressure (u = ${soil.u} kPa) `
+        + 'is ignored — hydrostatic pressure from the water table is used instead. '
+        + 'Set u = 0 to remove the ambiguity.');
+    }
+    if (soil.type === 'layered' && Array.isArray(soil.layers)) {
+      const nonzero = soil.layers
+        .map((L, i) => ({ i, u: parseNumber(L.u) }))
+        .filter((L) => isNum(L.u) && L.u > 0);
+      if (nonzero.length > 0) {
+        out.add('soil.layers',
+          `The water table is active, so layer pore pressures (u = ${nonzero[0].u} kPa on `
+          + `${nonzero.map((L) => `layer ${L.i + 1}`).join(', ')}) are ignored — hydrostatic `
+          + 'pressure from the water table is used instead. Set layer u = 0 to remove the ambiguity.');
+      }
+    }
+  }
+
+  // 2) External actions only exist in the Bishop kernel.
+  if (inputs.external?.enabled && inputs.method !== 'bishop') {
+    const label = inputs.method === 'fellenius' ? 'Ordinary/Fellenius' : 'Janbu Simplified';
+    out.add('external.enabled',
+      `Prescribed external actions (P, M_p) apply to the Bishop kernel only. The primary `
+      + `method is ${label}, which is reported WITHOUT them — the method comparison then `
+      + 'mixes load cases. Switch the primary method to Bishop or disable external actions.');
+  }
+
+  return out.issues;
+}
+
 /** Ground struct for the core. */
 export function groundFromInputs(inputs) {
   return {
@@ -501,7 +544,7 @@ export function externalFromInputs(inputs) {
 
 /**
  * Run a full analysis from validated inputs.
- * Throws GeoError with the reference identifier/message on core failures.
+ * Throws a GeoError (reference identifier/message) on core failures.
  *
  * @param {object} inputs structured inputs
  * @param {object} core object exposing the core functions
@@ -537,10 +580,4 @@ export function runAnalysis(inputs, core) {
   return { kind: 'search', search, analysis, circle };
 }
 
-/** Translate a GeoError into a form issue for display. */
-export function geoErrorToIssue(err) {
-  if (err instanceof GeoError) {
-    return { path: null, message: err.message, identifier: err.identifier };
-  }
-  return { path: null, message: err?.message || String(err), identifier: null };
-}
+

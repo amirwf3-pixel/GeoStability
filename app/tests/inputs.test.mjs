@@ -194,3 +194,44 @@ test('core converters produce reference-shaped structures', () => {
   assert.equal(settings.max_refinement_levels, 2);
   assert.deepEqual(settings.entry_bounds_m, [28, 34]);
 });
+
+test('advisoryWarnings stays silent on valid unambiguous inputs', () => {
+  const inputs = core.defaultInputs();
+  assert.deepEqual(core.advisoryWarnings(inputs), []);
+  const external = { ...inputs, external: { enabled: true, P: 10, Mp: 2 } };
+  assert.deepEqual(core.advisoryWarnings(external), [],
+    'Bishop + external actions is unambiguous');
+});
+
+test('advisoryWarnings flags a water table overriding prescribed pore pressure', () => {
+  const inputs = core.defaultInputs();
+  inputs.soil.water = { enabled: true, y: 25, gamma_w: 9.81 };
+  inputs.soil.u = 4;
+  const warnings = core.advisoryWarnings(inputs);
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].path, 'soil.u');
+  assert.match(warnings[0].message, /ignored/);
+  assert.match(warnings[0].message, /water table/i);
+});
+
+test('advisoryWarnings flags layered pore pressure under an active water table', () => {
+  const inputs = core.inputsFromPreset('layered');
+  inputs.soil.water = { enabled: true, y: 28, gamma_w: 9.81 };
+  inputs.soil.layers[1].u = 6;
+  const warnings = core.advisoryWarnings(inputs);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0].message, /layer 2/);
+});
+
+test('advisoryWarnings flags external actions with a non-Bishop primary method', () => {
+  const inputs = core.defaultInputs();
+  inputs.external = { enabled: true, P: 10, Mp: 2 };
+  inputs.method = 'fellenius';
+  const warnings = core.advisoryWarnings(inputs);
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].path, 'external.enabled');
+  assert.match(warnings[0].message, /Bishop kernel only/);
+  assert.match(warnings[0].message, /mixes load cases/);
+  inputs.method = 'janbu';
+  assert.equal(core.advisoryWarnings(inputs).length, 1);
+});

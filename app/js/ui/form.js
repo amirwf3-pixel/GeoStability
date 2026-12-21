@@ -146,6 +146,12 @@ export function writeForm(inputs) {
     $('circle-cx').value = inputs.circle.center_x;
     $('circle-cy').value = inputs.circle.center_y ?? '';
     $('circle-r').value = inputs.circle.radius ?? '';
+  } else {
+    // Search presets carry circle: null — clear instead of leaving stale
+    // values that would resurface if the user switches back to fixed mode.
+    for (const id of ['circle-entry', 'circle-exit', 'circle-cx', 'circle-cy', 'circle-r']) {
+      $(id).value = '';
+    }
   }
 
   document.querySelectorAll('input[name="soil-type"]').forEach((el) => {

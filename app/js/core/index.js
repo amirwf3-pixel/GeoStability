@@ -14,10 +14,10 @@ export {
   apply_prescribed_external_actions,
 } from './analyze.js';
 export {
-  validateInputs, parseNumberList, formatNumberList,
+  validateInputs, advisoryWarnings, parseNumberList, formatNumberList,
   groundFromInputs, circleFromInputs, soilFromInputs,
   searchSettingsFromInputs, externalFromInputs, runAnalysis,
-  geoErrorToIssue, LIMITS,
+  LIMITS,
 } from './inputs.js';
 export { PRESETS, DEFAULT_SEARCH, defaultInputs, inputsFromPreset, deriveAcadsCircle } from './presets.js';
 

@@ -224,21 +224,22 @@ function collectWarnings(outcome, inputs) {
 }
 
 function interpretation(outcome) {
-  const b = outcome.analysis.bishop;
-  const f = outcome.analysis.fellenius;
-  const j = outcome.analysis.janbu;
-  const values = [b.factor_of_safety, f.factor_of_safety, j.factor_of_safety];
-  const spread = Math.max(...values) - Math.min(...values);
+  const externalNote = outcome.analysis.external_actions_applied
+    ? ' Prescribed external actions (P, M_p) are included in the Bishop row only; '
+      + 'Ordinary/Fellenius and Janbu rows are reported without them, so those rows are '
+      + 'not a like-for-like load comparison.'
+    : '';
   return h('div', { class: 'interpretation' }, [
-    h('strong', { text: 'How to read this result. ' }),
-    document.createTextNode(
-      'The three methods use different equilibrium assumptions on identical slices; the '
-      + `spread here is ${fmt(spread, 3)} FoS. Bishop satisfies moment equilibrium and is `
-      + 'reported as the primary value; Ordinary/Fellenius neglects interslice forces '
-      + 'entirely and typically bounds the result from below on circular surfaces; Janbu '
-      + 'does not satisfy overall moment equilibrium. Differences between methods are '
-      + 'descriptive — they are not correction factors, and no value here constitutes a '
-      + 'design check.'),
+    h('strong', { text: 'How to read this result' }),
+    h('p', {
+      text: 'The three methods use different equilibrium assumptions on identical slices; the '
+        + 'spread between them is a measure of method sensitivity, not uncertainty in a single '
+        + 'truth. Bishop Simplified (moment + vertical equilibrium) is reported as the primary '
+        + 'value; Ordinary/Fellenius neglects interslice forces and is usually conservative; '
+        + 'Janbu Simplified satisfies horizontal force equilibrium without overall moment '
+        + 'equilibrium. Differences are descriptive — they are not correction factors, and no '
+        + 'value here constitutes a design check.' + externalNote,
+    }),
   ]);
 }
 
@@ -248,10 +249,9 @@ function interpretation(outcome) {
  * @param {HTMLElement} container
  * @param {object} outcome from runAnalysis
  * @param {object} inputs application inputs
- * @param {object} handlers {onPlotRepaint}
  * @returns {{plotModel: object, getSvg: Function, warnings: Array}}
  */
-export function renderResults(container, outcome, inputs, handlers = {}) {
+export function renderResults(container, outcome, inputs) {
   container.textContent = '';
 
   const analysis = outcome.analysis;
@@ -434,7 +434,6 @@ export function renderResults(container, outcome, inputs, handlers = {}) {
       state[key] = !state[key];
       btn.setAttribute('aria-pressed', String(state[key]));
       currentSvg = paint();
-      if (handlers.onPlotRepaint) handlers.onPlotRepaint(currentSvg);
     });
     toggles.append(btn);
   }
@@ -454,6 +453,43 @@ export function renderResults(container, outcome, inputs, handlers = {}) {
         + 'search candidates.',
     }),
   ]);
+
+function sliceTable(model) {
+  const g = model.geometry;
+  const n = model.slice_count;
+  const head = h('thead', {}, [h('tr', {}, [
+    '#', 'x₀ (m)', 'x₁ (m)', 'Width (m)', 'Area (m²)', 'α (°)',
+    'Base (m)', 'Layer', 'W (kN/m)', 'u (kPa)',
+  ].map((t) => h('th', { scope: 'col', text: t })))]);
+  const body = h('tbody', {});
+  for (let i = 0; i < n; i += 1) {
+    body.append(h('tr', {}, [
+      h('td', { class: 'row-index', text: String(i + 1) }),
+      h('td', { class: 'num', text: g.x_edges_m[i].toFixed(3) }),
+      h('td', { class: 'num', text: g.x_edges_m[i + 1].toFixed(3) }),
+      h('td', { class: 'num', text: g.slice_width_m[i].toFixed(3) }),
+      h('td', { class: 'num', text: g.slice_area_m2[i].toFixed(3) }),
+      h('td', { class: 'num', text: g.base_alpha_deg[i].toFixed(2) }),
+      h('td', { class: 'num', text: g.base_length_m[i].toFixed(3) }),
+      h('td', { class: 'num', text: String(g.base_layer_index[i]) }),
+      h('td', { class: 'num', text: model.bishop.weight_kN_per_m[i].toFixed(2) }),
+      h('td', { class: 'num', text: model.bishop.pore_pressure_kPa[i].toFixed(2) }),
+    ]));
+  }
+  return h('details', { class: 'slice-details' }, [
+    h('summary', { text: `Slice-level results (${n} slices)` }),
+    h('div', { class: 'slice-table-scroll' }, [
+      h('table', { class: 'grid-table' }, [head, body]),
+    ]),
+    h('p', {
+      class: 'slice-caption',
+      text: 'Vertical slice values from the generated model: horizontal edges, exact '
+        + 'circular-arc area, base inclination α (positive when the base descends in the '
+        + 'assumed sliding direction), layer index at the base midpoint, total weight W, and '
+        + 'base pore pressure u. These are inputs to the kernels, not per-slice safety factors.',
+    }),
+  ]);
+}
 
   const rightColumn = h('div', { style: 'display:flex; flex-direction:column; gap:16px' }, [
     geometryCard,
@@ -482,6 +518,7 @@ export function renderResults(container, outcome, inputs, handlers = {}) {
     ]),
     cards,
     h('div', { class: 'results-grid' }, [leftColumn, rightColumn]),
+    sliceTable(model),
   );
 
   return {

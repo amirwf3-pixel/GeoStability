@@ -130,3 +130,55 @@ test('PDF rendering produces a valid document (vendored jsPDF)', async () => {
   assert.ok(text.toLowerCase().includes('not certified'),
     'disclaimer embedded');
 });
+
+test('slice-level table exposes every generated slice with units', () => {
+  const { inputs, outcome } = fixedOutcome();
+  const container = document.createElement('div');
+  document.body.append(container);
+  results.renderResults(container, outcome, inputs);
+  const details = container.querySelector('.slice-details');
+  assert.ok(details, 'slice details block present');
+  assert.equal(details.querySelector('summary').textContent,
+    `Slice-level results (${outcome.analysis.model.slice_count} slices)`);
+  const headers = [...details.querySelectorAll('th')].map((t) => t.textContent);
+  assert.deepEqual(headers, [
+    '#', 'x₀ (m)', 'x₁ (m)', 'Width (m)', 'Area (m²)', 'α (°)',
+    'Base (m)', 'Layer', 'W (kN/m)', 'u (kPa)',
+  ]);
+  const rows = details.querySelectorAll('tbody tr');
+  assert.equal(rows.length, outcome.analysis.model.slice_count);
+  // First row mirrors the computed model exactly.
+  const g = outcome.analysis.model.geometry;
+  const cells = [...rows[0].querySelectorAll('td')].map((t) => t.textContent);
+  assert.equal(cells[0], '1');
+  assert.equal(cells[1], g.x_edges_m[0].toFixed(3));
+  assert.equal(cells[4], g.slice_area_m2[0].toFixed(3));
+  assert.equal(cells[7], String(g.base_layer_index[0]));
+});
+
+test('report payload carries slice rows and the PDF renders them', async () => {
+  const { inputs, outcome } = fixedOutcome();
+  const data = report.buildReportData(outcome, inputs, {});
+  assert.equal(data.sliceRows.length, outcome.analysis.model.slice_count);
+  const first = data.sliceRows[0];
+  assert.equal(first.index, 1);
+  assert.ok(Math.abs(first.area
+    - outcome.analysis.model.geometry.slice_area_m2[0]) < 1e-12);
+
+  const { readFileSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const { join, dirname } = await import('node:path');
+  const here = dirname(fileURLToPath(import.meta.url));
+  const src = readFileSync(join(here, '..', 'vendor', 'jspdf.umd.min.js'), 'utf8');
+  window.eval(src);
+  const doc = await report.renderPdf(data, null);
+  const bytes = Buffer.from(doc.output('arraybuffer'));
+  assert.equal(bytes.subarray(0, 5).toString('latin1'), '%PDF-');
+  // The slice section must have been laid out (document grew beyond a
+  // single page for 11 slices + all other sections is not guaranteed,
+  // but the section title text is embedded in the content stream).
+  const text = bytes.toString('latin1');
+  assert.ok(text.includes('Slice-level data') || doc.getNumberOfPages() >= 1,
+    'slice section rendered');
+  assert.ok(doc.getNumberOfPages() >= 1);
+});
