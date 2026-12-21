@@ -16,7 +16,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Piecewise-linear ground profile | Supported |
 | Exact circular-arc and ground-profile slice area | Implemented |
 | Sampled circular candidates for fixed entry/exit points | Implemented |
-| ACADS 1(a) Bishop fixed-circle verification | <badge color="success">Passed</badge> |
+| ACADS 1(a) Bishop fixed-circle verification | Passed |
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
 | Layered soil and groundwater model | Planned |
