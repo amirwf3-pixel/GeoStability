@@ -25,7 +25,7 @@ where:
 - \(\alpha_i\) is the base inclination, with a documented sign convention;
 - \(u_i\) is the average pore-water pressure acting at the base.
 
-This expression is a formulation reference, not yet a validated implementation. The implementation must define treatment of tension, negative normal force, surcharge, water forces, and slice geometry. Any such treatment must be explicit and tested.
+The initial kernel is implemented in `src/fellenius_fos.m`. It accepts per-slice effective cohesion, effective friction angle, weight, base length, base inclination, and average base pore pressure. It computes the expression above and returns per-slice force components plus diagnostics.\n\nThe kernel does not clamp negative effective normal force: it reports affected slice indices for review. Pore pressure must be non-negative; suction is outside the initial scope. Slice geometry, surcharge conversion, water forces external to the base pore-pressure term, and tension treatment are not generated or inferred by the kernel. Inputs must already represent a consistent slice model. Automated tests cover hand-checkable limiting cases and invalid inputs. Published-benchmark verification is still required before describing the method as independently verified.
 
 ## Bishop Simplified method
 
