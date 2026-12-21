@@ -20,7 +20,7 @@ function test_search_circular_fos()
     assert(abs(result.minimum_sampled_factor_of_safety - min(fos_values)) < 1e-12);
     assert(result.best_candidate.factor_of_safety == min(fos_values));
     assert(result.best_candidate.radius_m > 0);
-    assert(~isempty(strfind(result.search_scope, 'not a global search')));
+    assert(~isempty(strfind(result.search_scope, 'not a global critical-surface search')));
 
     % The same candidate family is also evaluated by Ordinary/Fellenius.
     settings.method = 'fellenius';
