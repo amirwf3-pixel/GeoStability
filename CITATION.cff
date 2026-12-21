@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If GeoStability contributes to published work, cite the software repository and the verification sources documented in the project."
+title: "GeoStability: Geotechnical Slope Stability Analysis"
+authors:
+  - family-names: Ahmad
+    given-names: Amir
+type: software
+license: MIT
+repository-code: "https://github.com/amirwf3-pixel/GeoStability"
+keywords:
+  - geotechnical engineering
+  - slope stability
+  - limit equilibrium
+  - Bishop simplified
+  - Fellenius
+  - GNU Octave
