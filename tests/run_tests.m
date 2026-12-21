@@ -5,5 +5,6 @@ function run_tests()
     addpath(fullfile(root, 'tests'));
     test_fellenius_fos();
     test_bishop_simplified_fos();
+    test_build_circular_slices();
     fprintf('GeoStability test suite passed.\n');
 end
