@@ -17,6 +17,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Piecewise-linear ground profile | Supported |
 | Exact circular-arc and ground-profile slice area | Implemented |
 | Sampled circular candidates for fixed entry/exit points | Implemented |
+| Three-parameter entry/exit/centre grid search | Implemented; finite grid only |
 | ACADS 1(a) Bishop fixed-circle verification | Passed |
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
@@ -30,7 +31,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 - **Ordinary / Fellenius:** neglects interslice forces.
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
 
-The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. Both methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routine samples a one-parameter family of circles passing through one fixed ground entry/exit pair. Its minimum is only the best sampled candidate in that family, not a global critical factor of safety.
+The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. Both methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
 
 See [the method scope and limitations](docs/theory/method-scope.md) and the [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
 
@@ -76,6 +77,7 @@ Passing one benchmark and unit tests does not establish engineering suitability.
 - [x] Add independent Python reference checks.
 - [x] Build homogeneous circular geometry-to-slice generator.
 - [x] Add sampled fixed-entry/exit circular candidate search.
+- [x] Add finite entry/exit/centre-offset grid search.
 - [x] Verify Bishop fixed-circle result against ACADS 1(a) / Slide2.
 - [ ] Expand to a robust global critical-surface search.
 - [ ] Add layered soil and groundwater profile models.
