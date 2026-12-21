@@ -6,23 +6,15 @@ GeoStability targets two-dimensional limit-equilibrium analysis using vertical s
 
 ## Geometry-to-slice generation
 
-The function src/build_circular_slices.m accepts:
-- a piecewise-linear ground profile;
-- a lower circular arc defined by its centre, radius, and ground entry/exit coordinates;
-- one homogeneous soil unit with unit weight, effective cohesion, effective friction angle, and constant average base pore pressure;
-- a requested nominal slice count and sliding direction.
-
-All ground-profile vertices inside the entry/exit interval are inserted as slice boundaries. This keeps the ground surface linear within each slice. The ground area is integrated exactly by the trapezoidal rule on each linear segment. The circular-arc area uses the analytic primitive:
-
-\[
-\int \sqrt{R^2-(x-x_c)^2}\,dx =
-\frac{1}{2}\left[z\sqrt{R^2-z^2}+R^2\sin^{-1}(z/R)\right],
-\qquad z=x-x_c
-\]
-
-Slice weight is unit weight times cross-sectional area, giving kN/m for unit out-of-plane thickness. Circular base length is computed from the angular span, and the base inclination is evaluated from the circle tangent at the slice midpoint.
+The function src/build_circular_slices.m accepts a piecewise-linear ground profile, a lower circular slip arc, one homogeneous soil unit, a nominal slice count, and a sliding direction. It inserts ground-profile vertices into the slice boundaries, integrates each linear ground segment exactly, and integrates the circular arc analytically. Slice weight is unit weight times cross-sectional area, giving kN/m for unit out-of-plane thickness. Circular base length is computed from angular span; base inclination is evaluated from the circle tangent at each slice midpoint.
 
 The builder returns separate input structures for Ordinary/Fellenius (inclined base length) and Bishop Simplified (horizontal slice width). It requires the lower circular branch to intersect the ground at both entry and exit and remain below the ground surface. It currently does not support layered soils, non-constant pore pressure, surcharge, external water forces, or tension cracks.
+
+## Sampled circular candidate search
+
+The function src/search_circular_fos.m samples circle centres along the upward normal to a fixed entry/exit chord. For each supplied centre offset, it constructs the circle, generates slices, evaluates the selected method, and retains valid results. Invalid geometry and solver failures are recorded as rejected candidates.
+
+The minimum returned FoS is only the minimum among the valid candidates in the supplied one-dimensional offset grid for the fixed entry/exit pair. It is not a global critical-surface search: entry and exit points are fixed, only one centre parameter is sampled, and no refinement or proof of global optimality is performed.
 
 ## Ordinary / Fellenius method
 
@@ -34,7 +26,7 @@ F = \frac{\sum_i \left[c'_i l_i + (W_i\cos\alpha_i - u_i l_i)\tan\phi'_i\right]}
 
 Here c' and phi' are effective-stress strength parameters, l is the inclined slice-base length, W is slice weight per unit out-of-plane thickness, alpha is the signed base inclination, and u is average base pore pressure. The implementation is src/fellenius_fos.m.
 
-The kernel reports negative effective normal force rather than silently clamping it. Pore pressure must be non-negative; suction is outside scope. Slice geometry, surcharge conversion, external water forces, and tension treatment are not generated or inferred by the kernel.
+The kernel reports negative effective normal force rather than silently clamping it. Pore pressure must be non-negative; suction is outside scope.
 
 ## Bishop Simplified method
 
@@ -51,7 +43,7 @@ m_{\alpha,i}=\cos\alpha_i+
 
 Here b is the horizontal slice width, not the inclined base length. Weight is per unit out-of-plane thickness (kN/m); pore pressure is the average pressure acting on the base. The implementation is src/bishop_simplified_fos.m.
 
-The implicit equation is solved by fixed-point iteration. Defaults are initial FoS 1.0, tolerance 1e-8, and maximum 200 iterations. Optional relaxation is available. Non-positive slice denominators, non-positive iterates, invalid driving terms, and non-convergence raise explicit errors. The final fixed-point residual and iteration count are returned.
+The implicit equation is solved by fixed-point iteration. Defaults are initial FoS 1.0, tolerance 1e-8, and maximum 200 iterations. Optional relaxation is available. Non-positive slice denominators, non-positive iterates, invalid driving terms, and non-convergence raise explicit errors.
 
 ## Sign convention and input contract
 
@@ -77,7 +69,7 @@ A passing unit-test suite is necessary but does not establish engineering suitab
 - Homogeneous soil only; no stratigraphy.
 - Constant average pore pressure per slice; no groundwater surface or seepage analysis.
 - No surcharge or external water forces.
-- No critical slip-surface search.
+- No global critical-surface search or optimization refinement.
 - No seismic pseudo-static loading.
 - No non-circular failure surfaces.
 - No unsaturated suction.
