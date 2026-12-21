@@ -23,7 +23,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Assemble Pages output (site/ + app/)
         run: |
@@ -33,7 +33,8 @@ jobs:
           # Browser application under /GeoStability/app/
           cp -r app/. _site/app/
           # Do not ship test/development files
-          rm -rf _site/app/tests _site/app/package-lock.json
+          rm -rf _site/app/tests _site/app/node_modules \
+                _site/app/package-lock.json _site/app/package.json
           find _site -name '.gitignore' -delete
           echo "Assembled output:"
           find _site -maxdepth 2 | sort
