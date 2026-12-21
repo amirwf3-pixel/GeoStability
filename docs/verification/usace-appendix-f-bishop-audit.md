@@ -39,7 +39,7 @@ The governing expression shown by the manual is:
 
 \[
 F = \frac{\displaystyle\sum_i
-\frac{c'_i b_i + (W_i + p_i\cos\beta_i - u_i b_i)\tan\phi'_i}
+\frac{c'_i b_i + (W_i + p_i\cos\beta_i - u_i b_i\\sec\\alpha_i)\tan\phi'_i}
 {m_{\alpha,i}}}
 {\displaystyle\sum_i W_i\sin\alpha_i - \frac{\sum_i M_{p,i}}{R}}
 \]
@@ -75,7 +75,7 @@ The current Bishop implementation evaluates the simpler slice equation
 
 \[
 F=\frac{\displaystyle\sum_i
-\frac{c'_i b_i+(W_i-u_i b_i)\tan\phi'_i}{m_{\alpha,i}}}
+\frac{c'_i b_i+(W_i-u_i b_i\\sec\\alpha_i)\tan\phi'_i}{m_{\alpha,i}}}
 {\displaystyle\sum_i W_i\sin\alpha_i}.
 \]
 
