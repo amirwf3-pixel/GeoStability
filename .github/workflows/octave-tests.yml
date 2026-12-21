@@ -1,4 +1,4 @@
-name: GNU Octave tests
+name: Numerical tests
 
 on:
   push:
@@ -17,5 +17,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y octave
-      - name: Run numerical tests
+      - name: Run MATLAB-compatible tests
         run: octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
+      - name: Run independent Python reference checks
+        run: python3 tests/reference_checks.py
