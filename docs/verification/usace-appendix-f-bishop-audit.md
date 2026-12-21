@@ -39,7 +39,7 @@ The governing expression shown by the manual is:
 
 \[
 F = \frac{\displaystyle\sum_i
-\frac{c'_i b_i + (W_i + p_i\cos\beta_i - u_i b_i\\sec\\alpha_i)\tan\phi'_i}
+\frac{c'_i b_i + (W_i + p_i\cos\beta_i - u_i b_i\sec\alpha_i)\tan\phi'_i}
 {m_{\alpha,i}}}
 {\displaystyle\sum_i W_i\sin\alpha_i - \frac{\sum_i M_{p,i}}{R}}
 \]
@@ -71,28 +71,19 @@ The arithmetic of the published summary equation is internally consistent to the
 
 ### Why F-17 is not a direct regression for the current kernel
 
-The current Bishop implementation evaluates the simpler slice equation
+The Bishop kernel now implements the USACE C-15 slice equation, including the inclined-base pore-pressure resultant, prescribed surface-load component, and signed external moment. The external actions and circle radius must be supplied explicitly at slice level. The geometry workflow does not derive surface-load resultants or moment arms from the F-17 surface-water geometry, nor does it reconstruct the complete embankment/foundation weight partition and non-horizontal piezometric profile.
 
-\[
-F=\frac{\displaystyle\sum_i
-\frac{c'_i b_i+(W_i-u_i b_i\\sec\\alpha_i)\tan\phi'_i}{m_{\alpha,i}}}
-{\displaystyle\sum_i W_i\sin\alpha_i}.
-\]
+Therefore the new solver interface is a necessary kernel capability, but it is not a reproduction of F-17. The source's slice-level loads, moments, pore pressures, material assignments, and intermediate columns must still be transcribed and independently reconciled before F-17 can be an executable benchmark. Removing or approximating any of these terms would create a different problem.
 
-It has no input for the surface-load resultant p and its inclination β, no moment arms or external-load moment Mₚ, and no term for the corresponding moment correction in the driving denominator. The geometry workflow also does not currently reconstruct the complete embankment/foundation geometry and non-horizontal piezometric profile shown in the USACE example.
+### Remaining requirements before F-17 can be considered
 
-Although the slice solver accepts per-slice pore pressures and material properties, that alone does not reproduce the F-17 loading and seepage model. Removing p, Mₚ, or the published piezometric distribution would create a different problem, not a reproduction of F-17.
+1. Transcribe the nine-slice surface-load resultants, inclinations, moment arms, and signed moments from the source table.
+2. Reconstruct the source piezometric profile and derive slice-base pore pressures consistently.
+3. Reconstruct the embankment/foundation weight partition and base-material assignment.
+4. Independently verify all intermediate columns at the stated trial FoS = 2.01 and the final moment-equilibrium calculation.
+5. Add a dedicated F-17 regression only after the input transcription and all intermediate values have been independently reviewed.
 
-### Implementation requirements before reconsidering F-17
-
-1. Define and document the sign convention and units for external surface-load resultants and their components.
-2. Add the p cos β contribution to the Bishop slice normal/resistance expression, with a clear distinction between surface water pressure and other surcharge loads.
-3. Add external-load moment arms and the moment contribution to overall moment equilibrium.
-4. Support the source's piezometric profile and derive slice-base pore pressures consistently.
-5. Reconstruct the embankment/foundation weight partition and base-material assignment from the source geometry.
-6. Verify each intermediate column and the final factor of safety independently; do not assert only the final rounded 2.01.
-
-These are model-scope extensions, not documentation-only changes. They should be designed and tested separately before F-17 is considered for CI.
+The kernel-level equation is implemented, but the complete source model and geometry-to-load workflow are not.
 
 ## Decision
 
