@@ -14,6 +14,21 @@ A published result becomes an automated benchmark only when the source provides 
 | Ordinary / Fellenius | U.S. Bureau of Mines OFR 84-52 Figure 5-5 (Site 1) and Manual of Practice Figure 4-11 (Example 2) | Implemented; source rounding and narrative discrepancy documented |
 | Janbu Simplified (uncorrected) | U.S. Bureau of Mines OFR 84-52 Figure 5-5 (Site 1) and Manual of Practice Figure 4-11 (Example 2) | Implemented; method variant and source discrepancy documented |
 
+## Executable fixture matrix
+
+The following matrix is the release-check register. The detailed records linked in the fixture column contain the source citation, complete input transcription, unit conversion, and reproduction notes. The values in the expected-output column are the independently recomputed values asserted by GNU Octave and the standard-library Python reference; the source-precision band is shown separately where the published table is rounded.
+
+| ID / method | Exact executable inputs | Expected output and numerical tolerance | Reproduction |
+|---|---|---|---|
+| ACADS 1(a) / Bishop | Ground `(20,25),(30,25),(50,35),(70,35)` m; reconstructed circle through `x = 30.027, 51.700` m with `center_x = 29.104` m; `gamma = 20`, `c' = 3`, `phi' = 19.6`, `u = 0`; 10 nominal slices; direction `-1` | `F = 0.9872363817`; Octave assertion `< 1e-8`; published `0.987` | `tests/test_acads_1a_bishop_benchmark.m`; `python3 tests/reference_checks.py`; `examples/acads_1a_bishop_benchmark.m` |
+| Rocscience HC #1 / Bishop | `b = 2.5` m; `h = [0.8,2.3,3.3,3.9,4.1,3.6,1.65]` m; `alpha = [-9,0.5,9,18.5,28,39,52]`°; `gamma = 20`, `c' = 20`, `phi' = 20`, `u = 0` | `F = 2.1129426616`; independent/Octave tolerance `< 1e-9`; source `2.113 ± 0.005` | `tests/test_rocscience_hand_calculation_1_bishop.m`; `docs/verification/rocscience-hand-calculation-1-bishop.md` |
+| USBM Site 1 / Fellenius | `b = [23,20,75,50,18,13,33]` ft; `alpha = [51,21,15.5,15.5,9,6,-10]`°; `phi' = [38,20.1,20.1,20.1,20.1,38,38]`°; displayed `W` and `U` rows; SI conversion; `c' = 0`; `u l = U` | `F = 0.9347339358`; independent/Octave tolerance `< 1e-9`; source precision `0.94 ± 0.01` | `tests/test_bureau_mines_site1_fellenius_janbu.m`; `docs/verification/bureau-mines-site1-fellenius-janbu.md` |
+| USBM Site 1 / Janbu Simplified | Same displayed rows as Site 1; SI conversion; `c' = 0`; `u b = U`; uncorrected root | `F_0 = 0.9519649342`; independent/Octave tolerance `< 1e-9`; source precision `0.954 ± 0.005` | Same Site 1 test and record |
+| USBM Example 2 / Fellenius | `b = [18,20,20,20,20,15]` ft; `alpha = [57,38.5,25.5,11,0,-8]`°; `phi' = 35.3`°; displayed `W` and `U` rows; SI conversion; `c' = 0`; `u l = U` | `F = 1.3565971022`; independent/Octave tolerance `< 1e-9`; source precision `1.35 ± 0.01` | `tests/test_bureau_mines_example2_deep_fellenius_janbu.m`; `docs/verification/bureau-mines-example2-deep-fellenius-janbu.md` |
+| USBM Example 2 / Janbu Simplified | Same displayed rows as Example 2; SI conversion; `c' = 0`; `u b = U`; uncorrected root | `F_0 = 1.3228893351`; independent/Octave tolerance `< 1e-9`; source precision `1.32 ± 0.005` | Same Example 2 test and record |
+
+The HC #1 Ordinary/Fellenius value `2.0290399028` and uncorrected Janbu value `1.9686226796` are independent formula regressions on the same seven prescribed slices, not published targets. They remain in `tests/test_seven_slice_cross_method_regression.m` and `tests/reference_checks.py`.
+
 ## Source audit
 
 ### 1. ACADS 1(a) — Slide2 Verification Problem #1
@@ -121,10 +136,3 @@ A Scribd-hosted excerpt of the manual reports a Janbu Simplified result of 1.352
 5. Add the Pockoski–Duncan Problem #55 three-method case only after the piecewise-linear pore-pressure profile and compatible search protocol are implemented.
 
 All published values remain separate from synthetic unit tests. A benchmark is marked passed only after the executable inputs and method assumptions are independently reviewed.
-
-
-### Figure F-17 formulation discrepancy (page-image audit, 21 December 2026)
-
-Direct inspection of the rotated table image on printed page F-28 identified a material equation mismatch: Figure F-17 Column 21 and Appendix F Eq. F-4 use `u b`, whereas Appendix C Eq. C-15 uses `u b sec(alpha)` for the inclined-base pore-pressure resultant. For the first F-17 slice (`b = 31 ft`, `W = 108 kips`, `u = 1.00 ksf`, `alpha = 53 deg`, `phi = 34 deg`), the Appendix F expression gives 51.94 kips (printed as 52); the C-15 expression gives approximately 37.9 kips. GeoStability implements C-15 and must not be modified to match the Appendix F table by dropping `sec(alpha)`. Figure F-16 also labels the circle radius as 280 ft, while the F-17 summary arithmetic uses 281 ft.
-
-**Benchmark decision:** F-17 remains excluded from the C-15 regression suite. It is not a valid direct benchmark for the current kernel unless USACE source clarification establishes which formulation and radius are intended. See `usace-appendix-f-bishop-audit.md` for the worked comparison and references.

@@ -6,6 +6,7 @@ function run_tests()
     test_fellenius_fos();
     test_bishop_simplified_fos();
     test_janbu_simplified_fos();
+    test_edge_cases();
     test_build_circular_slices();
     test_layered_soil_slices();
     test_search_circular_fos();

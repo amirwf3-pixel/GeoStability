@@ -28,7 +28,8 @@ function result = search_critical_circular_fos_adaptive(ground, soil, settings)
               'settings must be a scalar struct.');
     end
 
-    required = {'entry_x_m', 'exit_x_m', 'center_offsets_m'};
+    required = {'entry_x_m', 'exit_x_m', 'center_offsets_m', ...
+                'n_slices', 'sliding_direction', 'method'};
     for k = 1:numel(required)
         if ~isfield(settings, required{k})
             error('GeoStability:MissingField', ...
@@ -199,10 +200,11 @@ function result = search_critical_circular_fos_adaptive(ground, soil, settings)
 end
 
 function values = validate_grid(raw, name, require_positive)
-    if ~isnumeric(raw) || ~isreal(raw) || numel(raw) < 2 || ...
-            any(~isfinite(raw(:))) || numel(unique(raw(:))) ~= numel(raw)
+    if ~isnumeric(raw) || ~isreal(raw) || ~isvector(raw) || ...
+            numel(raw) < 2 || any(~isfinite(raw(:))) || ...
+            numel(unique(raw(:))) ~= numel(raw)
         error('GeoStability:InvalidAdaptiveGrid', ...
-              '%s must contain at least two unique finite real values.', name);
+              '%s must contain at least two unique finite real values in a vector.', name);
     end
     values = double(raw(:));
     if require_positive && any(values <= 0)
@@ -214,10 +216,10 @@ end
 function bounds = axis_bounds(settings, name, values, require_positive)
     if isfield(settings, name)
         bounds = settings.(name);
-        if ~isnumeric(bounds) || ~isreal(bounds) || numel(bounds) ~= 2 || ...
-                any(~isfinite(bounds(:)))
+        if ~isnumeric(bounds) || ~isreal(bounds) || ~isvector(bounds) || ...
+                numel(bounds) ~= 2 || any(~isfinite(bounds(:)))
             error('GeoStability:InvalidAdaptiveBounds', ...
-                  '%s must contain two finite real values.', name);
+                  '%s must contain two finite real values in a vector.', name);
         end
         bounds = sort(double(bounds(:)))';
         if bounds(1) >= bounds(2) || ...
