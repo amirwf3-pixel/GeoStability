@@ -45,6 +45,11 @@ function test_bishop_simplified_fos()
     assert(abs(loaded.factor_of_safety - 1.266666666666665) < 1e-8);
     assert(loaded.factor_of_safety > dry.factor_of_safety);
 
+    s.surface_load_angle_deg = 60;
+    inclined_load = bishop_simplified_fos(s);
+    assert(abs(inclined_load.factor_of_safety - 1.1333333333333324) < 1e-8);
+    s.surface_load_angle_deg = 0;
+
     s.surface_load_kN_per_m = 0;
     s.surface_load_moment_kN = 10;
     moment_case = bishop_simplified_fos(s);
@@ -57,8 +62,13 @@ function test_bishop_simplified_fos()
     inclined_base = bishop_simplified_fos(s);
     assert(abs(inclined_base.factor_of_safety - 0.8460399282161024) < 1e-8);
 
-    % External-load fields are an all-or-none contract.
+    % External-load fields are an all-or-none contract and radius is positive.
     s.surface_load_kN_per_m = 0;
+    assert_error(@() bishop_simplified_fos(s));
+    s = struct('c_kPa', 0, 'phi_deg', 30, 'weight_kN_per_m', 100, ...
+        'slice_width_m', 2, 'alpha_deg', 30, 'pore_pressure_kPa', 0, ...
+        'surface_load_kN_per_m', 0, 'surface_load_angle_deg', 0, ...
+        'surface_load_moment_kN', 0, 'slip_radius_m', 0);
     assert_error(@() bishop_simplified_fos(s));
 
     % Invalid input and deliberately insufficient iteration budget fail.
