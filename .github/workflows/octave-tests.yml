@@ -21,5 +21,7 @@ jobs:
         run: octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
       - name: Run independent Python reference checks
         run: python3 tests/reference_checks.py
+      - name: Run numerical examples
+        run: octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_examples"
       - name: Run headless plotting smoke test
         run: octave --no-gui --quiet --eval "graphics_toolkit('gnuplot'); addpath('src'); addpath('tests'); test_plot_slope_stability"
