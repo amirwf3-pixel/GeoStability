@@ -87,6 +87,7 @@ function result = search_critical_circular_fos_adaptive(ground, soil, settings)
     current = search_critical_circular_fos(ground, soil, search_settings);
     initial_minimum = current.minimum_sampled_factor_of_safety;
     previous_minimum = initial_minimum;
+    cumulative_evaluations = grid_count;
     stable_levels = 0;
 
     history = struct( ...
@@ -150,6 +151,7 @@ function result = search_critical_circular_fos_adaptive(ground, soil, settings)
         exit_values = next_exit;
         offset_values = next_offsets;
         current = next_result;
+        cumulative_evaluations = cumulative_evaluations + next_grid_count;
         previous_minimum = current.minimum_sampled_factor_of_safety;
         levels_completed = level;
 
@@ -176,8 +178,9 @@ function result = search_critical_circular_fos_adaptive(ground, soil, settings)
     result.refinement_levels_completed = levels_completed;
     result.refinement_history = history;
     result.stopping_reason = stopping_reason;
-    result.evaluated_grid_count = ...
+    result.final_grid_combination_count = ...
         numel(entry_values) * numel(exit_values) * numel(offset_values);
+    result.cumulative_grid_evaluations = cumulative_evaluations;
     result.search_domain_bounds = struct( ...
         'entry_x_m', entry_bounds, ...
         'exit_x_m', exit_bounds, ...
