@@ -47,5 +47,5 @@ function test_bureau_mines_site1_fellenius_janbu()
         0.9519649342143346) < 1e-9);
     assert(abs(janbu_result.uncorrected_factor_of_safety - 0.954) < 0.005);
 
-    fprintf('Bureau of Mines Site 1 Fellenius/Janbu slice benchmarks passed.\\n');
+    fprintf('Bureau of Mines Site 1 Fellenius/Janbu slice benchmarks passed.\n');
 end
