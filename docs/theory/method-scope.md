@@ -38,14 +38,15 @@ Bishop Simplified assumes a circular slip surface and neglects interslice shear 
 
 \[
 F = \frac{\displaystyle\sum_i
-\left[c'_i b_i + (W_i-u_i b_i)\tan\phi'_i\right]/m_{\alpha,i}}
-{\displaystyle\sum_i W_i\sin\alpha_i}
+\left[c'_i b_i+(W_i+P_i\cos\beta_i-u_i b_i\sec\alpha_i)
+\tan\phi'_i\right]/m_{\alpha,i}}
+{\displaystyle\sum_i W_i\sin\alpha_i-\displaystyle\sum_i M_{P,i}/R}
 \qquad
 m_{\alpha,i}=\cos\alpha_i+
 \frac{\sin\alpha_i\tan\phi'_i}{F}
 \]
 
-Here b is the horizontal slice width, not the inclined base length. Weight is per unit out-of-plane thickness (kN/m); pore pressure is the average pressure acting on the base. The implementation is `src/bishop_simplified_fos.m`.
+Here b is the horizontal slice width and the pore-pressure resultant is u b sec(alpha), acting over the inclined base length. P is the external surface-load resultant on a slice, beta its signed inclination from horizontal, Mp its signed moment about the circle centre, and R the slip-circle radius. Positive Mp is subtracted from the driving moment term. The optional external-load fields must be supplied together as `surface_load_kN_per_m`, `surface_load_angle_deg`, `surface_load_moment_kN`, and scalar `slip_radius_m`. These are prescribed slice-level actions; GeoStability does not yet generate them from surcharge, ponded water, surface geometry, or moment arms. The implementation is `src/bishop_simplified_fos.m`.
 
 The implicit equation is solved by fixed-point iteration. Defaults are initial FoS 1.0, tolerance 1e-8, and maximum 200 iterations. Optional relaxation is available. Non-positive slice denominators, non-positive iterates, invalid driving terms, and non-convergence raise explicit errors.
 
