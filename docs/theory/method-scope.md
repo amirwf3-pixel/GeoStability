@@ -49,13 +49,25 @@ Here b is the horizontal slice width, not the inclined base length. Weight is pe
 
 The implicit equation is solved by fixed-point iteration. Defaults are initial FoS 1.0, tolerance 1e-8, and maximum 200 iterations. Optional relaxation is available. Non-positive slice denominators, non-positive iterates, invalid driving terms, and non-convergence raise explicit errors.
 
+## Janbu Simplified method
+
+Janbu Simplified is a force-equilibrium method. It satisfies vertical equilibrium for each slice and overall horizontal force equilibrium, but not overall moment equilibrium. It neglects interslice shear and is applicable to circular and non-circular slip surfaces. The uncorrected factor of safety is implicit:
+
+\\[
+F_0 = \\frac{\\displaystyle\\sum_i \\left[c'_i b_i + (W_i-u_i b_i)\\tan\\phi'_i\\right]/n_{\\alpha,i}}{\\displaystyle\\sum_i W_i\\tan\\alpha_i}
+\\qquad
+n_{\\alpha,i}=\\cos^2\\alpha_i\\left(1+\\frac{\\tan\\alpha_i\\tan\\phi'_i}{F_0}\\right)
+\\]
+
+The implementation is src/janbu_simplified_fos.m. It solves the uncorrected value F0 by fixed-point iteration. An optional user-supplied correction factor f0 is applied afterward; the function does not infer an empirical correction factor. The default f0 is 1.0, so the default result is the uncorrected Janbu Simplified value.
+
 ## Sign convention and input contract
 
 - Alpha is positive when the slice base descends in the assumed direction of sliding, so W*sin(alpha) contributes positively to driving.
 - All slices in one analysis must use a consistent assumed sliding direction.
 - Cohesion and pore pressure are effective-stress inputs; suction is not supported.
 - For the Ordinary kernel, supply inclined base length l.
-- For Bishop Simplified, supply horizontal slice width b.
+- For Bishop Simplified and Janbu Simplified, supply horizontal slice width b.
 - Angles are in degrees; lengths in metres; stresses in kPa; slice weights in kN per metre out of plane. Returned force terms are therefore kN/m.
 
 ## Verification requirements
