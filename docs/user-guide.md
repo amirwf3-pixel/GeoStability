@@ -57,7 +57,7 @@ The builder splits slices where the base or ground crosses a layer interface, in
     soil.water_table_y_m = 30;
     soil.water_unit_weight_kN_m3 = 9.81;
 
-This does not model seepage or external water forces.
+The water table must be at or below the ground surface throughout the analysed interval. A higher level is rejected because seepage faces and ponded-water forces are not modelled. This simplified input does not calculate seepage.
 
 ## 5. Generate slices and run the methods
 
