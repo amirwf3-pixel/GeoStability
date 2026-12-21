@@ -5,8 +5,8 @@
 
 ground = struct('x_m', [0, 20, 60, 80], ...
                 'y_m', [30, 30, 35, 35]);
-center_x = 40;
-center_y = 32.5;
+center_x = 35;
+center_y = 72.5;
 radius = sqrt((20-center_x)^2 + (30-center_y)^2);
 circle = struct('center_x_m', center_x, 'center_y_m', center_y, ...
     'radius_m', radius, 'x_entry_m', 20, 'x_exit_m', 60);
