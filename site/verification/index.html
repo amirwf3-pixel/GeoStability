@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Reproducible ACADS 1(a) Bishop Simplified fixed-circle verification record for GeoStability.">
+  <meta name="description" content="Published solver-level verification coverage for GeoStability's Bishop, Ordinary/Fellenius, and Janbu methods, including ACADS 1(a) fixed-circle reproduction.">
   <meta name="theme-color" content="#101827">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="GeoStability">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="ACADS 1(a) Verification — GeoStability">
-  <meta property="og:description" content="Inputs, reconstruction procedure, and numerical comparison for the fixed-circle benchmark.">
+  <meta property="og:title" content="Published Solver Verification — GeoStability">
+  <meta property="og:description" content="Six published solver comparisons across three limit-equilibrium methods, plus ACADS 1(a) fixed-circle geometry verification.">
   <meta property="og:url" content="https://amirwf3-pixel.github.io/GeoStability/verification/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="ACADS 1(a) Verification — GeoStability">
-  <meta name="twitter:description" content="Inputs, reconstruction procedure, and numerical comparison for the fixed-circle benchmark.">
+  <meta name="twitter:title" content="Published Solver Verification — GeoStability">
+  <meta name="twitter:description" content="Six published solver comparisons across three limit-equilibrium methods, plus ACADS 1(a) fixed-circle geometry verification.">
   <link rel="canonical" href="https://amirwf3-pixel.github.io/GeoStability/verification/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-  <title>ACADS 1(a) Verification — GeoStability</title>
+  <title>Published Solver Verification — GeoStability</title>
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
@@ -34,9 +34,33 @@
     <nav aria-label="Main navigation"><a href="../#methods">Methods</a><a href="./" aria-current="page">Verification</a><a href="../#scope">Scope</a><a class="nav-source" href="https://github.com/amirwf3-pixel/GeoStability">Source code <span aria-hidden="true">↗</span></a></nav>
   </header>
   <main class="report-main" id="main">
-    <p class="eyebrow">VERIFICATION RECORD / ACADS 1(a)</p>
-    <h1>Bishop Simplified — fixed-circle reproduction</h1>
-    <p class="report-intro">This record reproduces one circular surface reported in Rocscience Slide2 Verification Problem #1, based on ACADS 1(a). It verifies the slice geometry and Bishop kernel on a fixed surface; it does not verify the full critical-surface search.</p>
+    <p class="eyebrow">VERIFICATION REGISTER / THREE METHODS</p>
+    <h1>Published solver checks and fixed-circle verification</h1>
+    <p class="report-intro">Six solver-level comparisons cover Bishop Simplified, Ordinary/Fellenius, and uncorrected Janbu Simplified. ACADS 1(a) additionally reproduces one published circular surface through the geometry pipeline. The remaining cases verify solver calculations on prescribed slice inputs; none establishes global critical-surface search or design readiness.</p>
+    <section class="report-block">
+      <h2>Published benchmark coverage</h2>
+      <div class="table-scroll">
+        <table class="report-table">
+          <caption class="visually-hidden">Published solver-level benchmark comparisons</caption>
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col">Published case</th><th scope="col">GeoStability FoS</th><th scope="col">Published FoS</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Bishop Simplified</th><td><a class="text-link" href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/verification/acads-1a-bishop.md">ACADS 1(a), fixed circular surface</a></td><td>0.987236</td><td>0.987</td></tr>
+            <tr><th scope="row">Bishop Simplified</th><td><a class="text-link" href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/verification/rocscience-hand-calculation-1-bishop.md">Rocscience Hand Calculation #1, seven slices</a></td><td>2.112943</td><td>2.113</td></tr>
+            <tr><th scope="row">Ordinary / Fellenius</th><td><a class="text-link" href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/verification/bureau-mines-site1-fellenius-janbu.md">Bureau of Mines OFR 84-52, Site 1</a></td><td>0.934734</td><td>0.94</td></tr>
+            <tr><th scope="row">Ordinary / Fellenius</th><td><a class="text-link" href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/verification/bureau-mines-example2-deep-fellenius-janbu.md">Bureau of Mines Manual of Practice, Example 2</a></td><td>1.356597</td><td>1.35</td></tr>
+            <tr><th scope="row">Janbu Simplified</th><td><a class="text-link" href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/verification/bureau-mines-site1-fellenius-janbu.md">Bureau of Mines OFR 84-52, Site 1</a></td><td>0.951965</td><td>0.954</td></tr>
+            <tr><th scope="row">Janbu Simplified</th><td><a class="text-link" href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/verification/bureau-mines-example2-deep-fellenius-janbu.md">Bureau of Mines Manual of Practice, Example 2</a></td><td>1.322889</td><td>1.32</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These are solver-level comparisons using prescribed slice data except ACADS 1(a), which also exercises the geometry pipeline. Source rounding and known source-document discrepancies are recorded in the detailed reports. Janbu values are uncorrected.</p>
+      <p><a class="text-link" href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/verification/benchmark-register.md">Read the complete benchmark register <span aria-hidden="true">↗</span></a></p>
+    </section>
+    <p class="eyebrow">DETAILED CASE / ACADS 1(a)</p>
+    <h2>Bishop Simplified — fixed-circle reproduction</h2>
+    <p class="report-intro">The detailed case below reproduces one circular surface reported in Rocscience Slide2 Verification Problem #1, based on ACADS 1(a). It verifies the slice geometry and Bishop kernel on a fixed surface; it does not verify the full critical-surface search.</p>
     <div class="report-callout"><strong>0.987236</strong><p>GeoStability Bishop FoS · published Slide2 result: 0.987 · absolute relative difference: 0.024%</p></div>
 
     <section class="report-block">
@@ -123,6 +147,7 @@
     <nav class="footer-nav" aria-label="Footer">
       <a href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/user-guide.md">User guide</a>
       <a href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/theory/method-scope.md">Method notes</a>
+      <a href="https://github.com/amirwf3-pixel/GeoStability/blob/main/docs/verification/benchmark-register.md">Benchmark register</a>
       <a href="https://github.com/amirwf3-pixel/GeoStability">GitHub repository <span aria-hidden="true">↗</span></a>
     </nav>
   </footer>

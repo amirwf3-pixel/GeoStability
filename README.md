@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous and horizontal-layer circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. The Bishop kernel and geometry pipeline pass an ACADS 1(a) fixed-circle verification against the published Slide2 result. Global critical-surface optimization, inclined/irregular stratigraphy, and broader benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous and horizontal-layer circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. Six solver-level comparisons against published slice calculations now cover all three methods; ACADS 1(a) additionally verifies one fixed circular surface through the geometry pipeline. Global critical-surface optimization, inclined/irregular stratigraphy, and broader independent benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
 
 ## Current capabilities
 
@@ -21,13 +21,16 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Exact circular-arc and ground-profile slice area | Implemented |
 | Sampled circular candidates for fixed entry/exit points | Implemented |
 | Three-parameter entry/exit/centre grid search | Implemented; finite grid only |
-| ACADS 1(a) Bishop fixed-circle verification | Passed |
+| ACADS 1(a) Bishop fixed-circle geometry + solver verification | Passed |
+| Rocscience Hand Calculation #1 Bishop slice benchmark | Passed |
+| U.S. Bureau of Mines Fellenius slice benchmarks (2 cases) | Passed with source-precision caveats |
+| U.S. Bureau of Mines Janbu Simplified slice benchmarks (2 cases) | Passed with source-precision caveats |
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
 | Inclined/irregular stratigraphy | Planned |
 | Seepage and external water forces | Planned |
 | Full critical circular slip-surface search | Planned |
-| Broader published benchmark suite | Planned |
+| Broader independent benchmark coverage and source reconciliation | In progress |
 | Browser-based analysis interface | Planned |
 
 ## Numerical methods
@@ -40,7 +43,7 @@ The geometry builder supports either one homogeneous soil unit or a stack of hor
 
 Project site: https://amirwf3-pixel.github.io/GeoStability/
 
-See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
+See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [published benchmark register](docs/verification/benchmark-register.md). Detailed records: [ACADS 1(a) Bishop](docs/verification/acads-1a-bishop.md), [Rocscience Hand Calculation #1 Bishop](docs/verification/rocscience-hand-calculation-1-bishop.md), [Bureau of Mines Site 1 Fellenius/Janbu](docs/verification/bureau-mines-site1-fellenius-janbu.md), and [Bureau of Mines Example 2 Fellenius/Janbu](docs/verification/bureau-mines-example2-deep-fellenius-janbu.md).
 
 ## Technology
 
@@ -75,9 +78,9 @@ All four checks run automatically on pushes and pull requests to main. The plott
 
 ## Engineering integrity
 
-The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. It does not validate global critical-surface search. The current geometry builder does not model inclined or irregular stratigraphy, seepage, external water forces, surcharge, or tension cut-offs.
+The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. Five additional solver-level reference checks use prescribed slice inputs for Bishop, Fellenius, and Janbu; they do not independently validate geometry generation. The Bureau of Mines calculation sheets contain documented rounding and narrative inconsistencies, which are preserved in the benchmark records. None of these checks validates global critical-surface search. The current geometry builder does not model inclined or irregular stratigraphy, seepage, external water forces, surcharge, or tension cut-offs.
 
-Passing one benchmark and unit tests does not establish engineering suitability. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
+Passing regression tests and solver-level published references does not establish engineering suitability. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
 
 ## Roadmap
 
@@ -89,14 +92,15 @@ Passing one benchmark and unit tests does not establish engineering suitability.
 - [x] Build homogeneous and horizontal-layer circular geometry-to-slice generator.
 - [x] Add sampled fixed-entry/exit circular candidate search.
 - [x] Add finite entry/exit/centre-offset grid search.
-- [x] Verify Bishop fixed-circle result against ACADS 1(a) / Slide2.
+- [x] Verify Bishop fixed-circle geometry and solver against ACADS 1(a) / Slide2.
+- [x] Add published slice-level solver references for Bishop, Fellenius, and Janbu.
 - [ ] Expand to a robust global critical-surface search.
 - [x] Add horizontal layered soil profiles and exact area partition.
 - [x] Add hydrostatic water-table pore-pressure model.
 - [ ] Add seepage and external water-force models.
 - [ ] Extend to inclined/irregular stratigraphy.
-- [ ] Add further published benchmark cases and methods.
-- [ ] Publish a complete benchmark verification report.
+- [ ] Expand independent published cases, reconcile source discrepancies, and validate geometry/search workflows.
+- [x] Publish benchmark register and solver-level verification records.
 - [x] Publish the project showcase with a benchmark record.
 
 ## Contributing
