@@ -5,7 +5,7 @@ function result = bishop_simplified_fos(slices, options)
 %   c_kPa, phi_deg, weight_kN_per_m, slice_width_m, alpha_deg,
 %   pore_pressure_kPa
 % Optional external-load fields must be supplied together:
-%   surface_load_kN_per_m, surface_load_angle_deg,
+%   surface_load_kN_per_m, slice_top_inclination_deg,
 %   surface_load_moment_kN
 % Also required with external-load fields:
 %   slip_radius_m (positive scalar)
@@ -15,9 +15,9 @@ function result = bishop_simplified_fos(slices, options)
 %     / [sum(W*sin(alpha)) - sum(Mp)/R]
 % m_alpha = cos(alpha) + sin(alpha)*tan(phi)/F
 %
-% P is the magnitude of the external surface-load resultant acting on a
-% slice (per unit out-of-plane thickness); beta is its signed inclination
-% from horizontal. Mp is the signed moment of that resultant about the
+% P is the magnitude of the external resultant acting normal to the slice top
+% (per unit out-of-plane thickness); beta is the signed inclination of the
+% slice top from horizontal, not the force direction. Mp is the signed moment of that resultant about the
 % circle centre, positive when subtracted from the driving denominator.
 % The caller is responsible for consistent force/moment units and signs.
 %
@@ -104,7 +104,7 @@ function result = bishop_simplified_fos(slices, options)
         error('GeoStability:InvalidPorePressure', 'Pore pressure must be non-negative; suction is outside scope.');
     end
 
-    load_fields = {'surface_load_kN_per_m', 'surface_load_angle_deg', ...
+    load_fields = {'surface_load_kN_per_m', 'slice_top_inclination_deg', ...
                    'surface_load_moment_kN', 'slip_radius_m'};
     present = false(size(load_fields));
     for k = 1:numel(load_fields)
@@ -112,7 +112,7 @@ function result = bishop_simplified_fos(slices, options)
     end
     if any(present) && ~all(present)
         error('GeoStability:IncompleteExternalLoad', ...
-            'External loading requires surface_load_kN_per_m, surface_load_angle_deg, surface_load_moment_kN, and slip_radius_m together.');
+            'External loading requires surface_load_kN_per_m, slice_top_inclination_deg, surface_load_moment_kN, and slip_radius_m together.');
     end
     if all(present)
         load_values = cell(1, 3);
@@ -133,8 +133,8 @@ function result = bishop_simplified_fos(slices, options)
             error('GeoStability:InvalidExternalLoad', 'Surface-load magnitudes must be non-negative.');
         end
         if any(abs(beta) >= 90)
-            error('GeoStability:InvalidExternalLoadAngle', ...
-                'Surface-load inclinations must satisfy -90 < beta < 90 degrees.');
+            error('GeoStability:InvalidSliceTopInclination', ...
+                'Slice-top inclinations beta must satisfy -90 < beta < 90 degrees.');
         end
         if ~isnumeric(radius) || ~isreal(radius) || ~isscalar(radius) || ...
                 ~isfinite(radius) || radius <= 0
@@ -213,7 +213,7 @@ function result = bishop_simplified_fos(slices, options)
         'base_resistance_kN_per_m', base_resistance, ...
         'slice_resisting_term_kN_per_m', slice_resistance, ...
         'driving_force_kN_per_m', driving_force, ...
-        'surface_load_horizontal_kN_per_m', surface_load .* cos(beta_rad), ...
+        'surface_load_vertical_kN_per_m', surface_load .* cos(beta_rad), ...
         'pore_pressure_resultant_kN_per_m', pore_pressure .* width .* sec_alpha, ...
         'external_moment_kN', external_moment);
     result.options = struct( ...
@@ -226,7 +226,7 @@ function result = bishop_simplified_fos(slices, options)
         'Overall moment equilibrium', ...
         'Effective-stress strength parameters', ...
         'Pore pressure acts over the inclined slice-base length (u*b*sec(alpha))', ...
-        'External surface loads enter through P*cos(beta) and signed moment Mp', ...
+        'P acts normal to the slice top; its vertical component is P*cos(beta), with signed moment Mp', ...
         'Positive Mp is subtracted from the driving moment term', ...
         'No tensile or negative-normal-force correction'};
 end
