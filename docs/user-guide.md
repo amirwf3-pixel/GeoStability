@@ -38,7 +38,7 @@ The homogeneous material is:
                   'phi_deg', 19.6, ...
                   'pore_pressure_kPa', 0);
 
-The geometry builder accepts a lower circular arc that intersects the ground at entry and exit. It inserts ground-profile vertices into slice boundaries and calculates cross-sectional areas analytically.
+The geometry builder accepts a lower circular arc that intersects the ground at entry and exit. It inserts ground-profile vertices and layer-interface crossings into slice boundaries and calculates cross-sectional areas analytically.
 
 ## 4. Define horizontal soil layers
 
