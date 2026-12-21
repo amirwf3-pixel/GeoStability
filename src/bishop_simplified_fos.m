@@ -2,7 +2,7 @@ function result = bishop_simplified_fos(slices, options)
 %BISHOP_SIMPLIFIED_FOS Simplified Bishop factor of safety for circular slips.
 %
 %   SLICES contains equal-length finite real vectors:
-%       c_kPa, phi_deg, weight_kN, slice_width_m, alpha_deg,
+%       c_kPa, phi_deg, weight_kN_per_m, slice_width_m, alpha_deg,
 %       pore_pressure_kPa
 %   Weight is per unit out-of-plane thickness (kN/m); slice_width_m is the
 %   horizontal slice width. Pore pressure is the average base pressure.
@@ -54,7 +54,7 @@ function result = bishop_simplified_fos(slices, options)
               'relaxation must satisfy 0 < relaxation <= 1.');
     end
 
-    required = {'c_kPa', 'phi_deg', 'weight_kN', ...
+    required = {'c_kPa', 'phi_deg', 'weight_kN_per_m', ...
                 'slice_width_m', 'alpha_deg', 'pore_pressure_kPa'};
     if ~isstruct(slices) || ~isscalar(slices)
         error('GeoStability:InvalidInput', ...
