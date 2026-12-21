@@ -10,10 +10,11 @@ function result = search_circular_fos(ground, entry_exit, soil, settings)
 %       center_offsets_m  vector of positive centre offsets, m
 %       n_slices          nominal number of slices per candidate
 %       sliding_direction +1 or -1
-%       method            'bishop' or 'fellenius'
+%       method            'bishop', 'fellenius', or 'janbu'
 %
 %   Optional SETTINGS field:
 %       bishop_options    options passed to bishop_simplified_fos
+%       janbu_options     options passed to janbu_simplified_fos
 %
 %   The returned minimum is only the best candidate in this sampled,
 %   one-parameter family for the fixed entry/exit pair. It is NOT a global
