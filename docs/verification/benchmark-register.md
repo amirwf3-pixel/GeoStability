@@ -68,8 +68,8 @@ A Scribd-hosted excerpt of the manual reports a Janbu Simplified result of 1.352
 ## Implementation sequence
 
 1. Preserve ACADS 1(a) as the Bishop fixed-circle regression; do not broaden its claim.
-2. Extract and independently reconstruct the USACE Appendix F Bishop slice tables as a second Bishop reference.
-3. Reconstruct the Janbu Problem #43 slice inputs and verify the 1.352 reference before adding it to CI.
+2. Resolve the USACE F-11 intermediate-table discrepancy from a higher-fidelity source; separately scope the F-17 external-load and moment terms before considering implementation.
+3. Resolve the official method attribution for Problem #43, then reconstruct its slice inputs and independently verify the method-specific result before adding it to CI.
 4. Obtain complete input/model data for a Fellenius reference case; MNR Tables 6.5–6.6 are reference leads, not executable inputs.
 5. Add the Pockoski–Duncan Problem #55 three-method case only after the piecewise-linear pore-pressure profile and compatible search protocol are implemented.
 
