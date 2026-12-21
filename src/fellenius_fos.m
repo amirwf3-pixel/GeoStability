@@ -5,7 +5,7 @@ function result = fellenius_fos(slices)
 %   SLICES must be a scalar struct with equal-length numeric vector fields:
 %       c_kPa             effective cohesion, kPa
 %       phi_deg           effective friction angle, degrees
-%       weight_kN         slice weight per unit thickness, kN/m
+%       weight_kN_per_m         slice weight per unit thickness, kN/m
 %       base_length_m     inclined slice-base length, m
 %       alpha_deg         signed base inclination, degrees
 %       pore_pressure_kPa average base pore pressure, kPa
@@ -21,7 +21,7 @@ function result = fellenius_fos(slices)
 %   Units: kPa, kN/m, m, degrees. No MATLAB toolboxes are required.
 %   This kernel assumes slice properties and geometry are already defined.
 
-    required = {'c_kPa', 'phi_deg', 'weight_kN', ...
+    required = {'c_kPa', 'phi_deg', 'weight_kN_per_m', ...
                 'base_length_m', 'alpha_deg', 'pore_pressure_kPa'};
 
     if ~isstruct(slices) || ~isscalar(slices)
