@@ -146,7 +146,7 @@ function result = bishop_simplified_fos(slices, options)
         end
 
         next_fos = fos + relaxation * (rhs - fos);
-        if abs(next_fos - fos) <= tolerance * (1 + abs(next_fos))
+        if abs(rhs - fos) <= tolerance * (1 + abs(next_fos))
             fos = next_fos;
             converged = true;
             break;

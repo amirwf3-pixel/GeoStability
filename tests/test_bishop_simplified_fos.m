@@ -46,6 +46,14 @@ function test_bishop_simplified_fos()
     assert_error(@() bishop_simplified_fos(s, ...
         struct('max_iterations', 1, 'tolerance', 1e-14)));
 
+    % A small relaxation factor must not make a large fixed-point residual
+    % look converged merely because the damped update is tiny.
+    s = struct('c_kPa', 0, 'phi_deg', 30, 'weight_kN_per_m', 100, ...
+        'slice_width_m', 2, 'alpha_deg', 30, 'pore_pressure_kPa', 0);
+    assert_error(@() bishop_simplified_fos(s, struct( ...
+        'initial_fos', 2, 'relaxation', 1e-8, ...
+        'max_iterations', 1, 'tolerance', 1e-6)));
+
     fprintf('All Bishop Simplified tests passed.\n');
 end
 

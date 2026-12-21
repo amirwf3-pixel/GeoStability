@@ -155,7 +155,7 @@ function result = janbu_simplified_fos(slices, options)
         end
 
         next_fos = fos0 + relaxation * (rhs - fos0);
-        if abs(next_fos - fos0) <= tolerance * (1 + abs(next_fos))
+        if abs(rhs - fos0) <= tolerance * (1 + abs(next_fos))
             fos0 = next_fos;
             converged = true;
             break;
