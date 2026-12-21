@@ -1,10 +1,10 @@
 # GeoStability release notes
 
-## Unreleased — 21 December 2026
+## v0.1.0 — 21 December 2026
 
-This repository remains an unreleased research prototype. No stable semantic version or engineering-design release is claimed.
+This is an initial, scope-limited research-software release. It is not certified engineering design software, does not establish code compliance, and must not be used as the sole basis for design or construction decisions.
 
-### Verified in this revision
+### Verified in this release
 
 - Ordinary/Fellenius, Bishop Simplified, and uncorrected Janbu Simplified slice kernels retain their documented equations and sign conventions.
 - Bishop Appendix C C-15 prescribed surface-load and signed-moment inputs remain distinct from the Appendix F F-17 worked-table convention.
@@ -12,9 +12,9 @@ This repository remains an unreleased research prototype. No stable semantic ver
 - The executable benchmark register records exact slice inputs, independently recomputed values, source-precision bands, and reproduction commands for six published solver comparisons.
 - Additional robustness tests cover malformed dimensions and types, degenerate geometry, near-zero dimensions, extreme angles, pore-pressure limits, external moments, non-convergence, search boundaries, refinement budgets, and headless plotting.
 
-### Explicitly not a release claim
+### Scope and limitations
 
-The evidence does not establish global critical-surface optimality, code compliance, certified engineering use, or construction readiness. The following remain outside the declared implementation scope or unresolved verification scope:
+The evidence in this release does not establish global critical-surface optimality, code compliance, certified engineering use, or construction readiness. The following remain outside the declared implementation scope or unresolved verification scope:
 
 - continuous/global search and non-circular failure surfaces;
 - inclined or irregular stratigraphy;
@@ -24,4 +24,4 @@ The evidence does not establish global critical-surface optimality, code complia
 - USACE Appendix F F-11 source reconciliation and complete F-17 reproduction; and
 - broader independent geometry/search benchmark coverage.
 
-A stable release should be tagged only after those limitations are either addressed or deliberately accepted with an evidence-backed release scope. Until then, use the `main` branch and the CI results as development evidence only.
+Use the `main` branch and the linked CI results as the source of current development evidence. Future releases should expand the evidence or explicitly preserve these limitations in their release scope.

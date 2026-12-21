@@ -44,7 +44,7 @@ The geometry builder supports either one homogeneous soil unit or a stack of hor
 
 Project site: https://amirwf3-pixel.github.io/GeoStability/
 
-See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), [adaptive-search method note](docs/theory/adaptive-search.md), [published benchmark register](docs/verification/benchmark-register.md), and [unreleased release notes](RELEASE_NOTES.md). Detailed records: [ACADS 1(a) Bishop](docs/verification/acads-1a-bishop.md), [Rocscience Hand Calculation #1 Bishop](docs/verification/rocscience-hand-calculation-1-bishop.md), [Bureau of Mines Site 1 Fellenius/Janbu](docs/verification/bureau-mines-site1-fellenius-janbu.md), and [Bureau of Mines Example 2 Fellenius/Janbu](docs/verification/bureau-mines-example2-deep-fellenius-janbu.md).
+See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), [adaptive-search method note](docs/theory/adaptive-search.md), [published benchmark register](docs/verification/benchmark-register.md), and the [release notes](RELEASE_NOTES.md). Detailed records: [ACADS 1(a) Bishop](docs/verification/acads-1a-bishop.md), [Rocscience Hand Calculation #1 Bishop](docs/verification/rocscience-hand-calculation-1-bishop.md), [Bureau of Mines Site 1 Fellenius/Janbu](docs/verification/bureau-mines-site1-fellenius-janbu.md), and [Bureau of Mines Example 2 Fellenius/Janbu](docs/verification/bureau-mines-example2-deep-fellenius-janbu.md).
 
 ## Technology
 
