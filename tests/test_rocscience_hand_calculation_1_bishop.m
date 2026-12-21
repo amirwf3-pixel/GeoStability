@@ -20,6 +20,8 @@ function test_rocscience_hand_calculation_1_bishop()
 
     % Independent bisection of the published slice-input equation.
     expected_fos = 2.1129426616473954;
+    fprintf('Rocscience HC #1 actual FoS: %.12f; expected: %.12f\n', ...
+        result.factor_of_safety, expected_fos);
     assert(abs(result.factor_of_safety - expected_fos) < 1e-9);
 
     % Rocscience reports 2.113 with a stated hand-calculation tolerance 0.005.
