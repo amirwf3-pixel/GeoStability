@@ -38,7 +38,7 @@ def bishop_residual(fos, cohesion, friction_deg, weight, width,
 
 def bishop_bisection(cohesion, friction_deg, weight, width,
                      alpha_deg, pore_pressure):
-    lo, hi = 1.0, 2.0
+    lo, hi = 0.01, 10.0
     f_lo = bishop_residual(
         lo, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
     )
