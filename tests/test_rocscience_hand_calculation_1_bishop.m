@@ -27,6 +27,6 @@ function test_rocscience_hand_calculation_1_bishop()
     assert(result.slice_count == 7);
     assert(abs(result.fixed_point_residual) < 1e-8);
 
-    fprintf('Rocscience Hand Calculation #1 Bishop benchmark passed. FoS = %.9f\\n', ...
+    fprintf('Rocscience Hand Calculation #1 Bishop benchmark passed. FoS = %.9f\n', ...
         result.factor_of_safety);
 end
