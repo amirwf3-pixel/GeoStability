@@ -11,8 +11,8 @@ A published result becomes an automated benchmark only when the source provides 
 | Method | Published executable benchmark | Current status |
 |---|---|---|
 | Bishop Simplified | ACADS 1(a), Slide2 Verification Problem #1; Rocscience Hand Calculation #1, seven prescribed slices | Both implemented and regression-tested |
-| Ordinary / Fellenius | U.S. Bureau of Mines OFR 84-52, Figure 5-5, Site 1, seven-slice OMS table | Implemented; source rounding and narrative discrepancy documented |
-| Janbu Simplified (uncorrected) | U.S. Bureau of Mines OFR 84-52, Figure 5-5, Site 1, seven-slice Janbu table | Implemented; method variant and source discrepancy documented |
+| Ordinary / Fellenius | U.S. Bureau of Mines OFR 84-52 Figure 5-5 (Site 1) and Manual of Practice Figure 4-11 (Example 2) | Implemented; source rounding and narrative discrepancy documented |
+| Janbu Simplified (uncorrected) | U.S. Bureau of Mines OFR 84-52 Figure 5-5 (Site 1) and Manual of Practice Figure 4-11 (Example 2) | Implemented; method variant and source discrepancy documented |
 
 ## Source audit
 
@@ -53,7 +53,21 @@ Official public record: [CDC Stacks PDF](https://stacks.cdc.gov/view/cdc/235406/
 
 **Scope:** this verifies the two solver kernels on published slice inputs. It does not validate reconstruction of the original site geometry, the Ru estimation procedure, or a critical-surface search.
 
-### 4. Rocscience Slide2 Verification Problem #55 — Pockoski & Duncan test slope 1
+### 4. U.S. Bureau of Mines Manual of Practice — Example 2, Figure 4-11
+
+Source: Swanson, Giese & Jones, *Surface Coal Mine Spoil Stability Study — Eastern Coal Province, Manual of Practice*, U.S. Bureau of Mines Open File Report 52(3)-84, August 1983, Figure 4-11, Example 2 — Revised Reclamation Scheme, Deep Failure Plane.
+
+Official public record: [CDC Stacks PDF](https://stacks.cdc.gov/view/cdc/206707/cdc_206707_DS1.pdf), Figure 4-11.
+
+- The six-slice calculation sheet publishes slice widths/heights/base angles, φ' = 35.3°, weights, pore-water resultants U, and separate Ordinary/Fellenius and Janbu calculation tables.
+- The report gives final Ru = 0.150. The automated test converts the source's imperial inputs to SI and maps U as u·l for Fellenius and u·b for Janbu.
+- **Fellenius:** published FoS = 1.35; independent solution from displayed rows = 1.356597102 (within 0.01).
+- **Janbu Simplified, uncorrected:** published FoS = 1.32; independent solution from displayed rows = 1.322889335 (within 0.005).
+- Detailed protocol: docs/verification/bureau-mines-example2-deep-fellenius-janbu.md. Automated checks: tests/test_bureau_mines_example2_deep_fellenius_janbu.m and tests/reference_checks.py.
+
+**Scope:** a second solver-level case for both methods using a distinct slice configuration and pore-pressure distribution. It does not validate the geometry builder or the Ru estimation process.
+
+### 5. Rocscience Slide2 Verification Problem #55 — Pockoski & Duncan test slope 1
 
 Source: [Rocscience Slide2 Slope Stability Verification Manual](https://static.rocscience.cloud/assets/verification-and-theory/Slide2/Slide_SlopeStabilityVerification.pdf), Problem #55.
 
@@ -67,7 +81,7 @@ The manual reports results for all three target methods on a homogeneous, unrein
 
 This is a strong future cross-method candidate, but it is **not yet an executable benchmark** for the current engine. The published case is a critical-surface search, and the water table is represented by a non-horizontal piezometric profile. GeoStability currently supports only a horizontal hydrostatic water-table elevation and a finite sampled search; it does not yet reproduce the source search protocol or document a method-specific fixed-circle surface for all three methods. Do not compare these global-minimum outputs against an arbitrary fixed circle or approximate the piezometric profile without source-backed coordinates.
 
-### 5. Ontario MNR — Geotechnical Principles for Stable Slopes, Tables 6.5 and 6.6
+### 6. Ontario MNR — Geotechnical Principles for Stable Slopes, Tables 6.5 and 6.6
 
 Source: [Geotechnical Principles for Stable Slopes](https://conservationontario.ca/fileadmin/pdf/Members_Program_Areas/Section_28_Regulations/LUPRegs_Geotechnical_Principles_Stable_Slopes_1998.pdf), Section 6.10, Tables 6.5–6.6.
 
@@ -75,7 +89,7 @@ Source: [Geotechnical Principles for Stable Slopes](https://conservationontario.
 - Table 6.6 reports Fellenius, Bishop Simplified, and Janbu Simplified factors for six variants of a hypothetical slope.
 - These tables are valuable published cross-method comparison references, but the tables do not provide the complete geometry, slice/surface definition, and material/groundwater inputs needed to reproduce the reported values. They are not suitable as automated numerical assertions by themselves.
 
-### 6. USACE EM 1110-2-1902 — Appendix F
+### 7. USACE EM 1110-2-1902 — Appendix F
 
 Source: [USACE EM 1110-2-1902, Slope Stability](https://www.publications.usace.army.mil/Portals/76/Publications/EngineerManuals/EM_1110-2-1902.pdf), Appendix F.
 
@@ -87,7 +101,7 @@ The appendix contains three materially different kinds of evidence; they must no
 
 **Decision:** no USACE Appendix F example is currently accepted as a second automated benchmark for the existing Bishop kernel. F-1 is procedural only; F-11 needs source-data reconciliation; F-17 requires model capabilities not yet implemented.
 
-### 7. Rocscience Slide2 Verification Problem #43 — Janbu planar failure
+### 8. Rocscience Slide2 Verification Problem #43 — Janbu planar failure
 
 Source: [Rocscience Slide2 Slope Stability Verification Manual](https://static.rocscience.cloud/assets/verification-and-theory/Slide2/Slide_SlopeStabilityVerification.pdf), Problem #43.
 

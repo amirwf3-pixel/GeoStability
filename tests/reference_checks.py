@@ -330,6 +330,36 @@ def bureau_mines_site1_fellenius_janbu_reference():
     return ordinary, janbu
 
 
+def bureau_mines_example2_deep_reference():
+    """USBM Manual of Practice Fig. 4-11: six-slice deep failure plane."""
+    ft_to_m = 0.3048
+    kip_per_ft_to_kN_per_m = 4.4482216152605 / ft_to_m
+    widths_ft = [18, 20, 20, 20, 20, 15]
+    alpha = [57, 38.5, 25.5, 11, 0, -8]
+    friction = [35.3] * 6
+    weights_kip_per_ft = [30.24, 61.00, 68.32, 61.00, 41.48, 10.98]
+    water_resultant_kip_per_ft = [4.61, 9.15, 10.25, 9.15, 6.22, 1.65]
+
+    widths = [b * ft_to_m for b in widths_ft]
+    weights = [w * kip_per_ft_to_kN_per_m for w in weights_kip_per_ft]
+    water_resultant = [
+        u * kip_per_ft_to_kN_per_m for u in water_resultant_kip_per_ft
+    ]
+    driving = sum(
+        w * math.sin(math.radians(a)) for w, a in zip(weights, alpha)
+    )
+    ordinary_resisting = sum(
+        (w * math.cos(math.radians(a)) - u) * math.tan(math.radians(phi))
+        for w, u, a, phi in zip(weights, water_resultant, alpha, friction)
+    )
+    ordinary = ordinary_resisting / driving
+    janbu_pressure = [u / b for u, b in zip(water_resultant, widths)]
+    janbu = janbu_bisection(
+        [0.0] * 6, friction, weights, widths, alpha, janbu_pressure
+    )
+    return ordinary, janbu
+
+
 def main():
     fellenius = fellenius_reference(0, 30, 100, 2, 30, 5)
     assert abs(fellenius - 0.884529946162075) < 1e-12
@@ -363,6 +393,11 @@ def main():
     assert abs(usbm_fellenius - 0.94) < 0.01
     assert abs(usbm_janbu - 0.9519649342143346) < 1e-10
     assert abs(usbm_janbu - 0.954) < 0.005
+    usbm2_fellenius, usbm2_janbu = bureau_mines_example2_deep_reference()
+    assert abs(usbm2_fellenius - 1.356597102166386) < 1e-10
+    assert abs(usbm2_fellenius - 1.35) < 0.01
+    assert abs(usbm2_janbu - 1.322889335074157) < 1e-10
+    assert abs(usbm2_janbu - 1.32) < 0.005
     layer_areas, total_layered_area = layered_area_reference()
 
     print("Independent Python reference checks passed.")
@@ -375,6 +410,8 @@ def main():
     print(f"HC #1 slices, Janbu:      {janbu_hc1:.9f}")
     print(f"USBM Site 1, Fellenius:    {usbm_fellenius:.9f}")
     print(f"USBM Site 1, Janbu:        {usbm_janbu:.9f}")
+    print(f"USBM Example 2, Fellenius: {usbm2_fellenius:.9f}")
+    print(f"USBM Example 2, Janbu:     {usbm2_janbu:.9f}")
     print(f"Layered areas:           {layer_areas[0]:.6f}, {layer_areas[1]:.6f} m2")
     print(f"Total slice area:        {total_layered_area:.6f} m2")
 
