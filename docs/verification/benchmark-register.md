@@ -10,7 +10,7 @@ A published result becomes an automated benchmark only when the source provides 
 
 | Method | Published executable benchmark | Current status |
 |---|---|---|
-| Bishop Simplified | ACADS 1(a), Slide2 Verification Problem #1, fixed circular surface | Implemented and regression-tested |
+| Bishop Simplified | ACADS 1(a), Slide2 Verification Problem #1; Rocscience Hand Calculation #1, seven prescribed slices | Both implemented and regression-tested |
 | Ordinary / Fellenius | None meeting the complete-input rule yet | Synthetic analytical and independent-reference tests only |
 | Janbu Simplified (uncorrected) | None meeting the complete-input rule yet | Synthetic analytical and independent-reference tests only |
 
@@ -25,7 +25,19 @@ Source: [Rocscience Slide2 Slope Stability Verification Manual](https://static.r
 - **Not a Fellenius benchmark:** the Problem #1 result table does not publish an Ordinary/Fellenius result.
 - **Not a direct uncorrected-Janbu benchmark:** the table reports *Janbu Corrected* (0.990), and the annotated Janbu result uses a different circle from the Bishop result. GeoStability implements the uncorrected Janbu Simplified kernel with an optional externally supplied correction factor. The corrected value and different surface must not be presented as a direct validation of the uncorrected kernel.
 
-### 2. Rocscience Slide2 Verification Problem #55 — Pockoski & Duncan test slope 1
+### 2. Rocscience Hand Calculation #1 — Simple homogeneous dry slope
+
+Source: [Rocscience Hand Calculation #1: Simple Homogeneous Dry Slope](https://static.rocscience.cloud/assets/verification-and-theory/Slide2/Hand-Calculation-1-Simple-Homogeneous-Dry-Slope.pdf).
+
+- The reference defines seven vertical slices with horizontal width 2.5 m, heights [0.8, 2.3, 3.3, 3.9, 4.1, 3.6, 1.65] m, and base inclinations [-9, 0.5, 9, 18.5, 28, 39, 52] degrees.
+- Material inputs are homogeneous: c' = 20 kPa, φ' = 20°, γ = 20 kN/m³; no pore pressure is applied. Slice weights are reconstructed directly as W = b h γ.
+- Rocscience reports Bishop Simplified FoS = 2.113 and states a hand-calculation tolerance of 0.005; its Slide verification result is also 2.113.
+- Independent bisection using the published slice inputs gives FoS = 2.112942662, within the published tolerance.
+- Detailed protocol: docs/verification/rocscience-hand-calculation-1-bishop.md. Automated checks: tests/test_rocscience_hand_calculation_1_bishop.m and tests/reference_checks.py.
+
+**Scope:** this is a solver-level benchmark using prescribed slice data. The source says the slice geometry was measured from a scaled diagram, so this case does not independently validate GeoStability's geometry-generation routines.
+
+### 3. Rocscience Slide2 Verification Problem #55 — Pockoski & Duncan test slope 1
 
 Source: [Rocscience Slide2 Slope Stability Verification Manual](https://static.rocscience.cloud/assets/verification-and-theory/Slide2/Slide_SlopeStabilityVerification.pdf), Problem #55.
 
@@ -39,7 +51,7 @@ The manual reports results for all three target methods on a homogeneous, unrein
 
 This is a strong future cross-method candidate, but it is **not yet an executable benchmark** for the current engine. The published case is a critical-surface search, and the water table is represented by a non-horizontal piezometric profile. GeoStability currently supports only a horizontal hydrostatic water-table elevation and a finite sampled search; it does not yet reproduce the source search protocol or document a method-specific fixed-circle surface for all three methods. Do not compare these global-minimum outputs against an arbitrary fixed circle or approximate the piezometric profile without source-backed coordinates.
 
-### 3. Ontario MNR — Geotechnical Principles for Stable Slopes, Tables 6.5 and 6.6
+### 4. Ontario MNR — Geotechnical Principles for Stable Slopes, Tables 6.5 and 6.6
 
 Source: [Geotechnical Principles for Stable Slopes](https://conservationontario.ca/fileadmin/pdf/Members_Program_Areas/Section_28_Regulations/LUPRegs_Geotechnical_Principles_Stable_Slopes_1998.pdf), Section 6.10, Tables 6.5–6.6.
 
@@ -47,23 +59,29 @@ Source: [Geotechnical Principles for Stable Slopes](https://conservationontario.
 - Table 6.6 reports Fellenius, Bishop Simplified, and Janbu Simplified factors for six variants of a hypothetical slope.
 - These tables are valuable published cross-method comparison references, but the tables do not provide the complete geometry, slice/surface definition, and material/groundwater inputs needed to reproduce the reported values. They are not suitable as automated numerical assertions by themselves.
 
-### 4. USACE EM 1110-2-1902 — Appendix F
+### 5. USACE EM 1110-2-1902 — Appendix F
 
 Source: [USACE EM 1110-2-1902, Slope Stability](https://www.publications.usace.army.mil/Portals/76/Publications/EngineerManuals/EM_1110-2-1902.pdf), Appendix F.
 
-Appendix F provides worked Simplified Bishop calculations, including no-water and seepage cases. It is a useful independent source for expanding Bishop verification and checking slice-level terms. It does not, by itself, provide a matching three-method benchmark set for the current Ordinary and Janbu kernels.
+The appendix contains three materially different kinds of evidence; they must not be conflated.
 
-### 5. Rocscience Slide2 Verification Problem #43 — Janbu planar failure
+- **Figure F-1 (no-water Bishop procedure):** the slice table is a blank calculation template. It defines the calculation sequence and equations F-1/F-2, but supplies no numerical slice inputs or reference FoS. It is a theory/procedure reference, not a numerical benchmark.
+- **Figure F-11 (end-of-construction Bishop example):** this is a fixed circular surface with ten slices, two materials, and a published FoS of 1.33. The printed table reports rounded slice widths, weights, base angles, strengths, intermediate terms, and totals (ΣW sin α = 524; Σ resistance numerator = 698). However, recomputing the Bishop terms from the printed row inputs (c, φ, W, b, α) does not reproduce the printed intermediate numerator column or the reported FoS: using the displayed rounded inputs gives Σ(W sin α) = 522.556 (versus the printed 524), a resisting numerator of 758.231 at F = 1.33 (versus the printed 698), and a fixed-point root of approximately 1.455509, rather than 1.33. The table therefore cannot be promoted to an automated benchmark until the discrepancy is resolved against a higher-fidelity source or the original calculation workbook. No values are adjusted to force agreement.
+- **Figure F-17 (steady seepage Bishop example):** the manual reports FoS = 2.01 for a nine-slice circular surface. Its governing expression includes external surface-water load P and a moment correction term, F = Σ(resistance/mα) / [Σ(W sin α) − ΣMₚ/R]. The reported totals are Σ resistance/mα = 1476, Σ(W sin α) = 764, ΣMₚ = 8363 kip-ft, and R = 281 ft. The current Bishop kernel has no external surface-load or moment-arm input, and the example also has a nontrivial piezometric profile and mixed embankment/foundation slices. It is therefore a valuable future extension target, not a direct test of the current kernel.
+
+**Decision:** no USACE Appendix F example is currently accepted as a second automated benchmark for the existing Bishop kernel. F-1 is procedural only; F-11 needs source-data reconciliation; F-17 requires model capabilities not yet implemented.
+
+### 6. Rocscience Slide2 Verification Problem #43 — Janbu planar failure
 
 Source: [Rocscience Slide2 Slope Stability Verification Manual](https://static.rocscience.cloud/assets/verification-and-theory/Slide2/Slide_SlopeStabilityVerification.pdf), Problem #43.
 
-The manual reports a Janbu Simplified result of 1.352 for a planar failure case and identifies a 49.5° failure-plane angle. This is a potential Janbu kernel-only reference because the solver accepts slice arrays independently of the circular geometry builder. It is not yet accepted as a regression benchmark: the exact slice discretization and complete slice-level input data must first be reconstructed and independently checked against the source method.
+A Scribd-hosted excerpt of the manual reports a Janbu Simplified result of 1.352 for a planar failure case and identifies a 49.5° failure-plane angle. However, the independent XSLOPE reconstruction of Problem #43 identifies the 1.352 result as Spencer (matching SLOPE/W), not Janbu. This is a material method-label conflict, not a rounding issue. Until the official Problem #43 result table and its model/slice inputs are inspected directly, 1.352 must not be used as a Janbu regression target. The planar geometry and material properties (c' = 30 kPa, φ' = 30°, γ = 20 kN/m³) are useful leads, but the complete slice discretization and method-specific reference remain to be established.
 
 ## Implementation sequence
 
 1. Preserve ACADS 1(a) as the Bishop fixed-circle regression; do not broaden its claim.
-2. Extract and independently reconstruct the USACE Appendix F Bishop slice tables as a second Bishop reference.
-3. Reconstruct the Janbu Problem #43 slice inputs and verify the 1.352 reference before adding it to CI.
+2. Resolve the USACE F-11 intermediate-table discrepancy from a higher-fidelity source; separately scope the F-17 external-load and moment terms before considering implementation.
+3. Resolve the official method attribution for Problem #43, then reconstruct its slice inputs and independently verify the method-specific result before adding it to CI.
 4. Obtain complete input/model data for a Fellenius reference case; MNR Tables 6.5–6.6 are reference leads, not executable inputs.
 5. Add the Pockoski–Duncan Problem #55 three-method case only after the piecewise-linear pore-pressure profile and compatible search protocol are implemented.
 
