@@ -59,10 +59,12 @@ def bishop_bisection(cohesion, friction_deg, weight, width,
     )
     lo, hi = max(0.01, lower_guard * (1.0 + 1e-8)), 10.0
     f_lo = bishop_residual(
-        lo, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+        lo, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
+        surface_load, surface_load_angle, external_moment, radius
     )
     f_hi = bishop_residual(
-        hi, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+        hi, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
+        surface_load, surface_load_angle, external_moment, radius
     )
     if f_lo * f_hi >= 0:
         raise AssertionError("reference root is not bracketed")
