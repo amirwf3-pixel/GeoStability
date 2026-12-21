@@ -1,0 +1,10 @@
+function run_tests()
+%RUN_TESTS Run all project tests without proprietary test frameworks.
+    root = fileparts(fileparts(mfilename('fullpath')));
+    addpath(fullfile(root, 'src'));
+    addpath(fullfile(root, 'tests'));
+
+    test_fellenius_fos();
+
+    fprintf('GeoStability test suite passed.\n');
+end
