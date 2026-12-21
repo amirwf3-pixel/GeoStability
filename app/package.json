@@ -8,5 +8,8 @@
     "test": "node --test",
     "test:parity": "node --test tests/parity.test.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
 }

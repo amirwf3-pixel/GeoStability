@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GeoStability Workbench — browser-based 2D limit-equilibrium slope stability analysis with Ordinary/Fellenius, Bishop Simplified and Janbu Simplified methods.">
+  <meta name="theme-color" content="#101827">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>GeoStability Workbench — Slope Stability Analysis</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to analysis</a>
+
+  <header class="topbar" role="banner">
+    <button class="rail-toggle" id="rail-toggle" type="button"
+            aria-expanded="false" aria-controls="rail" aria-label="Toggle navigation menu">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" fill="none"/>
+      </svg>
+    </button>
+    <a class="brand" href="./" aria-label="GeoStability Workbench home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" focusable="false">
+          <path d="M4 28 13 8l7 12 5-7 7 15H4Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M7 28c6-11 17-11 23 0" fill="none" stroke="#5eead4" stroke-width="2.2"/>
+        </svg>
+      </span>
+      <span class="brand-text">GeoStability <strong>Workbench</strong></span>
+    </a>
+    <span class="topbar-badge" title="Research tool — not certified design software">Research preview</span>
+    <a class="topbar-link" href="https://github.com/amirwf3-pixel/GeoStability" rel="noopener">
+      Source <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <div class="shell">
+    <nav class="rail" id="rail" aria-label="Analysis workflow">
+      <ol class="steps" id="step-nav">
+        <li>
+          <button type="button" class="step-link" data-step="1" aria-current="step">
+            <span class="step-index" aria-hidden="true">1</span>
+            <span class="step-label">Geometry</span>
+            <span class="step-state" data-step-state="1">In progress</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="step-link" data-step="2">
+            <span class="step-index" aria-hidden="true">2</span>
+            <span class="step-label">Materials</span>
+            <span class="step-state" data-step-state="2">Not started</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="step-link" data-step="3">
+            <span class="step-index" aria-hidden="true">3</span>
+            <span class="step-label">Method &amp; search</span>
+            <span class="step-state" data-step-state="3">Not started</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="step-link" data-step="4">
+            <span class="step-index" aria-hidden="true">4</span>
+            <span class="step-label">Results</span>
+            <span class="step-state" data-step-state="4">Awaiting run</span>
+          </button>
+        </li>
+      </ol>
+
+      <div class="rail-note">
+        <p><strong>Scope.</strong> Circular slip surfaces, horizontal soil layers,
+        hydrostatic pore pressure. No seismic loading, reinforcement,
+        non-circular surfaces or seepage.</p>
+        <p class="rail-version" id="app-version">v—</p>
+        <p class="rail-disclaimer">Educational research tool. Not certified,
+        not code-compliant, not for design or construction decisions.</p>
+      </div>
+    </nav>
+
+    <main class="main" id="main" tabindex="-1">
+      <!-- Preset bar -->
+      <section class="preset-bar" aria-label="Example presets">
+        <div class="preset-copy">
+          <h2 class="preset-title">Start from a verified example</h2>
+          <p class="preset-hint">Presets load every field — edit any value before running.</p>
+        </div>
+        <div class="preset-controls">
+          <label class="visually-hidden" for="preset-select">Example preset</label>
+          <select id="preset-select" class="select">
+            <option value="acads1a">ACADS 1(a) homogeneous slope</option>
+            <option value="layered">Two-layer slope (horizontal stratigraphy)</option>
+            <option value="watertable">Slope with hydrostatic water table</option>
+            <option value="adaptivesearch">Bounded adaptive critical search</option>
+          </select>
+          <button type="button" class="btn btn-secondary" id="preset-load">Load preset</button>
+        </div>
+      </section>
+
+      <!-- Error summary (role=alert) -->
+      <div class="alert alert-error" id="error-summary" role="alert" hidden>
+        <strong>Fix the following before running the analysis:</strong>
+        <ul id="error-summary-list"></ul>
+      </div>
+
+      <form id="analysis-form" novalidate>
+
+        <!-- ======================= STEP 1: GEOMETRY ======================= -->
+        <section class="panel step-panel" data-panel="1" aria-labelledby="step1-title">
+          <header class="panel-head">
+            <div>
+              <p class="panel-kicker">Step 1 of 4</p>
+              <h1 id="step1-title">Slope geometry</h1>
+              <p class="panel-sub">Piecewise-linear ground profile in metres, and — for a
+              fixed-circle analysis — the circular slip surface.</p>
+            </div>
+            <div class="panel-head-aside">
+              <fieldset class="segmented" id="mode-fieldset">
+                <legend class="visually-hidden">Analysis mode</legend>
+                <label class="segment">
+                  <input type="radio" name="mode" value="fixed" checked>
+                  <span>Fixed slip circle</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="mode" value="search">
+                  <span>Critical search</span>
+                </label>
+              </fieldset>
+            </div>
+          </header>
+
+          <div class="panel-body">
+            <fieldset class="block">
+              <legend class="block-title">Ground profile</legend>
+              <p class="hint" id="ground-hint">x must strictly increase from row to row.
+                Interior vertices are inserted as slice boundaries automatically.</p>
+              <div class="table-wrap">
+                <table class="grid-table" id="ground-table">
+                  <caption class="visually-hidden">Ground profile vertices</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">#</th>
+                      <th scope="col">x (m)</th>
+                      <th scope="col">y (m)</th>
+                      <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="ground-rows"></tbody>
+                </table>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" id="ground-add">+ Add vertex</button>
+                <button type="button" class="btn btn-ghost" id="ground-remove">− Remove last</button>
+              </div>
+              <p class="field-error" id="error-ground" hidden></p>
+            </fieldset>
+
+            <fieldset class="block" id="circle-block">
+              <legend class="block-title">Fixed circular slip surface</legend>
+              <p class="hint">The lower arc must intersect the ground at entry and exit and
+                remain below the ground surface between them.</p>
+              <div class="grid-5">
+                <div class="field">
+                  <label for="circle-entry">Entry x (m)</label>
+                  <input class="input" type="number" id="circle-entry" step="any" inputmode="decimal"
+                         aria-describedby="hint-circle">
+                </div>
+                <div class="field">
+                  <label for="circle-exit">Exit x (m)</label>
+                  <input class="input" type="number" id="circle-exit" step="any" inputmode="decimal"
+                         aria-describedby="hint-circle">
+                </div>
+                <div class="field">
+                  <label for="circle-cx">Centre x (m)</label>
+                  <input class="input" type="number" id="circle-cx" step="any" inputmode="decimal"
+                         aria-describedby="hint-circle">
+                </div>
+                <div class="field">
+                  <label for="circle-cy">Centre y (m)</label>
+                  <input class="input" type="number" id="circle-cy" step="any" inputmode="decimal"
+                         aria-describedby="hint-circle">
+                </div>
+                <div class="field">
+                  <label for="circle-r">Radius (m)</label>
+                  <input class="input" type="number" id="circle-r" step="any" min="0" inputmode="decimal"
+                         aria-describedby="hint-circle">
+                </div>
+              </div>
+              <p class="hint" id="hint-circle">“Re-derive” recomputes centre y and radius from
+                entry, exit, centre x and the current ground profile.</p>
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" id="circle-rederive">Re-derive circle</button>
+              </div>
+              <div class="grid-2" id="circle-errors">
+                <p class="field-error" id="error-circle-entry" hidden></p>
+                <p class="field-error" id="error-circle-exit" hidden></p>
+                <p class="field-error" id="error-circle-cx" hidden></p>
+                <p class="field-error" id="error-circle-cy" hidden></p>
+                <p class="field-error" id="error-circle-r" hidden></p>
+              </div>
+            </fieldset>
+
+            <fieldset class="block" id="search-geometry-block" hidden>
+              <legend class="block-title">Search domain preview</legend>
+              <p class="hint">In critical-search mode the slip surface is found by sampling
+                entry x, exit x and centre-offset grids on step 3. The current ground profile
+                defines the searchable domain.</p>
+              <dl class="mini-facts" id="search-domain-facts"></dl>
+            </fieldset>
+          </div>
+
+          <footer class="panel-foot">
+            <span class="foot-spacer"></span>
+            <button type="button" class="btn btn-primary" data-next="2">Continue to materials</button>
+          </footer>
+        </section>
+
+        <!-- ======================= STEP 2: MATERIALS ====================== -->
+        <section class="panel step-panel" data-panel="2" aria-labelledby="step2-title" hidden>
+          <header class="panel-head">
+            <div>
+              <p class="panel-kicker">Step 2 of 4</p>
+              <h1 id="step2-title">Soil &amp; groundwater</h1>
+              <p class="panel-sub">Effective-stress strength parameters. Pore pressure is either
+                a constant base value or a hydrostatic water table.</p>
+            </div>
+          </header>
+
+          <div class="panel-body">
+            <fieldset class="block">
+              <legend class="block-title">Soil profile type</legend>
+              <fieldset class="segmented" id="soil-type-fieldset">
+                <legend class="visually-hidden">Soil profile type</legend>
+                <label class="segment">
+                  <input type="radio" name="soil-type" value="homogeneous" checked>
+                  <span>Homogeneous</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="soil-type" value="layered">
+                  <span>Horizontal layers</span>
+                </label>
+              </fieldset>
+            </fieldset>
+
+            <fieldset class="block" id="homogeneous-block">
+              <legend class="block-title">Homogeneous soil</legend>
+              <div class="grid-4">
+                <div class="field">
+                  <label for="soil-gamma">Unit weight γ (kN/m³)</label>
+                  <input class="input" type="number" id="soil-gamma" step="any" min="0.01" max="100"
+                         inputmode="decimal" aria-describedby="hint-soil">
+                </div>
+                <div class="field">
+                  <label for="soil-c">Cohesion c′ (kPa)</label>
+                  <input class="input" type="number" id="soil-c" step="any" min="0" max="1000"
+                         inputmode="decimal" aria-describedby="hint-soil">
+                </div>
+                <div class="field">
+                  <label for="soil-phi">Friction angle φ′ (°)</label>
+                  <input class="input" type="number" id="soil-phi" step="any" min="0" max="89.999"
+                         inputmode="decimal" aria-describedby="hint-soil">
+                </div>
+                <div class="field">
+                  <label for="soil-u">Base pore pressure u (kPa)</label>
+                  <input class="input" type="number" id="soil-u" step="any" min="0" max="1000"
+                         inputmode="decimal" aria-describedby="hint-soil">
+                </div>
+              </div>
+              <p class="hint" id="hint-soil">γ &gt; 0; c′ ≥ 0; 0 ≤ φ′ &lt; 90°; u ≥ 0.
+                Leave u = 0 when a water table is defined below.</p>
+              <div class="grid-4">
+                <p class="field-error" id="error-soil-gamma" hidden></p>
+                <p class="field-error" id="error-soil-c" hidden></p>
+                <p class="field-error" id="error-soil-phi" hidden></p>
+                <p class="field-error" id="error-soil-u" hidden></p>
+              </div>
+            </fieldset>
+
+            <fieldset class="block" id="layered-block" hidden>
+              <legend class="block-title">Horizontal soil layers</legend>
+              <p class="hint" id="layers-hint">Ordered top to bottom, contiguous (no gaps or
+                overlaps). The layers must cover the sliding mass from ground to slip base.</p>
+              <div class="table-wrap">
+                <table class="grid-table" id="layers-table">
+                  <caption class="visually-hidden">Soil layers</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Layer</th>
+                      <th scope="col">Top y (m)</th>
+                      <th scope="col">Bottom y (m)</th>
+                      <th scope="col">γ (kN/m³)</th>
+                      <th scope="col">c′ (kPa)</th>
+                      <th scope="col">φ′ (°)</th>
+                      <th scope="col">u (kPa)</th>
+                      <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="layer-rows"></tbody>
+                </table>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" id="layer-add">+ Add layer</button>
+                <button type="button" class="btn btn-ghost" id="layer-remove">− Remove last</button>
+              </div>
+              <p class="field-error" id="error-soil-layers" hidden></p>
+            </fieldset>
+
+            <fieldset class="block">
+              <legend class="block-title">Groundwater</legend>
+              <label class="check-row">
+                <input type="checkbox" id="water-enabled">
+                <span>Hydrostatic water table (pore pressure from elevation)</span>
+              </label>
+              <div class="grid-2 conditional" id="water-fields" hidden>
+                <div class="field">
+                  <label for="water-y">Water-table elevation y (m)</label>
+                  <input class="input" type="number" id="water-y" step="any" inputmode="decimal"
+                         aria-describedby="hint-water">
+                </div>
+                <div class="field">
+                  <label for="water-gw">Water unit weight γ<sub>w</sub> (kN/m³)</label>
+                  <input class="input" type="number" id="water-gw" step="any" min="1" max="20"
+                         inputmode="decimal" aria-describedby="hint-water">
+                </div>
+              </div>
+              <p class="hint" id="hint-water">The water table must stay at or below the ground
+                surface across the analysed interval. Seepage faces and ponded water are not
+                modelled.</p>
+              <div class="grid-2">
+                <p class="field-error" id="error-soil-water-y" hidden></p>
+                <p class="field-error" id="error-soil-water-gamma_w" hidden></p>
+              </div>
+            </fieldset>
+          </div>
+
+          <footer class="panel-foot">
+            <button type="button" class="btn btn-secondary" data-prev="1">Back</button>
+            <span class="foot-spacer"></span>
+            <button type="button" class="btn btn-primary" data-next="3">Continue to method</button>
+          </footer>
+        </section>
+
+        <!-- ================== STEP 3: METHOD & SEARCH ===================== -->
+        <section class="panel step-panel" data-panel="3" aria-labelledby="step3-title" hidden>
+          <header class="panel-head">
+            <div>
+              <p class="panel-kicker">Step 3 of 4</p>
+              <h1 id="step3-title">Method, slices &amp; search</h1>
+              <p class="panel-sub">Limit-equilibrium method, slice discretisation, and — in
+                search mode — the bounded circular-candidate grids.</p>
+            </div>
+          </header>
+
+          <div class="panel-body">
+            <fieldset class="block">
+              <legend class="block-title">Analysis method</legend>
+              <div class="grid-3">
+                <label class="radio-card">
+                  <input type="radio" name="method" value="bishop" checked>
+                  <span class="radio-card-title">Bishop Simplified</span>
+                  <span class="radio-card-desc">Moment + vertical slice equilibrium;
+                    iterative FoS. Primary method.</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="method" value="fellenius">
+                  <span class="radio-card-title">Ordinary / Fellenius</span>
+                  <span class="radio-card-desc">Interslice forces neglected;
+                    closed-form FoS.</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="method" value="janbu">
+                  <span class="radio-card-title">Janbu Simplified</span>
+                  <span class="radio-card-desc">Horizontal force equilibrium;
+                    uncorrected F₀ by default.</span>
+                </label>
+              </div>
+              <p class="hint">Fixed-circle mode always reports all three methods on identical
+                geometry. The selected method drives the critical search.</p>
+            </fieldset>
+
+            <div class="grid-2">
+              <fieldset class="block">
+                <legend class="block-title">Slice configuration</legend>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="slice-count">Nominal slice count</label>
+                    <input class="input" type="number" id="slice-count" min="2" max="500" step="1"
+                           inputmode="numeric" aria-describedby="hint-slices">
+                  </div>
+                  <div class="field">
+                    <label for="slide-direction">Sliding direction</label>
+                    <select class="select" id="slide-direction" aria-describedby="hint-slices">
+                      <option value="-1">Toward decreasing x (left)</option>
+                      <option value="1">Toward increasing x (right)</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="hint" id="hint-slices">2–500 slices; ground vertices and layer
+                  crossings are added as boundaries, so the final count may be higher.
+                  Direction must match the downslope sense — a wrong direction is rejected
+                  with a driving-force error.</p>
+                <p class="field-error" id="error-slices-count" hidden></p>
+                <p class="field-error" id="error-slices-direction" hidden></p>
+              </fieldset>
+
+              <fieldset class="block">
+                <legend class="block-title">Prescribed external actions
+                  <span class="tag">Bishop only</span></legend>
+                <label class="check-row">
+                  <input type="checkbox" id="external-enabled">
+                  <span>Apply prescribed external actions to Bishop</span>
+                </label>
+                <div class="grid-2 conditional" id="external-fields" hidden>
+                  <div class="field">
+                    <label for="external-p">Resultant P (kN/m)</label>
+                    <input class="input" type="number" id="external-p" step="any" min="0"
+                           inputmode="decimal" aria-describedby="hint-external">
+                  </div>
+                  <div class="field">
+                    <label for="external-mp">Moment M<sub>p</sub> (kN·m/m)</label>
+                    <input class="input" type="number" id="external-mp" step="any"
+                           inputmode="decimal" aria-describedby="hint-external">
+                  </div>
+                </div>
+                <p class="hint" id="hint-external">Uniform values applied to every slice:
+                  P acts normal to each slice top (β from the generated geometry), M<sub>p</sub>
+                  is the signed external moment, positive when subtracted from the driving term
+                  (USACE C-15). Not derived from surcharge geometry. Fellenius and Janbu kernels
+                  do not accept external actions.</p>
+                <div class="grid-2">
+                  <p class="field-error" id="error-external-P" hidden></p>
+                  <p class="field-error" id="error-external-Mp" hidden></p>
+                </div>
+              </fieldset>
+            </div>
+
+            <fieldset class="block" id="search-settings-block" hidden>
+              <legend class="block-title">Critical circular search</legend>
+
+              <div class="grid-3">
+                <div class="field">
+                  <label for="search-entries">Entry x grid (m)</label>
+                  <input class="input input-mono" type="text" id="search-entries"
+                         inputmode="decimal" autocomplete="off"
+                         aria-describedby="hint-search">
+                </div>
+                <div class="field">
+                  <label for="search-exits">Exit x grid (m)</label>
+                  <input class="input input-mono" type="text" id="search-exits"
+                         inputmode="decimal" autocomplete="off"
+                         aria-describedby="hint-search">
+                </div>
+                <div class="field">
+                  <label for="search-offsets">Centre-offset grid (m)</label>
+                  <input class="input input-mono" type="text" id="search-offsets"
+                         inputmode="decimal" autocomplete="off"
+                         aria-describedby="hint-search">
+                </div>
+              </div>
+              <p class="hint" id="hint-search">Comma-separated values. Offsets are measured
+                along the upward normal of the entry–exit chord; every entry must be paired
+                with a greater exit.</p>
+              <div class="grid-3">
+                <p class="field-error" id="error-search-entries" hidden></p>
+                <p class="field-error" id="error-search-exits" hidden></p>
+                <p class="field-error" id="error-search-offsets" hidden></p>
+              </div>
+
+              <div class="grid-3">
+                <div class="field">
+                  <label for="search-entry-bounds">Entry bounds (m)</label>
+                  <input class="input input-mono" type="text" id="search-entry-bounds"
+                         placeholder="e.g. 28, 34" autocomplete="off"
+                         aria-describedby="hint-bounds">
+                </div>
+                <div class="field">
+                  <label for="search-exit-bounds">Exit bounds (m)</label>
+                  <input class="input input-mono" type="text" id="search-exit-bounds"
+                         placeholder="e.g. 50, 56" autocomplete="off"
+                         aria-describedby="hint-bounds">
+                </div>
+                <div class="field">
+                  <label for="search-offset-bounds">Offset bounds (m)</label>
+                  <input class="input input-mono" type="text" id="search-offset-bounds"
+                         placeholder="e.g. 15, 45" autocomplete="off"
+                         aria-describedby="hint-bounds">
+                </div>
+              </div>
+              <p class="hint" id="hint-bounds">Optional, used by adaptive refinement; must
+                contain the initial grid. Blank = grid extent.</p>
+              <div class="grid-3">
+                <p class="field-error" id="error-search-entry_bounds" hidden></p>
+                <p class="field-error" id="error-search-exit_bounds" hidden></p>
+                <p class="field-error" id="error-search-offset_bounds" hidden></p>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="adaptive-enabled" checked>
+                <span>Bounded adaptive refinement (midpoint insertion around top candidates)</span>
+              </label>
+
+              <div class="grid-5 conditional" id="adaptive-fields">
+                <div class="field">
+                  <label for="adaptive-levels">Max levels</label>
+                  <input class="input" type="number" id="adaptive-levels" min="0" max="8" step="1"
+                         inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="adaptive-topn">Top-N seeds</label>
+                  <input class="input" type="number" id="adaptive-topn" min="1" max="10" step="1"
+                         inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="adaptive-coltol">Coordinate tol. (m)</label>
+                  <input class="input" type="number" id="adaptive-coltol" min="0" step="any"
+                         inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="adaptive-fostol">FoS tol.</label>
+                  <input class="input" type="number" id="adaptive-fostol" min="0" step="any"
+                         inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="adaptive-budget">Candidate budget</label>
+                  <input class="input" type="number" id="adaptive-budget" min="1" max="5000" step="1"
+                         inputmode="numeric">
+                </div>
+              </div>
+              <div class="grid-5">
+                <p class="field-error" id="error-search-adaptive-max_levels" hidden></p>
+                <p class="field-error" id="error-search-adaptive-top_n" hidden></p>
+                <p class="field-error" id="error-search-adaptive-coord_tol" hidden></p>
+                <p class="field-error" id="error-search-adaptive-fos_tol" hidden></p>
+                <p class="field-error" id="error-search-adaptive-max_candidates" hidden></p>
+              </div>
+
+              <p class="note note-warn">The search returns the best candidate of a bounded
+                finite grid. It is not a proof of global criticality — refine the grid and
+                expand the bounds before relying on the result.</p>
+            </fieldset>
+          </div>
+
+          <footer class="panel-foot">
+            <button type="button" class="btn btn-secondary" data-prev="2">Back</button>
+            <span class="foot-spacer"></span>
+            <button type="button" class="btn btn-primary" data-next="4">Continue to results</button>
+          </footer>
+        </section>
+
+        <!-- ======================= STEP 4: RESULTS ======================== -->
+        <section class="panel step-panel" data-panel="4" aria-labelledby="step4-title" hidden>
+          <header class="panel-head">
+            <div>
+              <p class="panel-kicker">Step 4 of 4</p>
+              <h1 id="step4-title">Results</h1>
+              <p class="panel-sub" id="results-sub">Run the analysis to compute factors of
+                safety, the critical surface, and convergence diagnostics.</p>
+            </div>
+            <div class="panel-head-aside" id="results-actions" hidden>
+              <button type="button" class="btn btn-secondary" id="btn-export-pdf">Export PDF report</button>
+              <button type="button" class="btn btn-ghost" id="btn-export-json">Download inputs</button>
+            </div>
+          </header>
+
+          <div class="panel-body" id="results-empty">
+            <div class="empty-state">
+              <svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">
+                <path d="M8 60 L34 60 L74 24 L112 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M20 60 C36 34 66 34 92 56" fill="none" stroke="#0d7a6f"
+                      stroke-width="2.5"/>
+                <path d="M34 60 V47 M46 60 V44 M58 60 V45 M70 58 V48 M82 56 V52"
+                      stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+              </svg>
+              <p>No analysis yet. Complete steps 1–3, then choose
+                <strong>Run analysis</strong>.</p>
+              <button type="button" class="btn btn-primary" id="btn-run-empty">Run analysis</button>
+            </div>
+          </div>
+
+          <div class="panel-body" id="results-content" hidden>
+            <!-- rendered by ui/results.js -->
+          </div>
+
+          <footer class="panel-foot">
+            <button type="button" class="btn btn-secondary" data-prev="3">Back</button>
+            <span class="foot-spacer"></span>
+            <button type="button" class="btn btn-primary" id="btn-run">Run analysis</button>
+          </footer>
+        </section>
+      </form>
+    </main>
+  </div>
+
+  <div class="run-overlay" id="run-overlay" hidden>
+    <div class="run-card" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="run-overlay-text">Computing…</span>
+    </div>
+  </div>
+
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <!-- Vendored jsPDF (MIT) for PDF report export; sets window.jspdf -->
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script type="module" src="js/ui/app.js"></script>
+</body>
+</html>
