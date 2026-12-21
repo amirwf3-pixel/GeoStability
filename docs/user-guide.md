@@ -52,7 +52,12 @@ For horizontal stratigraphy, provide an ordered `layers` struct array. Each laye
         'pore_pressure_kPa', 0);
     soil = struct('layers', layers);
 
-The builder splits slices where the base or ground crosses a layer interface, integrates each layer area analytically, sums layer-specific weights, and assigns base strength from the layer containing each slice-base midpoint. Layer gaps and overlaps are rejected.
+The builder splits slices where the base or ground crosses a layer interface, integrates each layer area analytically, sums layer-specific weights, and assigns base strength from the layer containing each slice-base midpoint. Layer gaps and overlaps are rejected. An optional water-table elevation overrides the layer pore-pressure values and computes hydrostatic pressure at each base midpoint:
+
+    soil.water_table_y_m = 30;
+    soil.water_unit_weight_kN_m3 = 9.81;
+
+This does not model seepage or external water forces.
 
 ## 5. Generate slices and run the methods
 
@@ -120,4 +125,4 @@ The ACADS 1(a) Bishop fixed-circle case is reproduced in:
 - tests/test_acads_1a_bishop_benchmark.m
 - docs/verification/acads-1a-bishop.md
 
-A fixed-circle benchmark does not validate global search. Geometry supports homogeneous soil or horizontal layers, with constant base pore pressure within each layer. Seepage, surcharge, external water forces, tension cracks, seismic loading, and reinforcement are not yet supported.
+A fixed-circle benchmark does not validate global search. Geometry supports homogeneous soil or horizontal layers, with either prescribed base pressure or hydrostatic water-table pressure. Seepage, surcharge, external water forces, tension cracks, seismic loading, and reinforcement are not yet supported.
