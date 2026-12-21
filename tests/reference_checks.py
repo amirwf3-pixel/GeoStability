@@ -161,6 +161,79 @@ def acads_1a_bishop_reference():
     )
 
 
+def layered_area_reference():
+    """Independent exact area partition for the two-layer regression case."""
+    ground_x = [20.0, 30.0, 50.0, 70.0]
+    ground_y = [25.0, 25.0, 35.0, 35.0]
+
+    def ground_at(x):
+        for i in range(len(ground_x) - 1):
+            if ground_x[i] <= x <= ground_x[i + 1]:
+                t = (x - ground_x[i]) / (ground_x[i + 1] - ground_x[i])
+                return ground_y[i] + t * (ground_y[i + 1] - ground_y[i])
+        raise ValueError("x outside ground profile")
+
+    x_entry, x_exit, center_x = 30.027, 51.700, 29.104
+    y_entry, y_exit = ground_at(x_entry), ground_at(x_exit)
+    center_y = (
+        (x_exit - center_x) ** 2 + y_exit ** 2
+        - (x_entry - center_x) ** 2 - y_entry ** 2
+    ) / (2 * (y_exit - y_entry))
+    radius = math.hypot(x_entry - center_x, y_entry - center_y)
+    edges = [x_entry + (x_exit - x_entry) * i / 10 for i in range(11)]
+    edges.append(50.0)
+    interface = 28.0
+
+    # Ground crossing of the horizontal interface and circular-base crossing.
+    edges.append(30.0 + (interface - 25.0) / 0.5)
+    z = center_y - interface
+    offset = math.sqrt(radius ** 2 - z ** 2)
+    for x_cross in (center_x - offset, center_x + offset):
+        if x_entry < x_cross < x_exit:
+            edges.append(x_cross)
+    edges = sorted(set(edges))
+
+    def primitive(z_value):
+        return 0.5 * (
+            z_value * math.sqrt(max(0.0, radius ** 2 - z_value ** 2))
+            + radius ** 2 * math.asin(
+                max(-1.0, min(1.0, z_value / radius))
+            )
+        )
+
+    areas = [0.0, 0.0]
+    total_area = 0.0
+    for xa, xb in zip(edges[:-1], edges[1:]):
+        dx = xb - xa
+        ya, yb = ground_at(xa), ground_at(xb)
+        xm = 0.5 * (xa + xb)
+        ground_mid = ground_at(xm)
+        base_mid = center_y - math.sqrt(radius ** 2 - (xm - center_x) ** 2)
+        ground_integral = 0.5 * (ya + yb) * dx
+        base_integral = center_y * dx - (
+            primitive(xb - center_x) - primitive(xa - center_x)
+        )
+        area_total = ground_integral - base_integral
+        area_upper = (
+            ground_integral if ground_mid <= 40.0 else 40.0 * dx
+        ) - (
+            base_integral if base_mid >= 28.0 else 28.0 * dx
+        )
+        area_lower = (
+            ground_integral if ground_mid <= 28.0 else 28.0 * dx
+        ) - (
+            base_integral if base_mid >= 10.0 else 10.0 * dx
+        )
+        areas[0] += max(0.0, area_upper)
+        areas[1] += max(0.0, area_lower)
+        total_area += area_total
+
+    assert abs(sum(areas) - total_area) < 1e-10
+    assert abs(areas[0] - 32.449825189205555) < 1e-9
+    assert abs(areas[1] - 14.987073180182954) < 1e-9
+    return areas, total_area
+
+
 def main():
     fellenius = fellenius_reference(0, 30, 100, 2, 30, 5)
     assert abs(fellenius - 0.884529946162075) < 1e-12
@@ -183,12 +256,15 @@ def main():
 
     acads_bishop = acads_1a_bishop_reference()
     assert abs(acads_bishop - 0.987) < 0.0015
+    layer_areas, total_layered_area = layered_area_reference()
 
     print("Independent Python reference checks passed.")
     print(f"Fellenius reference FoS: {fellenius:.12f}")
     print(f"Bishop synthetic FoS:    {bishop:.12f}")
     print(f"Janbu synthetic FoS:      {janbu:.12f}")
     print(f"ACADS 1(a) Bishop FoS:   {acads_bishop:.6f}")
+    print(f"Layered areas:           {layer_areas[0]:.6f}, {layer_areas[1]:.6f} m2")
+    print(f"Total slice area:        {total_layered_area:.6f} m2")
 
 
 if __name__ == "__main__":
