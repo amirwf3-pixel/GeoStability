@@ -37,9 +37,9 @@ The published centre and radius are rounded. The regression test retains the rep
 
 | Quantity | GeoStability | Published Slide2 |
 |---|---:|---:|
-| Bishop Simplified FoS | 0.987236 | 0.987 |
-| Absolute difference | 0.000236 | — |
-| Relative difference | 0.024% | — |
+| Bishop Simplified FoS | 0.987236382 | 0.987 |
+| Absolute difference | 0.000236382 | — |
+| Relative difference | 0.023950% | — |
 
 The result is within the published three-decimal precision. The small difference is expected because the published circle coordinates are rounded and GeoStability reconstructs the arc to pass through the reported ground entry/exit points. The 10 nominal intervals are split at the ground-profile vertex x = 50 m, producing 11 slices.
 
