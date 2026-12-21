@@ -38,7 +38,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 
 The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, a lower circular slip arc, and hydrostatic water-table pore pressure. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
 
-See the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
+Project site: https://amirwf3-pixel.github.io/GeoStability/\n\nSee the [user guide](docs/user-guide.md), [method scope and limitations](docs/theory/method-scope.md), and [ACADS 1(a) benchmark report](docs/verification/acads-1a-bishop.md).
 
 ## Technology
 
@@ -46,7 +46,7 @@ See the [user guide](docs/user-guide.md), [method scope and limitations](docs/th
 - GNU Octave as the free execution and CI target; no proprietary MATLAB runtime is required.
 - Python standard library for an independent numerical reference implementation.
 - GitHub Actions for automated regression tests.
-- Markdown documentation and a planned GitHub Pages showcase.
+- Markdown documentation and a live GitHub Pages project site.
 
 ## Repository layout
 
@@ -57,7 +57,7 @@ See the [user guide](docs/user-guide.md), [method scope and limitations](docs/th
     ├── docs/
     │   ├── theory/          # Equations, assumptions, and references
     │   └── verification/    # Benchmark evidence
-    └── .github/workflows/   # Automated checks
+    ├── site/                # Public project and verification pages\n    └── .github/workflows/   # Automated checks
 
 ## Run locally
 
@@ -71,7 +71,7 @@ All three checks run automatically on pushes and pull requests to main. The plot
 
 ## Engineering integrity
 
-The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. It does not validate global critical-surface search. The current geometry builder does not model inclined/irregular stratigraphy, seepage, or external water forces, external water forces, surcharge, or tension cut-offs.
+The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. It does not validate global critical-surface search. The current geometry builder does not model inclined or irregular stratigraphy, seepage, external water forces, surcharge, or tension cut-offs.
 
 Passing one benchmark and unit tests does not establish engineering suitability. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
 
