@@ -16,7 +16,7 @@ function test_rocscience_hand_calculation_1_bishop()
         'alpha_deg', alpha, ...
         'pore_pressure_kPa', zeros(1, 7));
 
-    result = bishop_simplified_fos(slices);
+    result = bishop_simplified_fos(slices, struct('tolerance', 1e-12));
 
     % Independent bisection of the published slice-input equation.
     expected_fos = 2.1129426616473954;
