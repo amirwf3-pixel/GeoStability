@@ -26,7 +26,7 @@ function test_acads_1a_bishop_benchmark()
     result = bishop_simplified_fos(model.bishop);
 
     assert(model.slice_count == 11); % crest vertex splits one nominal slice
-    assert(abs(result.factor_of_safety - 0.987) < 0.0015);
+    assert(abs(result.factor_of_safety - 0.9872363817) < 1e-8);
     assert(result.converged);
     assert(abs(result.fixed_point_residual) < 1e-7);
 
