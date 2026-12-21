@@ -86,7 +86,7 @@ The Bishop slice solver accepts external actions only when all four fields are s
 
     n = numel(model.bishop.slice_width_m);
     model.bishop.surface_load_kN_per_m = zeros(1, n);
-    model.bishop.surface_load_angle_deg = zeros(1, n);
+    model.bishop.slice_top_inclination_deg = zeros(1, n);
     model.bishop.surface_load_moment_kN = zeros(1, n);
     model.bishop.surface_load_kN_per_m(1) = 20;
     model.bishop.surface_load_moment_kN(1) = 5;
