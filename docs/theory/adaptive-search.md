@@ -4,8 +4,8 @@
 
 `search_critical_circular_fos_adaptive` refines a finite three-parameter grid over:
 
-- ground entry coordinate (x_{entry});
-- ground exit coordinate (x_{exit});
+- ground entry coordinate `entry_x_m`;
+- ground exit coordinate `exit_x_m`;
 - circle-centre offset normal to the entry/exit chord.
 
 It is a refinement layer over the existing candidate evaluator. It does not change the slice geometry or any FoS kernel.
