@@ -19,7 +19,7 @@ soil = struct('gamma_kN_m3', 20, 'c_kPa', 3, ...
     'phi_deg', 19.6, 'pore_pressure_kPa', 0);
 
 model = build_circular_slices(ground, circle, soil, 10, -1);
-result = janbu_simplified_fos(model.bishop);
+result = janbu_simplified_fos(model.janbu);
 fprintf('Janbu uncorrected FoS: %.6f\n', ...
     result.uncorrected_factor_of_safety);
 fprintf('Applied correction factor: %.4f\n', result.correction_factor);
