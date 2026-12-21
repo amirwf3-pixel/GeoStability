@@ -36,30 +36,35 @@ function fig = plot_slope_stability(ground, circle, model, solver_result, visibl
 
     fig = figure('visible', visible);
     hold on;
-    patch([x, fliplr(x)], [ground_y, fliplr(base_y)], ...
+    h_mass = patch([x, fliplr(x)], [ground_y, fliplr(base_y)], ...
         [0.86, 0.89, 0.93], 'EdgeColor', 'none', 'FaceAlpha', 0.75);
-    plot(ground.x_m, ground.y_m, 'k-', 'LineWidth', 2);
-    plot(x, base_y, 'r-', 'LineWidth', 2);
+    h_ground = plot(ground.x_m, ground.y_m, 'k-', 'LineWidth', 2);
+    h_base = plot(x, base_y, 'r-', 'LineWidth', 2);
 
+    h_slices = [];
     edges = model.geometry.x_edges_m(:);
     for k = 1:numel(edges)
         xk = edges(k);
         y_top = interp1(ground.x_m(:), ground.y_m(:), xk, 'linear');
         y_base = circle.center_y_m - ...
             sqrt(circle.radius_m^2 - (xk - circle.center_x_m)^2);
-        plot([xk, xk], [y_base, y_top], ':', ...
+        h = plot([xk, xk], [y_base, y_top], ':', ...
             'Color', [0.35, 0.35, 0.35], 'LineWidth', 0.6);
+        if isempty(h_slices)
+            h_slices = h;
+        end
     end
 
-    plot(circle.center_x_m, circle.center_y_m, 'kx', ...
+    h_center = plot(circle.center_x_m, circle.center_y_m, 'kx', ...
         'MarkerSize', 8, 'LineWidth', 1.5);
     label = sprintf('%s | FoS = %.4f', ...
         solver_result.method, solver_result.factor_of_safety);
     title(label, 'Interpreter', 'none');
     xlabel('Horizontal distance, x (m)');
     ylabel('Elevation, y (m)');
-    legend({'Sliding mass', 'Ground surface', 'Circular slip surface', ...
-        'Slice boundaries', 'Circle centre'}, 'Location', 'best');
+    legend([h_mass, h_ground, h_base, h_slices, h_center], ...
+        {'Sliding mass', 'Ground surface', 'Circular slip surface', ...
+         'Slice boundaries', 'Circle centre'}, 'Location', 'best');
     grid on;
     axis equal;
     xlim([min(ground.x_m), max(ground.x_m)]);
