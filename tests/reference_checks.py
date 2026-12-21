@@ -61,6 +61,50 @@ def bishop_bisection(cohesion, friction_deg, weight, width,
     raise AssertionError("reference bisection did not converge")
 
 
+def janbu_residual(fos, cohesion, friction_deg, weight, width,
+                   alpha_deg, pore_pressure):
+    driving = 0.0
+    resisting = 0.0
+    for c, phi_deg, w, b, alpha_deg_i, u in zip(
+        cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+    ):
+        alpha = math.radians(alpha_deg_i)
+        phi = math.radians(phi_deg)
+        n_alpha = math.cos(alpha) ** 2 * (
+            1 + math.tan(alpha) * math.tan(phi) / fos
+        )
+        if n_alpha <= 0:
+            raise ValueError("non-positive Janbu denominator")
+        driving += w * math.tan(alpha)
+        resisting += (c * b + (w - u * b) * math.tan(phi)) / n_alpha
+    return resisting / driving - fos
+
+
+def janbu_bisection(cohesion, friction_deg, weight, width,
+                    alpha_deg, pore_pressure):
+    lo, hi = 0.01, 10.0
+    f_lo = janbu_residual(
+        lo, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+    )
+    f_hi = janbu_residual(
+        hi, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+    )
+    if f_lo * f_hi >= 0:
+        raise AssertionError("Janbu reference root is not bracketed")
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        f_mid = janbu_residual(
+            mid, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+        )
+        if abs(f_mid) < 1e-13 or hi - lo < 1e-13:
+            return mid
+        if f_lo * f_mid > 0:
+            lo, f_lo = mid, f_mid
+        else:
+            hi, f_hi = mid, f_mid
+    raise AssertionError("Janbu reference bisection did not converge")
+
+
 def acads_1a_bishop_reference():
     """Rebuild the published fixed-circle ACADS 1(a) example independently."""
     ground_x = [20.0, 30.0, 50.0, 70.0]
@@ -133,12 +177,17 @@ def main():
     assert abs(bishop - 1.2546055967891334) < 1e-10
     assert abs(bishop_residual(bishop, *args)) < 1e-10
 
+    janbu = janbu_bisection(*args)
+    assert abs(janbu - 1.2322513002093838) < 1e-10
+    assert abs(janbu_residual(janbu, *args)) < 1e-10
+
     acads_bishop = acads_1a_bishop_reference()
     assert abs(acads_bishop - 0.987) < 0.0015
 
     print("Independent Python reference checks passed.")
     print(f"Fellenius reference FoS: {fellenius:.12f}")
     print(f"Bishop synthetic FoS:    {bishop:.12f}")
+    print(f"Janbu synthetic FoS:      {janbu:.12f}")
     print(f"ACADS 1(a) Bishop FoS:   {acads_bishop:.6f}")
 
 
