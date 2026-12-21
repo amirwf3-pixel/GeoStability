@@ -40,5 +40,5 @@ function test_bureau_mines_example2_deep_fellenius_janbu()
         1.322889335074157) < 1e-9);
     assert(abs(janbu_result.uncorrected_factor_of_safety - 1.32) < 0.005);
 
-    fprintf('Bureau of Mines Example 2 deep Fellenius/Janbu checks passed.\\n');
+    fprintf('Bureau of Mines Example 2 deep Fellenius/Janbu checks passed.\n');
 end
