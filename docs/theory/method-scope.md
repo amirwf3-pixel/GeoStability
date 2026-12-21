@@ -84,8 +84,8 @@ A passing unit-test suite is necessary but does not establish engineering suitab
 ## Current limitations
 
 - Horizontal soil layers only; inclined or irregular stratigraphy is not supported.
-- Hydrostatic water-table pressure or prescribed constant base pressure only; no seepage analysis or external hydrostatic forces.
-- No surcharge or external water forces.
+- Hydrostatic water-table pressure or prescribed constant base pressure only; no seepage analysis.
+- Bishop accepts prescribed slice-level external surface-load resultants and signed moments, but no geometry-derived surcharge or external-water load generation.
 - No global critical-surface search or optimization refinement.
 - No seismic pseudo-static loading.
 - No non-circular failure surfaces.
