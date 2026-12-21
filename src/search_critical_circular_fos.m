@@ -6,9 +6,9 @@ function result = search_critical_circular_fos(ground, soil, settings)
 %       center_offsets_m          positive centre offsets along chord normal
 %       n_slices                  nominal slice count per candidate
 %       sliding_direction         +1 or -1
-%       method                    'bishop' or 'fellenius'
+%       method                    'bishop', 'fellenius', or 'janbu'
 %
-%   Optional: bishop_options passed to bishop_simplified_fos.
+%   Optional: bishop_options and janbu_options passed to their solvers.
 %
 %   Every entry/exit pair is evaluated by search_circular_fos. The minimum
 %   is the best valid candidate in the supplied finite grid only. It is not
