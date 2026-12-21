@@ -191,7 +191,7 @@ function model = build_circular_slices(ground, circle, soil, n_slices, sliding_d
             'pore_pressure_kPa', pore_pressure);
     end
 
-    radicand = radius^2 - (x_edges - cx).^2;
+    % Merge nominal and profile boundaries that coincide within geometric tolerance.\n    % This prevents near-zero-width slices caused by floating-point coordinate noise.\n    x_edges = merge_close_edges(x_edges, x_entry, x_exit);\n\n    radicand = radius^2 - (x_edges - cx).^2;
     if any(radicand < -radicand_tolerance)
         error('GeoStability:CircleOutsideDomain', ...
               'The selected circle does not span the entry and exit coordinates.');
