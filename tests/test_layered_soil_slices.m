@@ -45,6 +45,26 @@ function test_layered_soil_slices()
     assert(bishop.factor_of_safety > 0);
     assert(janbu.factor_of_safety > 0);
 
+    % Hydrostatic water-table pressure varies with base elevation.
+    wet_soil = soil;
+    wet_soil.water_table_y_m = 30;
+    wet_soil.water_unit_weight_kN_m3 = 9.81;
+    wet_model = build_circular_slices(ground, circle, wet_soil, 10, -1);
+    expected_u = 9.81 .* max(0, 30 - model.geometry.base_midpoint_y_m);
+    assert(max(abs(wet_model.bishop.pore_pressure_kPa - expected_u)) < 1e-10);
+    dry_bishop = bishop_simplified_fos(model.bishop);
+    wet_bishop = bishop_simplified_fos(wet_model.bishop);
+    assert(wet_bishop.factor_of_safety < dry_bishop.factor_of_safety);
+    assert(strcmp(wet_model.groundwater.type, 'hydrostatic_water_table'));
+
+    bad_water = soil;
+    bad_water.water_table_y_m = NaN;
+    assert_error(@() build_circular_slices(ground, circle, bad_water, 10, -1));
+    bad_water = soil;
+    bad_water.water_table_y_m = 30;
+    bad_water.water_unit_weight_kN_m3 = 0;
+    assert_error(@() build_circular_slices(ground, circle, bad_water, 10, -1));
+
     % Layer gaps are rejected rather than silently interpolated.
     bad_layers = layers;
     bad_layers(1).bottom_y_m = 29;
