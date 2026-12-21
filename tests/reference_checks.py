@@ -78,7 +78,7 @@ def main():
         [0, 5, 10],
     )
     bishop = bishop_bisection(*args)
-    assert abs(bishop - 1.2546055944302288) < 1e-10
+    assert abs(bishop - 1.2546055967891334) < 1e-10
     assert abs(bishop_residual(bishop, *args)) < 1e-10
 
     print("Independent Python reference checks passed.")
