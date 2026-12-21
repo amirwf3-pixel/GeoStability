@@ -5,25 +5,21 @@ function result = fellenius_fos(slices)
 %   SLICES must be a scalar struct with equal-length numeric vector fields:
 %       c_kPa             effective cohesion, kPa
 %       phi_deg           effective friction angle, degrees
-%       weight_kN         slice weight, kN
-%       base_length_m     slice-base length, m
-%       alpha_deg         base inclination, degrees
+%       weight_kN         slice weight per unit thickness, kN/m
+%       base_length_m     inclined slice-base length, m
+%       alpha_deg         signed base inclination, degrees
 %       pore_pressure_kPa average base pore pressure, kPa
 %
-%   Alpha is positive when the base rises in the direction of increasing
-%   slice index; the driving term uses W*sin(alpha). Supply a consistent
-%   sign convention for the chosen slip direction.
+%   Alpha is positive when the base descends in the assumed direction of
+%   sliding, so W*sin(alpha) contributes positively to the driving sum.
 %
-%   The conventional expression is:
-%     FoS = sum(c*l + (W*cos(alpha)-u*l)*tan(phi)) / sum(W*sin(alpha))
+%   FoS = sum(c*l + (W*cos(alpha)-u*l)*tan(phi)) / sum(W*sin(alpha))
 %
 %   No tensile/negative-effective-normal correction is imposed. Such slices
 %   are reported in diagnostics and require engineering review.
 %
-%   Units: kPa, kN, m, degrees. No MATLAB toolboxes are required.
-%
-%   This is a calculation kernel, not a complete slope-stability workflow.
-%   It assumes slice properties and geometry have already been established.
+%   Units: kPa, kN/m, m, degrees. No MATLAB toolboxes are required.
+%   This kernel assumes slice properties and geometry are already defined.
 
     required = {'c_kPa', 'phi_deg', 'weight_kN', ...
                 'base_length_m', 'alpha_deg', 'pore_pressure_kPa'};
@@ -116,16 +112,16 @@ function result = fellenius_fos(slices)
     result = struct();
     result.method = 'Ordinary/Fellenius';
     result.factor_of_safety = resisting_sum / driving_sum;
-    result.resisting_sum_kN = resisting_sum;
-    result.driving_sum_kN = driving_sum;
+    result.resisting_sum_kN_per_m = resisting_sum;
+    result.driving_sum_kN_per_m = driving_sum;
     result.slice_count = n;
     result.slices = struct( ...
-        'normal_force_kN', total_normal_force, ...
-        'pore_force_kN', pore_force, ...
-        'effective_normal_force_kN', effective_normal_force, ...
-        'cohesion_resistance_kN', cohesion_resistance, ...
-        'friction_resistance_kN', friction_resistance, ...
-        'driving_force_kN', driving_force);
+        'normal_force_kN_per_m', total_normal_force, ...
+        'pore_force_kN_per_m', pore_force, ...
+        'effective_normal_force_kN_per_m', effective_normal_force, ...
+        'cohesion_resistance_kN_per_m', cohesion_resistance, ...
+        'friction_resistance_kN_per_m', friction_resistance, ...
+        'driving_force_kN_per_m', driving_force);
     result.diagnostics = struct( ...
         'negative_effective_normal_slice_indices', ...
             find(effective_normal_force < 0), ...
