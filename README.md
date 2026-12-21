@@ -28,7 +28,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
 | Inclined/irregular stratigraphy | Planned |
-| Seepage and external water forces | Planned |
+| Geometry-derived seepage and external water/surcharge forces | Planned |
 | Full critical circular slip-surface search | Planned |
 | Broader independent benchmark coverage and source reconciliation | In progress |
 | Browser-based analysis interface | Planned |
