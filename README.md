@@ -2,79 +2,78 @@
 
 **Transparent limit-equilibrium analysis for geotechnical slope stability.**
 
-GeoStability is an open-source engineering project for soil-slope stability analysis using limit-equilibrium methods. It is being developed with a MATLAB/ GNU Octave-compatible computational core, reproducible benchmark cases, and explicit documentation of assumptions.
+GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Initial Ordinary/Fellenius calculation kernel implemented. Automated GNU Octave tests and CI are added; published-benchmark verification and full slope-geometry workflow remain incomplete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels are implemented with automated GNU Octave tests. Geometry generation, critical-surface search, and published-benchmark verification are not yet complete. Do not use this repository for design or construction decisions.
 
-## Objectives
+## Current capabilities
 
-- Implement traceable limit-equilibrium calculations.
-- Support user-defined slope geometry and layered soil profiles.
-- Account for groundwater and pore-water pressure.
-- Search for critical circular slip surfaces.
-- Compare methods and report factors of safety (FoS).
-- Verify results against published examples and independent calculations.
-
-## Planned methods
-
-| Method | Planned scope |
+| Capability | Status |
 |---|---|
-| Ordinary / Fellenius | Initial implementation |
-| Bishop Simplified | Initial implementation |
-| Janbu Simplified | Subsequent implementation |
-| Morgenstern–Price | Later, after formulation verification |
+| Ordinary / Fellenius FoS kernel | Implemented |
+| Bishop Simplified FoS kernel | Implemented; iterative |
+| Effective cohesion, friction and base pore pressure | Kernel inputs |
+| Per-slice force terms and diagnostics | Implemented |
+| GNU Octave automated tests | Passing |
+| Geometry and stratigraphy model | Planned |
+| Critical circular slip-surface search | Planned |
+| Published benchmark verification | Required before engineering claims |
+| Browser-based analysis interface | Planned |
 
-Methods will be added only with documented equations, convergence criteria, limitations, and regression tests.
+## Numerical methods
+
+- **Ordinary / Fellenius:** neglects interslice forces.
+- **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
+
+Each method documents its assumptions, units, convergence behaviour, and limitations in [the method scope](docs/theory/method-scope.md).
 
 ## Technology
 
-- **Primary:** MATLAB-compatible .m source
-- **Free execution target:** GNU Octave
-- **Verification:** Independent numerical checks and published benchmark examples
-- **Automation:** GitHub Actions
-- **Documentation:** Markdown and GitHub Pages
-
-MATLAB is optional; supported core workflows must not require a paid MATLAB licence.
+- MATLAB-compatible .m computational core.
+- GNU Octave as the free execution and CI target; no proprietary MATLAB runtime is required.
+- GitHub Actions for automated regression tests.
+- Markdown documentation and a planned GitHub Pages showcase.
 
 ## Repository layout
 
     GeoStability/
-    ├── src/                 # Engineering calculation core
+    ├── src/                 # Engineering calculation kernels
     ├── tests/               # Unit and regression tests
-    ├── examples/            # Reproducible example inputs
+    ├── examples/            # Reproducible inputs
     ├── docs/
     │   ├── theory/          # Equations, assumptions, and references
     │   └── verification/    # Benchmark evidence
     └── .github/workflows/   # Automated checks
 
+## Run locally
+
+From the repository root in GNU Octave:
+
+    octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
+
+The same test suite runs automatically on pushes and pull requests to main.
+
 ## Engineering integrity
 
-A factor of safety is meaningful only in the context of its method, assumptions, geometry, loading, groundwater model, and search strategy. GeoStability will expose these inputs rather than hide them behind a single result.
+A factor of safety is meaningful only in the context of its method, assumptions, geometry, loading, groundwater model, and search strategy. The current kernels accept already-derived slice properties; they do not generate or validate a complete slope geometry.
 
 This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
-
-## Development principles
-
-1. Correctness before feature count.
-2. Every numerical method has a documented formulation.
-3. Every release-critical calculation has automated tests.
-4. No unsupported claims of accuracy or design readiness.
-5. Free and reproducible development workflow.
 
 ## Roadmap
 
 - [x] Establish project scope and repository structure.
-- [ ] Define geometry, material, and groundwater data models.
-- [x] Implement the initial slice-based Ordinary/Fellenius calculation kernel and unit tests.\n- [ ] Verify against a traceable published benchmark.
-- [ ] Implement and test Bishop Simplified analysis.
-- [ ] Add critical circular slip-surface search.
-- [ ] Add layered soil and groundwater support.
-- [ ] Publish benchmark verification report.
+- [x] Implement Ordinary/Fellenius kernel and unit tests.
+- [x] Implement Bishop Simplified kernel and iterative tests.
+- [ ] Build geometry, material, and groundwater data models.
+- [ ] Verify both methods against traceable published benchmarks.
+- [ ] Implement critical circular slip-surface search.
+- [ ] Add layered soil and groundwater profile support.
+- [ ] Publish a benchmark verification report.
 - [ ] Build a browser-based project showcase.
 
 ## Contributing
 
-Issues and technical discussions are welcome. Numerical contributions should include governing equations, references, assumptions, and tests demonstrating expected behaviour.
+Numerical contributions must include governing equations, references, assumptions, and tests demonstrating expected behaviour. Correctness takes priority over feature count.
 
 ## License
 
