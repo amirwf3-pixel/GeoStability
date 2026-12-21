@@ -13,7 +13,8 @@ function result = bishop_simplified_fos(slices, options)
 %
 %   OPTIONS: initial_fos (1.0), tolerance (1e-8), max_iterations (200),
 %   relaxation (1.0; 0 < relaxation <= 1). The iteration stops when the
-%   absolute update is <= tolerance*(1+abs(F)); non-convergence raises.
+%   fixed-point residual abs(rhs - F) is <= tolerance*(1+abs(F));
+%   non-convergence raises.
 %
 %   Assumptions: circular slip surface, vertical slice force equilibrium,
 %   overall moment equilibrium, and zero interslice shear. This kernel does
