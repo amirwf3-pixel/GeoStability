@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels are implemented with automated GNU Octave tests. Geometry generation, critical-surface search, and published-benchmark verification are not yet complete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels are implemented with automated GNU Octave tests and independent Python reference checks. Geometry generation, critical-surface search, and published-benchmark verification are not yet complete. Do not use this repository for design or construction decisions.
 
 ## Current capabilities
 
@@ -15,6 +15,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Effective cohesion, friction and base pore pressure | Kernel inputs |
 | Per-slice force terms and diagnostics | Implemented |
 | GNU Octave automated tests | Passing |
+| Independent Python numerical cross-checks | Passing |
 | Geometry and stratigraphy model | Planned |
 | Critical circular slip-surface search | Planned |
 | Published benchmark verification | Required before engineering claims |
@@ -31,6 +32,7 @@ Each method documents its assumptions, units, convergence behaviour, and limitat
 
 - MATLAB-compatible .m computational core.
 - GNU Octave as the free execution and CI target; no proprietary MATLAB runtime is required.
+- Python standard library for an independent numerical reference implementation.
 - GitHub Actions for automated regression tests.
 - Markdown documentation and a planned GitHub Pages showcase.
 
@@ -38,7 +40,7 @@ Each method documents its assumptions, units, convergence behaviour, and limitat
 
     GeoStability/
     ├── src/                 # Engineering calculation kernels
-    ├── tests/               # Unit and regression tests
+    ├── tests/               # Unit and independent reference tests
     ├── examples/            # Reproducible inputs
     ├── docs/
     │   ├── theory/          # Equations, assumptions, and references
@@ -47,23 +49,25 @@ Each method documents its assumptions, units, convergence behaviour, and limitat
 
 ## Run locally
 
-From the repository root in GNU Octave:
+From the repository root:
 
     octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
+    python3 tests/reference_checks.py
 
-The same test suite runs automatically on pushes and pull requests to main.
+Both checks run automatically on pushes and pull requests to main.
 
 ## Engineering integrity
 
 A factor of safety is meaningful only in the context of its method, assumptions, geometry, loading, groundwater model, and search strategy. The current kernels accept already-derived slice properties; they do not generate or validate a complete slope geometry.
 
-This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
+Passing unit tests and independent equation checks does not constitute validation against a published engineering benchmark. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
 
 ## Roadmap
 
 - [x] Establish project scope and repository structure.
 - [x] Implement Ordinary/Fellenius kernel and unit tests.
 - [x] Implement Bishop Simplified kernel and iterative tests.
+- [x] Add independent Python reference checks.
 - [ ] Build geometry, material, and groundwater data models.
 - [ ] Verify both methods against traceable published benchmarks.
 - [ ] Implement critical circular slip-surface search.
@@ -77,4 +81,4 @@ Numerical contributions must include governing equations, references, assumption
 
 ## License
 
-MIT. See LICENSE.
+MIT. See [LICENSE](LICENSE).
