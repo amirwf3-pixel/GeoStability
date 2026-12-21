@@ -1,0 +1,21 @@
+name: GNU Octave tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install GNU Octave
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y octave
+      - name: Run numerical tests
+        run: octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
