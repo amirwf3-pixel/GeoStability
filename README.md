@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous and horizontal-layer circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. The Bishop kernel and geometry pipeline pass an ACADS 1(a) fixed-circle verification against the published Slide2 result. Global critical-surface search, layered stratigraphy, and broader benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous and horizontal-layer circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. The Bishop kernel and geometry pipeline pass an ACADS 1(a) fixed-circle verification against the published Slide2 result. Global critical-surface optimization, inclined/irregular stratigraphy, and broader benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
 
 ## Current capabilities
 
@@ -14,7 +14,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Same-circle comparison of all three methods | Implemented |
 | Bishop Simplified FoS kernel | Implemented; iterative |
 | Janbu Simplified FoS kernel | Implemented; iterative; optional external correction factor |
-| Homogeneous circular slip geometry to slices | Implemented |
+| Homogeneous and horizontal-layer circular geometry to slices | Implemented |
 | Horizontal layered soil units and slice-weight partition | Implemented |
 | Piecewise-linear ground profile | Supported |
 | Exact circular-arc and ground-profile slice area | Implemented |
