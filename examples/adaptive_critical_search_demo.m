@@ -27,7 +27,8 @@ fprintf('Final adaptive Bishop FoS: %.9f\n', ...
     result.minimum_sampled_factor_of_safety);
 fprintf('Refinement levels completed: %d\n', ...
     result.refinement_levels_completed);
-fprintf('Final grid combinations: %d\n', result.evaluated_grid_count);
+fprintf('Final grid combinations: %d\n', result.final_grid_combination_count);
+fprintf('Cumulative grid evaluations: %d\n', result.cumulative_grid_evaluations);
 fprintf('Stopping reason: %s\n', result.stopping_reason);
 fprintf('Best entry/exit: %.4f m / %.4f m\n', ...
     result.best_candidate.entry_x_m, result.best_candidate.exit_x_m);
