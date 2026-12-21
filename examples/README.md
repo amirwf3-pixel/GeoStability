@@ -1,10 +1,7 @@
 # Examples
 
-Each example will include:
-- geometry and material input data;
-- groundwater assumptions and loading;
-- selected analysis method and solver settings;
-- expected benchmark result and tolerance, where available;
-- a short explanation of the reference source.
+- fellenius_single_slice.m: hand-checkable numerical kernel demonstration.
+- bishop_simplified_demo.m: synthetic multi-slice Bishop iteration example.
+- geometry_to_slices_demo.m: synthetic homogeneous geometry-to-slice workflow.
 
-Examples must be reproducible and must not imply design approval.
+Examples must be reproducible and must not imply design approval. Synthetic examples are not published engineering benchmarks.
