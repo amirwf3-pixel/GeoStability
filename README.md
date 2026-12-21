@@ -12,7 +12,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 |---|---|
 | Ordinary / Fellenius FoS kernel | Implemented |
 | Same-circle comparison of all three methods | Implemented |
-| Bishop Simplified FoS kernel | Implemented; iterative |
+| Bishop Simplified FoS kernel | Implemented; iterative; prescribed slice-level external loads and signed moments supported |
 | Janbu Simplified FoS kernel | Implemented; iterative; optional external correction factor |
 | Homogeneous and horizontal-layer circular geometry to slices | Implemented |
 | Horizontal layered soil units and slice-weight partition | Implemented |
@@ -28,7 +28,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
 | Inclined/irregular stratigraphy | Planned |
-| Seepage and external water forces | Planned |
+| Geometry-derived seepage and external water/surcharge forces | Planned |
 | Full critical circular slip-surface search | Planned |
 | Broader independent benchmark coverage and source reconciliation | In progress |
 | Browser-based analysis interface | Planned |
@@ -39,7 +39,7 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
 - **Janbu Simplified:** satisfies vertical slice force equilibrium and overall horizontal force equilibrium, but not overall moment equilibrium. The implicit uncorrected FoS is solved iteratively; an optional externally supplied correction factor is applied only after convergence.
 
-The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, a lower circular slip arc, and hydrostatic water-table pore pressure. The water table must remain at or below the ground surface across the analysed interval; ponded water and seepage faces are not modelled. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
+The geometry builder supports either one homogeneous soil unit or a stack of horizontal soil layers, a piecewise-linear ground surface, a lower circular slip arc, and hydrostatic water-table pore pressure. The Bishop slice kernel additionally accepts prescribed external surface-load resultants, load inclinations, signed external moments, and slip-circle radius; the geometry workflow does not yet derive these actions from surcharge or surface-water geometry. The water table must remain at or below the ground surface across the analysed interval; ponded water and seepage faces are not modelled. All three methods can be run on the same generated slice model for direct comparison. A plotting helper visualizes the generated slices and selected circular surface. The search routines sample circles over entry/exit coordinates and centre offsets. The minimum is only the best candidate in the supplied finite grid, not a guaranteed global critical factor of safety.
 
 Project site: https://amirwf3-pixel.github.io/GeoStability/
 
@@ -78,7 +78,7 @@ All four checks run automatically on pushes and pull requests to main. The plott
 
 ## Engineering integrity
 
-The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. Five additional solver-level reference checks use prescribed slice inputs for Bishop, Fellenius, and Janbu; they do not independently validate geometry generation. The Bureau of Mines calculation sheets contain documented rounding and narrative inconsistencies, which are preserved in the benchmark records. None of these checks validates global critical-surface search. The current geometry builder does not model inclined or irregular stratigraphy, seepage, external water forces, surcharge, or tension cut-offs.
+The ACADS 1(a) regression reproduces one published circular surface and matches the reported Slide2 Bishop factor of safety within 0.024%. Five additional solver-level reference checks use prescribed slice inputs for Bishop, Fellenius, and Janbu; they do not independently validate geometry generation. The Bureau of Mines calculation sheets contain documented rounding and narrative inconsistencies, which are preserved in the benchmark records. None of these checks validates global critical-surface search. The current geometry builder does not model inclined or irregular stratigraphy, seepage, automatic external-water/surcharge load generation, or tension cut-offs. Bishop external loads are accepted only as user-prescribed slice-level inputs; they are not generated from geometry.
 
 Passing regression tests and solver-level published references does not establish engineering suitability. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
 
@@ -97,7 +97,7 @@ Passing regression tests and solver-level published references does not establis
 - [ ] Expand to a robust global critical-surface search.
 - [x] Add horizontal layered soil profiles and exact area partition.
 - [x] Add hydrostatic water-table pore-pressure model.
-- [ ] Add seepage and external water-force models.
+- [ ] Add seepage and geometry-derived external water/surcharge load models.
 - [ ] Extend to inclined/irregular stratigraphy.
 - [ ] Expand independent published cases, reconcile source discrepancies, and validate geometry/search workflows.
 - [x] Publish benchmark register and solver-level verification records.

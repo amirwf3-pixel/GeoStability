@@ -18,26 +18,36 @@ def fellenius_reference(cohesion, friction_deg, weight, base_length,
 
 
 def bishop_residual(fos, cohesion, friction_deg, weight, width,
-                    alpha_deg, pore_pressure):
-    driving = 0.0
+                    alpha_deg, pore_pressure, surface_load=None,
+                    surface_load_angle=None, external_moment=None, radius=1.0):
+    n = len(weight)
+    surface_load = [0.0] * n if surface_load is None else surface_load
+    surface_load_angle = [0.0] * n if surface_load_angle is None else surface_load_angle
+    external_moment = [0.0] * n if external_moment is None else external_moment
+    driving = sum(
+        w * math.sin(math.radians(a)) for w, a in zip(weight, alpha_deg)
+    ) - sum(external_moment) / radius
     resisting = 0.0
-    for c, phi_deg, w, b, alpha_deg_i, u in zip(
-        cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+    for c, phi_deg, w, b, alpha_deg_i, u, load, beta_deg in zip(
+        cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
+        surface_load, surface_load_angle
     ):
         alpha = math.radians(alpha_deg_i)
         phi = math.radians(phi_deg)
+        beta = math.radians(beta_deg)
         m_alpha = math.cos(alpha) + math.sin(alpha) * math.tan(phi) / fos
         if m_alpha <= 0:
             raise ValueError("non-positive Bishop denominator")
-        driving += w * math.sin(alpha)
         resisting += (
-            c * b + (w - u * b) * math.tan(phi)
+            c * b + (w + load * math.cos(beta)
+                    - u * b / math.cos(alpha)) * math.tan(phi)
         ) / m_alpha
     return resisting / driving - fos
 
 
 def bishop_bisection(cohesion, friction_deg, weight, width,
-                     alpha_deg, pore_pressure):
+                     alpha_deg, pore_pressure, surface_load=None,
+                     surface_load_angle=None, external_moment=None, radius=1.0):
     # Negative base inclinations impose F > -tan(alpha)*tan(phi) so that
     # every Bishop m_alpha denominator remains positive during bracketing.
     lower_guard = max(
@@ -49,17 +59,20 @@ def bishop_bisection(cohesion, friction_deg, weight, width,
     )
     lo, hi = max(0.01, lower_guard * (1.0 + 1e-8)), 10.0
     f_lo = bishop_residual(
-        lo, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+        lo, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
+        surface_load, surface_load_angle, external_moment, radius
     )
     f_hi = bishop_residual(
-        hi, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+        hi, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
+        surface_load, surface_load_angle, external_moment, radius
     )
     if f_lo * f_hi >= 0:
         raise AssertionError("reference root is not bracketed")
     for _ in range(200):
         mid = 0.5 * (lo + hi)
         f_mid = bishop_residual(
-            mid, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure
+            mid, cohesion, friction_deg, weight, width, alpha_deg, pore_pressure,
+            surface_load, surface_load_angle, external_moment, radius
         )
         if abs(f_mid) < 1e-13 or hi - lo < 1e-13:
             return mid
@@ -373,8 +386,26 @@ def main():
         [0, 5, 10],
     )
     bishop = bishop_bisection(*args)
-    assert abs(bishop - 1.2546055967891334) < 1e-10
+    assert abs(bishop - 1.2182988816870053) < 1e-10
     assert abs(bishop_residual(bishop, *args)) < 1e-10
+
+    # USACE C-15 terms, checked with independent scalar bisection.
+    external_load_case = bishop_bisection(
+        [0], [30], [100], [2], [30], [0],
+        surface_load=[20], surface_load_angle=[0],
+        external_moment=[0], radius=10
+    )
+    assert abs(external_load_case - 1.266666666666665) < 1e-10
+    external_moment_case = bishop_bisection(
+        [0], [30], [100], [2], [30], [0],
+        surface_load=[0], surface_load_angle=[0],
+        external_moment=[10], radius=10
+    )
+    assert abs(external_moment_case - 1.0272108843537406) < 1e-10
+    inclined_pore_case = bishop_bisection(
+        [0], [30], [100], [2], [30], [5]
+    )
+    assert abs(inclined_pore_case - 0.8460399282161024) < 1e-10
 
     janbu = janbu_bisection(*args)
     assert abs(janbu - 1.2322513002093838) < 1e-10

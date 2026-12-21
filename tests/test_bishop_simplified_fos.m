@@ -24,7 +24,7 @@ function test_bishop_simplified_fos()
         'weight_kN_per_m', [100; 130; 80], 'slice_width_m', [2; 2; 2], ...
         'alpha_deg', [20; 30; 40], 'pore_pressure_kPa', [0; 5; 10]);
     r = bishop_simplified_fos(s);
-    assert(abs(r.factor_of_safety - 1.2546055967891334) < 1e-7);
+    assert(abs(r.factor_of_safety - 1.2182988816870053) < 1e-7);
     assert(r.iterations > 1 && r.iterations <= 200);
     assert(abs(r.fixed_point_residual) < 1e-7);
 
@@ -36,8 +36,44 @@ function test_bishop_simplified_fos()
     wet = bishop_simplified_fos(s);
     assert(wet.factor_of_safety < dry.factor_of_safety);
 
+    % USACE C-15 external surface load and signed moment terms.
+    s = struct('c_kPa', 0, 'phi_deg', 30, 'weight_kN_per_m', 100, ...
+        'slice_width_m', 2, 'alpha_deg', 30, 'pore_pressure_kPa', 0, ...
+        'surface_load_kN_per_m', 20, 'surface_load_angle_deg', 0, ...
+        'surface_load_moment_kN', 0, 'slip_radius_m', 10);
+    loaded = bishop_simplified_fos(s);
+    assert(abs(loaded.factor_of_safety - 1.266666666666665) < 1e-8);
+    assert(loaded.factor_of_safety > dry.factor_of_safety);
+
+    s.surface_load_angle_deg = 60;
+    inclined_load = bishop_simplified_fos(s);
+    assert(abs(inclined_load.factor_of_safety - 1.1333333333333324) < 1e-8);
+    s.surface_load_angle_deg = 0;
+
+    s.surface_load_kN_per_m = 0;
+    s.surface_load_moment_kN = 10;
+    moment_case = bishop_simplified_fos(s);
+    assert(abs(moment_case.factor_of_safety - 1.0272108843537406) < 1e-8);
+    assert(moment_case.factor_of_safety > dry.factor_of_safety);
+
+    % Bishop pore pressure acts over the inclined base length b*sec(alpha).
+    s = struct('c_kPa', 0, 'phi_deg', 30, 'weight_kN_per_m', 100, ...
+        'slice_width_m', 2, 'alpha_deg', 30, 'pore_pressure_kPa', 5);
+    inclined_base = bishop_simplified_fos(s);
+    assert(abs(inclined_base.factor_of_safety - 0.8460399282161024) < 1e-8);
+
+    % External-load fields are an all-or-none contract and radius is positive.
+    s.surface_load_kN_per_m = 0;
+    assert_error(@() bishop_simplified_fos(s));
+    s = struct('c_kPa', 0, 'phi_deg', 30, 'weight_kN_per_m', 100, ...
+        'slice_width_m', 2, 'alpha_deg', 30, 'pore_pressure_kPa', 0, ...
+        'surface_load_kN_per_m', 0, 'surface_load_angle_deg', 0, ...
+        'surface_load_moment_kN', 0, 'slip_radius_m', 0);
+    assert_error(@() bishop_simplified_fos(s));
+
     % Invalid input and deliberately insufficient iteration budget fail.
-    s.pore_pressure_kPa = -1;
+    s = struct('c_kPa', 0, 'phi_deg', 30, 'weight_kN_per_m', 100, ...
+        'slice_width_m', 2, 'alpha_deg', 30, 'pore_pressure_kPa', -1);
     assert_error(@() bishop_simplified_fos(s));
     s.pore_pressure_kPa = 0;
     s.phi_deg = 90;
