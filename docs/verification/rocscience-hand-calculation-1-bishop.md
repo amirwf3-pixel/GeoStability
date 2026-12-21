@@ -64,4 +64,10 @@ Rocscience specifies a hand-calculation tolerance of 0.005. The GeoStability res
 - Independent Python bisection: tests/reference_checks.py
 - Registered in tests/run_tests.m
 
+The same seven-slice input is also evaluated by the Ordinary/Fellenius and uncorrected Janbu kernels as a cross-method regression:
+- Ordinary/Fellenius: 2.029039903
+- Janbu Simplified (uncorrected): 1.968622680
+
+These two values are independently computed from the method equations in Python; **Rocscience does not publish them for this example**, so they are not external validation targets. They only check deterministic implementation consistency on a shared slice dataset.
+
 This benchmark does not establish accuracy of slice geometry generation, critical-surface search, groundwater modelling, or construction suitability.
