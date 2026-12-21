@@ -16,9 +16,13 @@ The function src/plot_slope_stability.m plots the ground profile, sliding mass, 
 
 ## Sampled circular candidate search
 
-The function src/search_circular_fos.m samples circle centres along the upward normal to a fixed entry/exit chord. For each supplied centre offset, it constructs the circle, generates slices, evaluates the selected method, and retains valid results. Invalid geometry and solver failures are recorded as rejected candidates.
+The function `src/search_circular_fos.m` samples circle centres along the upward normal to a fixed entry/exit chord. For each supplied centre offset, it constructs the circle, generates slices, evaluates the selected method, and retains valid results. Invalid geometry and solver failures are recorded as rejected candidates.
 
-The function src/search_critical_circular_fos.m extends this approach to a finite grid of entry coordinates, exit coordinates, and centre offsets. The minimum returned FoS is only the best candidate in that supplied grid. It is not a proof of global criticality: no continuous optimization, adaptive refinement, or proof of global optimality is performed.
+The function `src/search_critical_circular_fos.m` evaluates a finite Cartesian grid of entry coordinates, exit coordinates, and centre offsets. The minimum returned FoS is the best candidate in that supplied grid.
+
+The function `src/search_critical_circular_fos_adaptive.m` adds bounded midpoint refinement around the best sampled candidates in all three grid dimensions. It supports explicit domain bounds, refinement levels, coordinate and FoS tolerances, a configurable number of refinement seeds, and a maximum candidate budget. The grid remains nested and the result includes a per-level history and stopping reason. This improves resolution around promising sampled candidates, but it is not a continuous optimizer and does not prove global criticality. If the best candidate is on a domain boundary, expand the relevant bounds and repeat.
+
+See [bounded adaptive search](adaptive-search.md) for settings and interpretation.
 
 ## Ordinary / Fellenius method
 
@@ -85,7 +89,7 @@ A passing unit-test suite is necessary but does not establish engineering suitab
 - Horizontal soil layers only; inclined or irregular stratigraphy is not supported.
 - Hydrostatic water-table pressure or prescribed constant base pressure only; no seepage analysis or external hydrostatic forces.
 - No surcharge or external water forces.
-- No global critical-surface search or optimization refinement.
+- Bounded adaptive refinement only; no continuous optimizer or proof of global criticality.
 - No seismic pseudo-static loading.
 - No non-circular failure surfaces.
 - No unsaturated suction.
