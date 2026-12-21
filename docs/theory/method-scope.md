@@ -8,7 +8,7 @@ GeoStability targets two-dimensional limit-equilibrium analysis using vertical s
 
 The function src/build_circular_slices.m accepts a piecewise-linear ground profile, a lower circular slip arc, one homogeneous soil unit, a nominal slice count, and a sliding direction. It inserts ground-profile vertices into the slice boundaries, integrates each linear ground segment exactly, and integrates the circular arc analytically. Slice weight is unit weight times cross-sectional area, giving kN/m for unit out-of-plane thickness. Circular base length is computed from angular span; base inclination is evaluated from the circle tangent at each slice midpoint.
 
-The builder returns input structures for Ordinary/Fellenius (inclined base length), Bishop Simplified, and Janbu Simplified (both use horizontal slice width). It requires the lower circular branch to intersect the ground at both entry and exit and remain below the ground surface. It currently does not support layered soils, non-constant pore pressure, surcharge, external water forces, or tension cracks.
+The builder returns input structures for Ordinary/Fellenius (inclined base length), Bishop Simplified, and Janbu Simplified (both use horizontal slice width). It requires the lower circular branch to intersect the ground at both entry and exit and remain below the ground surface. For horizontal layers, slice boundaries are added at every ground/base crossing of a layer interface. Each slice's area is partitioned analytically among the layers; weight is the sum of unit weight times layer area. Base strength and constant pore pressure are assigned from the layer containing the base midpoint. Gaps and overlaps in the layer stack are rejected. Inclined/irregular layers, seepage, surcharge, external water forces, and tension cracks remain outside scope.
 
 ## Visualization
 
@@ -82,7 +82,7 @@ A passing unit-test suite is necessary but does not establish engineering suitab
 
 ## Current limitations
 
-- Homogeneous soil only; no stratigraphy.
+- Horizontal soil layers only; inclined or irregular stratigraphy is not supported.
 - Constant average pore pressure per slice; no groundwater surface or seepage analysis.
 - No surcharge or external water forces.
 - No global critical-surface search or optimization refinement.
