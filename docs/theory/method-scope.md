@@ -8,7 +8,7 @@ GeoStability targets two-dimensional limit-equilibrium analysis using vertical s
 
 The function src/build_circular_slices.m accepts a piecewise-linear ground profile, a lower circular slip arc, one homogeneous soil unit, a nominal slice count, and a sliding direction. It inserts ground-profile vertices into the slice boundaries, integrates each linear ground segment exactly, and integrates the circular arc analytically. Slice weight is unit weight times cross-sectional area, giving kN/m for unit out-of-plane thickness. Circular base length is computed from angular span; base inclination is evaluated from the circle tangent at each slice midpoint.
 
-The builder returns separate input structures for Ordinary/Fellenius (inclined base length) and Bishop Simplified (horizontal slice width). It requires the lower circular branch to intersect the ground at both entry and exit and remain below the ground surface. It currently does not support layered soils, non-constant pore pressure, surcharge, external water forces, or tension cracks.
+The builder returns input structures for Ordinary/Fellenius (inclined base length), Bishop Simplified, and Janbu Simplified (both use horizontal slice width). It requires the lower circular branch to intersect the ground at both entry and exit and remain below the ground surface. It currently does not support layered soils, non-constant pore pressure, surcharge, external water forces, or tension cracks.
 
 ## Visualization
 
@@ -59,7 +59,7 @@ F_0 = \\frac{\\displaystyle\\sum_i \\left[c'_i b_i + (W_i-u_i b_i)\\tan\\phi'_i\
 n_{\\alpha,i}=\\cos^2\\alpha_i\\left(1+\\frac{\\tan\\alpha_i\\tan\\phi'_i}{F_0}\\right)
 \\]
 
-The implementation is src/janbu_simplified_fos.m. It solves the uncorrected value F0 by fixed-point iteration. An optional user-supplied correction factor f0 is applied afterward; the function does not infer an empirical correction factor. The default f0 is 1.0, so the default result is the uncorrected Janbu Simplified value.
+The implementation is src/janbu_simplified_fos.m. It solves the uncorrected value F0 by fixed-point iteration. An optional user-supplied correction factor f0 is applied afterward; the function does not infer an empirical correction factor. The default f0 is 1.0, so the default result is the uncorrected Janbu Simplified value. The formulation follows the Janbu simplified equations summarized in [OGR Slip2D theory](https://opengeorock.org/docs/slip2d/theory/methods.html) and the published method comparison by [Zhang et al.](https://www.mdpi.com/2071-1050/14/7/3872).
 
 ## Sign convention and input contract
 
