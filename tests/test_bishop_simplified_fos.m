@@ -62,6 +62,7 @@ function test_bishop_simplified_fos()
     assert_error(@() bishop_simplified_fos(s));
 
     % Invalid input and deliberately insufficient iteration budget fail.
+    s = rmfield(s, {'surface_load_kN_per_m'});
     s.pore_pressure_kPa = -1;
     assert_error(@() bishop_simplified_fos(s));
     s.pore_pressure_kPa = 0;
