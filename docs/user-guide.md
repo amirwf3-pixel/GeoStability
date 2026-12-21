@@ -1,0 +1,106 @@
+# GeoStability user guide
+
+## 1. Runtime
+
+The supported free runtime is GNU Octave. No proprietary MATLAB runtime or toolbox is required.
+
+From the repository root:
+
+    octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
+    python3 tests/reference_checks.py
+
+## 2. Units and conventions
+
+| Quantity | Unit |
+|---|---|
+| Coordinates, widths, base lengths, radii | m |
+| Unit weight | kN/m3 |
+| Slice weight | kN/m (per unit out-of-plane thickness) |
+| Cohesion and pore pressure | kPa |
+| Angles | degrees |
+
+The signed base angle alpha is positive when the base descends in the assumed direction of sliding. The same direction must be used consistently for every slice.
+
+## 3. Define a homogeneous slope
+
+The ground profile is a piecewise-linear polyline:
+
+    ground = struct('x_m', [20, 30, 50, 70], ...
+                    'y_m', [25, 25, 35, 35]);
+
+The homogeneous material is:
+
+    soil = struct('gamma_kN_m3', 20, ...
+                  'c_kPa', 3, ...
+                  'phi_deg', 19.6, ...
+                  'pore_pressure_kPa', 0);
+
+The geometry builder accepts a lower circular arc that intersects the ground at entry and exit. It inserts ground-profile vertices into slice boundaries and calculates cross-sectional areas analytically.
+
+## 4. Generate slices and run the methods
+
+For a specified circle:
+
+    circle = struct('center_x_m', 29.104, ...
+                    'center_y_m', 55.527567, ...
+                    'radius_m', 30.528024, ...
+                    'x_entry_m', 30.027, ...
+                    'x_exit_m', 51.700);
+
+    model = build_circular_slices(ground, circle, soil, 10, -1);
+
+    ordinary = fellenius_fos(model.fellenius);
+    bishop = bishop_simplified_fos(model.bishop);
+    janbu = janbu_simplified_fos(model.janbu);
+
+The builder may create more slices than requested when the ground profile contains interior vertices. This is intentional: it prevents a slice from crossing a piecewise-linear ground break.
+
+## 5. Compare all methods
+
+Use the convenience wrapper:
+
+    comparison = analyze_circular_slip(ground, circle, soil, 10, -1);
+
+The result contains the generated model and the three method outputs. Method differences are descriptive; they are not correction factors.
+
+## 6. Search circular candidates
+
+A fixed entry/exit search samples centre offsets:
+
+    entry_exit = struct('x_entry_m', 30.027, 'x_exit_m', 51.700);
+    settings = struct('center_offsets_m', [20, 25, 28.1, 30], ...
+                      'n_slices', 10, ...
+                      'sliding_direction', -1, ...
+                      'method', 'bishop');
+
+    candidates = search_circular_fos(ground, entry_exit, soil, settings);
+
+A broader finite grid samples entry coordinates, exit coordinates, and centre offsets:
+
+    grid = struct('entry_x_m', [30.027, 31], ...
+                  'exit_x_m', [51.7, 53], ...
+                  'center_offsets_m', [20, 25, 28.1, 30], ...
+                  'n_slices', 10, ...
+                  'sliding_direction', -1, ...
+                  'method', 'bishop');
+
+    search = search_critical_circular_fos(ground, soil, grid);
+
+The minimum is the best candidate in the supplied finite grid, not a mathematically guaranteed global minimum. Refine the grid and expand the search domain before relying on the result.
+
+The method setting accepts bishop, fellenius, or janbu. Optional solver settings can be supplied as bishop_options or janbu_options.
+
+## 7. Plot a result
+
+    plot_slope_stability(ground, circle, model, bishop);
+
+The plotting helper is optional and does not alter numerical results.
+
+## 8. Verification
+
+The ACADS 1(a) Bishop fixed-circle case is reproduced in:
+- examples/acads_1a_bishop_benchmark.m
+- tests/test_acads_1a_bishop_benchmark.m
+- docs/verification/acads-1a-bishop.md
+
+A fixed-circle benchmark does not validate global search. Current geometry supports homogeneous soil and constant average base pore pressure only. Layered soils, seepage, surcharge, external water forces, tension cracks, seismic loading, and reinforcement are not yet supported.
