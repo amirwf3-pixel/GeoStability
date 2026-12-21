@@ -5,6 +5,7 @@ function run_tests()
     addpath(fullfile(root, 'tests'));
     test_fellenius_fos();
     test_bishop_simplified_fos();
+    test_janbu_simplified_fos();
     test_build_circular_slices();
     test_search_circular_fos();
     test_search_critical_circular_fos();
