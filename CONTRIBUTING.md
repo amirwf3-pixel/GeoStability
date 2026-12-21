@@ -25,6 +25,7 @@ Run from the repository root:
 
     octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_tests"
     python3 tests/reference_checks.py
+    octave --no-gui --quiet --eval "addpath('src'); addpath('tests'); run_examples"
     octave --no-gui --quiet --eval "graphics_toolkit('gnuplot'); addpath('src'); addpath('tests'); test_plot_slope_stability"
 
-All three checks must pass before a pull request is considered ready. The plotting check requires gnuplot-nox, fonts-freefont-otf, and Ghostscript.
+All four checks must pass before a pull request is considered ready. The plotting check requires gnuplot-nox, fonts-freefont-otf, and Ghostscript.
