@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
 
-> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels, a homogeneous circular geometry-to-slice builder, GNU Octave tests, and independent Python reference checks are implemented. Critical-surface search, layered stratigraphy, and published-benchmark verification remain incomplete. Do not use this repository for design or construction decisions.
+> **Development status:** Ordinary/Fellenius and Bishop Simplified slice kernels, homogeneous circular geometry generation, and a sampled fixed-entry/exit circular candidate search are implemented. Automated GNU Octave tests and independent Python reference checks run in CI. Full global search, layered stratigraphy, and published-benchmark verification remain incomplete. Do not use this repository for design or construction decisions.
 
 ## Current capabilities
 
@@ -15,12 +15,13 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 | Homogeneous circular slip geometry to slices | Implemented |
 | Piecewise-linear ground profile | Supported |
 | Exact circular-arc and ground-profile slice area | Implemented |
+| Sampled circular candidates for fixed entry/exit points | Implemented |
 | Effective cohesion, friction and constant base pore pressure | Supported |
 | Per-slice force terms and diagnostics | Implemented |
 | GNU Octave automated tests | Passing |
 | Independent Python numerical cross-checks | Passing |
 | Layered soil and groundwater model | Planned |
-| Critical circular slip-surface search | Planned |
+| Full critical circular slip-surface search | Planned |
 | Published benchmark verification | Required before engineering claims |
 | Browser-based analysis interface | Planned |
 
@@ -29,7 +30,9 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 - **Ordinary / Fellenius:** neglects interslice forces.
 - **Bishop Simplified:** satisfies vertical force equilibrium per slice and overall moment equilibrium; interslice shear is neglected. The implicit FoS is solved iteratively.
 
-The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. It generates compatible input structures for both methods. Assumptions and limitations are documented in [the method scope](docs/theory/method-scope.md).
+The geometry builder currently supports one homogeneous soil unit, a piecewise-linear ground surface, and a lower circular slip arc. The search routine samples a one-parameter family of circles passing through one fixed ground entry/exit pair. Its minimum is only the best sampled candidate in that family, not a global critical factor of safety.
+
+See [the method scope and limitations](docs/theory/method-scope.md).
 
 ## Technology
 
@@ -42,7 +45,7 @@ The geometry builder currently supports one homogeneous soil unit, a piecewise-l
 ## Repository layout
 
     GeoStability/
-    ├── src/                 # Geometry and engineering calculation kernels
+    ├── src/                 # Geometry, search, and calculation kernels
     ├── tests/               # Unit and independent reference tests
     ├── examples/            # Reproducible inputs
     ├── docs/
@@ -61,7 +64,7 @@ Both checks run automatically on pushes and pull requests to main.
 
 ## Engineering integrity
 
-A factor of safety is meaningful only in the context of its method, assumptions, geometry, loading, groundwater model, and search strategy. The current geometry builder does not model stratigraphy, groundwater flow, external water forces, surcharge, or tension cut-offs.
+A factor of safety is meaningful only in the context of its method, assumptions, geometry, loading, groundwater model, and search strategy. The current geometry builder does not model stratigraphy, groundwater flow, external water forces, surcharge, or tension cut-offs. The circular search is deliberately bounded to a fixed entry/exit pair and a user-supplied centre-offset grid.
 
 Passing unit tests and independent equation checks does not constitute validation against a published engineering benchmark. This is an educational and research tool under development. It is not certified, does not establish code compliance, and must not be treated as a substitute for project-specific geotechnical investigation, engineering judgement, or independent review.
 
@@ -72,9 +75,10 @@ Passing unit tests and independent equation checks does not constitute validatio
 - [x] Implement Bishop Simplified kernel and iterative tests.
 - [x] Add independent Python reference checks.
 - [x] Build homogeneous circular geometry-to-slice generator.
+- [x] Add sampled fixed-entry/exit circular candidate search.
+- [ ] Expand to a robust global critical-surface search.
 - [ ] Add layered soil and groundwater profile models.
 - [ ] Verify both methods against traceable published benchmarks.
-- [ ] Implement critical circular slip-surface search.
 - [ ] Publish a benchmark verification report.
 - [ ] Build a browser-based project showcase.
 
