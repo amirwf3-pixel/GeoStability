@@ -93,6 +93,7 @@ Passing regression tests and solver-level published references does not establis
 - [x] Build homogeneous and horizontal-layer circular geometry-to-slice generator.
 - [x] Add sampled fixed-entry/exit circular candidate search.
 - [x] Add finite entry/exit/centre-offset grid search.
+- [x] Add bounded adaptive midpoint refinement of the circular candidate grid.
 - [x] Verify Bishop fixed-circle geometry and solver against ACADS 1(a) / Slide2.
 - [x] Add published slice-level solver references for Bishop, Fellenius, and Janbu.
 - [ ] Expand to a robust global critical-surface search.
