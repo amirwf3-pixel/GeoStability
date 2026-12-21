@@ -167,6 +167,6 @@ function result = search_circular_fos(ground, entry_exit, soil, settings)
     result.valid_candidate_count = numel(candidates);
     result.rejected_candidate_count = numel(rejected);
     result.search_scope = ...
-        'Sampled centre-offset family for one fixed entry/exit pair; not a global search.';
+        'Sampled centre-offset family for one fixed entry/exit pair; not a global critical-surface search.';
     result.settings = settings;
 end
