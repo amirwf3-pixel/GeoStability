@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Independent standard-library reference checks for the MATLAB/Octave kernels.
-
-The Bishop reference uses bisection rather than the production fixed-point
-iteration. This is a numerical cross-check, not a published benchmark.
-"""
+"""Independent standard-library reference checks for GeoStability kernels."""
 
 import math
 
@@ -65,6 +61,62 @@ def bishop_bisection(cohesion, friction_deg, weight, width,
     raise AssertionError("reference bisection did not converge")
 
 
+def acads_1a_bishop_reference():
+    """Rebuild the published fixed-circle ACADS 1(a) example independently."""
+    ground_x = [20.0, 30.0, 50.0, 70.0]
+    ground_y = [25.0, 25.0, 35.0, 35.0]
+
+    def ground_at(x):
+        for i in range(len(ground_x) - 1):
+            if ground_x[i] <= x <= ground_x[i + 1]:
+                t = (x - ground_x[i]) / (ground_x[i + 1] - ground_x[i])
+                return ground_y[i] + t * (ground_y[i + 1] - ground_y[i])
+        raise ValueError("x outside ground profile")
+
+    x_entry, x_exit, center_x = 30.027, 51.700, 29.104
+    y_entry, y_exit = ground_at(x_entry), ground_at(x_exit)
+    center_y = (
+        (x_exit - center_x) ** 2 + y_exit ** 2
+        - (x_entry - center_x) ** 2 - y_entry ** 2
+    ) / (2 * (y_exit - y_entry))
+    radius = math.hypot(x_entry - center_x, y_entry - center_y)
+
+    edges = [x_entry + (x_exit - x_entry) * i / 10 for i in range(11)]
+    edges.append(50.0)
+    edges = sorted(set(edges))
+
+    def circle_primitive(z):
+        return 0.5 * (
+            z * math.sqrt(max(0.0, radius ** 2 - z ** 2))
+            + radius ** 2 * math.asin(max(-1.0, min(1.0, z / radius)))
+        )
+
+    cohesion, friction_deg, gamma = 3.0, 19.6, 20.0
+    widths, weights, alphas = [], [], []
+    for xa, xb in zip(edges[:-1], edges[1:]):
+        ya, yb = ground_at(xa), ground_at(xb)
+        area_ground = 0.5 * (ya + yb) * (xb - xa)
+        area_base = (
+            center_y * (xb - xa)
+            - (circle_primitive(xb - center_x) - circle_primitive(xa - center_x))
+        )
+        area = area_ground - area_base
+        xm = 0.5 * (xa + xb)
+        z = xm - center_x
+        alpha = math.degrees(math.atan(z / math.sqrt(radius ** 2 - z ** 2)))
+        widths.append(xb - xa)
+        weights.append(gamma * area)
+        alphas.append(alpha)
+
+    driving = sum(
+        w * math.sin(math.radians(a)) for w, a in zip(weights, alphas)
+    )
+    return bishop_bisection(
+        [cohesion] * len(widths), [friction_deg] * len(widths),
+        weights, widths, alphas, [0.0] * len(widths)
+    )
+
+
 def main():
     fellenius = fellenius_reference(0, 30, 100, 2, 30, 5)
     assert abs(fellenius - 0.884529946162075) < 1e-12
@@ -81,9 +133,13 @@ def main():
     assert abs(bishop - 1.2546055967891334) < 1e-10
     assert abs(bishop_residual(bishop, *args)) < 1e-10
 
+    acads_bishop = acads_1a_bishop_reference()
+    assert abs(acads_bishop - 0.987) < 0.0015
+
     print("Independent Python reference checks passed.")
     print(f"Fellenius reference FoS: {fellenius:.12f}")
-    print(f"Bishop reference FoS:    {bishop:.12f}")
+    print(f"Bishop synthetic FoS:    {bishop:.12f}")
+    print(f"ACADS 1(a) Bishop FoS:   {acads_bishop:.6f}")
 
 
 if __name__ == "__main__":
