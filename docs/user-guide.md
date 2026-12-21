@@ -75,7 +75,7 @@ Use the convenience wrapper:
 
     comparison = analyze_circular_slip(ground, circle, soil, 10, -1);
 
-The result contains the generated model and the three method outputs. Method differences are descriptive; they are not correction factors.
+The result contains the generated model and the three method outputs. Method differences are descriptive; they are not correction factors. Janbu returns an uncorrected value by default; an optional user-supplied correction factor is applied after convergence and is not inferred automatically.
 
 ## 7. Search circular candidates
 
@@ -117,4 +117,4 @@ The ACADS 1(a) Bishop fixed-circle case is reproduced in:
 - tests/test_acads_1a_bishop_benchmark.m
 - docs/verification/acads-1a-bishop.md
 
-A fixed-circle benchmark does not validate global search. Current geometry supports homogeneous soil and constant average base pore pressure only. Layered soils, seepage, surcharge, external water forces, tension cracks, seismic loading, and reinforcement are not yet supported.
+A fixed-circle benchmark does not validate global search. Geometry supports homogeneous soil or horizontal layers, with constant base pore pressure within each layer. Seepage, surcharge, external water forces, tension cracks, seismic loading, and reinforcement are not yet supported.
