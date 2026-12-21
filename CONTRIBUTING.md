@@ -3,7 +3,7 @@
 ## Engineering requirements
 
 - Correctness and traceability take priority over feature count.
-- Every numerical method must include its governing equations, assumptions, sign conventions, units, and limitations.
+- Every numerical method (including Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified) must include its governing equations, assumptions, sign conventions, units, and limitations.
 - Every method or geometry change must include GNU Octave-compatible regression tests.
 - Numerical outputs must be checked against hand-calculable cases and, where possible, traceable published benchmarks.
 - Do not label a method verified based only on agreement with another unverified implementation.
