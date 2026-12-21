@@ -81,6 +81,13 @@ function test_bishop_simplified_fos()
         'surface_load_moment_kN', 0, 'slip_radius_m', 10);
     assert_error(@() bishop_simplified_fos(bad_angle));
 
+    % Reject the ambiguous legacy field instead of silently ignoring it.
+    legacy_angle = struct('c_kPa', 0, 'phi_deg', 30, ...
+        'weight_kN_per_m', 100, 'slice_width_m', 2, ...
+        'alpha_deg', 30, 'pore_pressure_kPa', 0, ...
+        'surface_load_angle_deg', 30);
+    assert_error(@() bishop_simplified_fos(legacy_angle));
+
     % Invalid input and deliberately insufficient iteration budget fail.
     s = struct('c_kPa', 0, 'phi_deg', 30, 'weight_kN_per_m', 100, ...
         'slice_width_m', 2, 'alpha_deg', 30, 'pore_pressure_kPa', -1);
