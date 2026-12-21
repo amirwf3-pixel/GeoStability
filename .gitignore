@@ -1,0 +1,20 @@
+# MATLAB / GNU Octave
+*.asv
+*.m~
+octave-workspace
+*.mex*
+*.slxc
+slprj/
+codegen/
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated outputs
+reports/generated/
+*.pdf
+*.png
+*.fig
