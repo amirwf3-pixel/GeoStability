@@ -45,6 +45,20 @@ function test_search_critical_circular_fos_adaptive()
     assert(strcmp(coarse_result.stopping_reason, ...
         'coordinate_tolerance_reached'));
 
+    % Explicit bounds are inserted into the initial grid and reported.
+    bounded = settings;
+    bounded.entry_bounds_m = [29, 33];
+    bounded.exit_bounds_m = [50, 54];
+    bounded.center_offset_bounds_m = [15, 45];
+    bounded.max_refinement_levels = 0;
+    bounded.max_candidates = 200;
+    bounded_result = search_critical_circular_fos_adaptive( ...
+        ground, soil, bounded);
+    assert(bounded_result.final_grid_combination_count == 125);
+    assert(isequal(bounded_result.search_domain_bounds.entry_x_m, [29, 33]));
+    assert(isequal(bounded_result.search_domain_bounds.exit_x_m, [50, 54]));
+    assert(isequal(bounded_result.search_domain_bounds.center_offsets_m, [15, 45]));
+
     % The candidate budget prevents an unexpectedly large Cartesian grid.
     budget = settings;
     budget.max_candidates = 30;
