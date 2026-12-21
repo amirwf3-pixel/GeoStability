@@ -88,7 +88,7 @@ Passing one benchmark and unit tests does not establish engineering suitability.
 - [x] Verify Bishop fixed-circle result against ACADS 1(a) / Slide2.
 - [ ] Expand to a robust global critical-surface search.
 - [x] Add horizontal layered soil profiles and exact area partition.
-- [ ] Add groundwater surface and seepage models.
+- [x] Add hydrostatic water-table pore-pressure model.\n- [ ] Add seepage and external water-force models.
 - [ ] Extend to inclined/irregular stratigraphy.
 - [ ] Add further published benchmark cases and methods.
 - [ ] Publish a complete benchmark verification report.
