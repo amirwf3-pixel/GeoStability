@@ -128,6 +128,23 @@ A broader finite grid samples entry coordinates, exit coordinates, and centre of
 
 The minimum is the best candidate in the supplied finite grid, not a mathematically guaranteed global minimum. Refine the grid and expand the search domain before relying on the result.
 
+For bounded adaptive midpoint refinement around the best sampled candidates:
+
+    adaptive = grid;
+    adaptive.entry_bounds_m = [29, 32];
+    adaptive.exit_bounds_m = [51, 54];
+    adaptive.center_offset_bounds_m = [18, 32];
+    adaptive.max_refinement_levels = 4;
+    adaptive.refine_top_n = 3;
+    adaptive.coordinate_tolerance_m = 0.05;
+    adaptive.fos_tolerance = 1e-4;
+    adaptive.max_candidates = 5000;
+
+    refined = search_critical_circular_fos_adaptive( ...
+        ground, soil, adaptive);
+
+The routine inserts midpoints in entry, exit, and centre-offset coordinates while remaining inside the explicit bounds. The candidate budget applies to the Cartesian grid at each refinement level; `cumulative_grid_evaluations` reports the sum across levels. If the best candidate is on a boundary, expand that bound and repeat. This is bounded adaptive refinement, not a continuous optimizer or proof of global criticality. See [adaptive-search method details](theory/adaptive-search.md).
+
 The method setting accepts bishop, fellenius, or janbu. Optional solver settings can be supplied as bishop_options or janbu_options.
 
 ## 9. Plot a result
@@ -138,9 +155,6 @@ The plotting helper is optional and does not alter numerical results.
 
 ## 10. Verification
 
-The ACADS 1(a) Bishop fixed-circle case is reproduced in:
-- examples/acads_1a_bishop_benchmark.m
-- tests/test_acads_1a_bishop_benchmark.m
-- docs/verification/acads-1a-bishop.md
+Published solver-level verification currently includes ACADS 1(a) and Rocscience Hand Calculation #1 for Bishop, plus two U.S. Bureau of Mines slice-table cases for both Ordinary/Fellenius and Janbu Simplified. See [the benchmark register](verification/benchmark-register.md) and its method-specific reports.
 
-A fixed-circle benchmark does not validate global search. Geometry supports homogeneous soil or horizontal layers, with either prescribed base pressure or hydrostatic water-table pressure. Seepage and geometry-derived surcharge/external-water forces are not yet supported. Prescribed slice-level surface-load resultants and moments are accepted by the Bishop kernel only. Tension cracks, seismic loading, and reinforcement are also outside scope.
+Only ACADS 1(a) checks one generated fixed circular surface; the other references use prescribed slice inputs. These tests do not establish global critical-surface search. Geometry supports homogeneous soil or horizontal layers, with either prescribed base pressure or hydrostatic water-table pressure. Seepage and geometry-derived surcharge/external-water forces are not yet supported. Prescribed slice-level surface-load resultants and moments are accepted by the Bishop kernel only. Tension cracks, seismic loading, and reinforcement are also outside scope.

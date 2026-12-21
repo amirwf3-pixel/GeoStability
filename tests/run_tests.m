@@ -10,6 +10,7 @@ function run_tests()
     test_layered_soil_slices();
     test_search_circular_fos();
     test_search_critical_circular_fos();
+    test_search_critical_circular_fos_adaptive();
     test_acads_1a_bishop_benchmark();
     test_rocscience_hand_calculation_1_bishop();
     test_seven_slice_cross_method_regression();
