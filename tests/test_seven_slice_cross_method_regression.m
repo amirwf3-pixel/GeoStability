@@ -27,5 +27,5 @@ function test_seven_slice_cross_method_regression()
     assert(abs(janbu_result.uncorrected_factor_of_safety - ...
         1.968622679577419) < 1e-9);
 
-    fprintf('Seven-slice cross-method regression checks passed.\\n');
+    fprintf('Seven-slice cross-method regression checks passed.\n');
 end
