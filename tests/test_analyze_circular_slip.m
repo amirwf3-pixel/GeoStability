@@ -20,6 +20,7 @@ function test_analyze_circular_slip()
     result = analyze_circular_slip(ground, circle, soil, 10, -1);
     assert(abs(result.bishop.factor_of_safety - 0.987) < 0.0015);
     assert(result.fellenius.factor_of_safety > 0);
+    assert(result.janbu.factor_of_safety > 0);
     assert(result.factor_of_safety_difference > 0);
     assert(result.model.slice_count == 11);
 
