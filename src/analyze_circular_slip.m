@@ -1,8 +1,8 @@
 function result = analyze_circular_slip(ground, circle, soil, n_slices, sliding_direction)
-%ANALYZE_CIRCULAR_SLIP Run Ordinary/Fellenius, Bishop, and Janbu on one circle.
+%ANALYZE_CIRCULAR_SLIP Run Ordinary/Fellenius, Bishop, and Janbu on one circular surface.
 %
 %   RESULT = ANALYZE_CIRCULAR_SLIP(GROUND, CIRCLE, SOIL, N_SLICES, DIRECTION)
-%   generates one homogeneous-soil slice model and evaluates both methods
+%   generates a homogeneous or horizontal-layer slice model and evaluates all three methods
 %   using the same geometry, material properties, and pore pressure.
 %
 %   The returned method difference is descriptive only. Different methods
