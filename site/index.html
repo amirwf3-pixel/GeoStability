@@ -129,7 +129,7 @@
       <div class="verification-copy">
         <p class="eyebrow">NUMERICAL VERIFICATION</p>
         <h2>Published solver checks across all three methods.</h2>
-        <p>Six solver-level comparisons now cover Bishop, Ordinary/Fellenius, and Janbu Simplified. ACADS 1(a) also reproduces one published circular surface through the geometry pipeline; the other checks use prescribed slice inputs.</p>
+        <p>Six solver-level comparisons cover Bishop, Ordinary/Fellenius, and Janbu Simplified. ACADS 1(a) also checks one published fixed circular surface through the geometry pipeline; the other comparisons use prescribed slice inputs. These checks do not validate global critical-surface search or geometry-derived seepage/loading.</p>
         <a class="text-link" href="verification/">Read the full verification record <span aria-hidden="true">→</span></a>
       </div>
       <div class="verification-result">
@@ -157,7 +157,7 @@
             <li>Hydrostatic water-table pressure below ground level</li>
             <li>Ordinary, Bishop, and Janbu FoS kernels</li>
             <li>Sampled entry/exit/centre grid</li>
-            <li>Bounded adaptive refinement within explicit search limits</li>
+            <li>Bounded adaptive refinement within explicit search limits (not a proof of global optimality)</li>
             <li>Automated Octave and Python checks</li>
           </ul>
         </div>
@@ -165,7 +165,7 @@
           <h3><span class="scope-icon scope-next" aria-hidden="true">→</span> Still in development</h3>
           <ul>
             <li>Inclined / irregular stratigraphy</li>
-            <li>Seepage and external water forces</li>
+            <li>Geometry-derived seepage, pore-pressure profiles, and external water forces</li>
             <li>Continuous global critical-surface optimization</li>
             <li>Spencer and rigorous methods</li>
             <li>Seismic loading and reinforcement</li>
