@@ -21,6 +21,8 @@ The headless plot command additionally requires gnuplot-nox, fonts-freefont-otf,
 | Unit weight | kN/m3 |
 | Slice weight | kN/m (per unit out-of-plane thickness) |
 | Cohesion and pore pressure | kPa |
+| Prescribed surface-load resultant | kN/m (per unit out-of-plane thickness) |
+| Prescribed external-load moment | kN (moment per unit out-of-plane thickness) |
 | Angles | degrees |
 
 The signed base angle alpha is positive when the base descends in the assumed direction of sliding. The same direction must be used consistently for every slice.
@@ -78,7 +80,19 @@ For a specified circle:
 
 The builder may create more slices than requested when the ground profile contains interior vertices. This is intentional: it prevents a slice from crossing a piecewise-linear ground break.
 
-## 6. Compare all methods
+## 6. Prescribe Bishop external loads
+
+The Bishop slice solver accepts external actions only when all four fields are supplied. These are prescribed slice-level resultants; the geometry builder does not calculate loads or moment arms from surcharge or surface-water geometry. Positive external moment is subtracted from the driving term, following USACE EM 1110-2-1902 Eq. C-15.
+
+    model.bishop.surface_load_kN_per_m = [0, 20, 0];
+    model.bishop.surface_load_angle_deg = [0, 0, 0];
+    model.bishop.surface_load_moment_kN = [0, 5, 0];
+    model.bishop.slip_radius_m = circle.radius_m;
+    bishop = bishop_simplified_fos(model.bishop);
+
+For a no-load analysis, omit all four fields. The Bishop pore-pressure resultant is computed over the inclined base length, u*b*sec(alpha). Do not use this solver-level interface as an automatic surcharge, ponded-water, or seepage model.
+
+## 7. Compare all methods
 
 Use the convenience wrapper:
 
@@ -86,7 +100,7 @@ Use the convenience wrapper:
 
 The result contains the generated model and the three method outputs. Method differences are descriptive; they are not correction factors. Janbu returns an uncorrected value by default; an optional user-supplied correction factor is applied after convergence and is not inferred automatically.
 
-## 7. Search circular candidates
+## 8. Search circular candidates
 
 A fixed entry/exit search samples centre offsets:
 
@@ -113,17 +127,17 @@ The minimum is the best candidate in the supplied finite grid, not a mathematica
 
 The method setting accepts bishop, fellenius, or janbu. Optional solver settings can be supplied as bishop_options or janbu_options.
 
-## 8. Plot a result
+## 9. Plot a result
 
     plot_slope_stability(ground, circle, model, bishop);
 
 The plotting helper is optional and does not alter numerical results.
 
-## 9. Verification
+## 10. Verification
 
 The ACADS 1(a) Bishop fixed-circle case is reproduced in:
 - examples/acads_1a_bishop_benchmark.m
 - tests/test_acads_1a_bishop_benchmark.m
 - docs/verification/acads-1a-bishop.md
 
-A fixed-circle benchmark does not validate global search. Geometry supports homogeneous soil or horizontal layers, with either prescribed base pressure or hydrostatic water-table pressure. Seepage, surcharge, external water forces, tension cracks, seismic loading, and reinforcement are not yet supported.
+A fixed-circle benchmark does not validate global search. Geometry supports homogeneous soil or horizontal layers, with either prescribed base pressure or hydrostatic water-table pressure. Seepage and geometry-derived surcharge/external-water forces are not yet supported. Prescribed slice-level surface-load resultants and moments are accepted by the Bishop kernel only. Tension cracks, seismic loading, and reinforcement are also outside scope.
