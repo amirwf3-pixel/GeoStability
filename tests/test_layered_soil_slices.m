@@ -48,8 +48,8 @@ function test_layered_soil_slices()
     % Hydrostatic pressure is checked on a separate submerged-base case.
     water_ground = struct('x_m', [0, 20, 60, 80], ...
                           'y_m', [30, 30, 35, 35]);
-    water_center_x = 40;
-    water_center_y = 32.5;
+    water_center_x = 35;
+    water_center_y = 72.5;
     water_radius = sqrt((20-water_center_x)^2 + (30-water_center_y)^2);
     water_circle = struct('center_x_m', water_center_x, ...
         'center_y_m', water_center_y, 'radius_m', water_radius, ...
