@@ -1,4 +1,4 @@
-% Compare Ordinary/Fellenius and Bishop on the ACADS 1(a) circle.
+% Compare all three methods on the ACADS 1(a) circle.
 % Run from the repository root in GNU Octave:
 %   addpath('src'); run('examples/compare_acads_1a_methods.m')
 
@@ -26,4 +26,4 @@ fprintf('Bishop Simplified FoS: %.6f\n', ...
 fprintf('Janbu Simplified FoS: %.6f (uncorrected)\n', ...
     result.janbu.uncorrected_factor_of_safety);
 fprintf('Bishop minus Ordinary: %.6f\n', ...
-    result.factor_of_safety_difference);
+    result.bishop_minus_fellenius_difference);
