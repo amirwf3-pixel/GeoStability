@@ -4,7 +4,7 @@
 
 GeoStability is an open-source engineering project for soil-slope stability analysis using limit-equilibrium methods. It is being developed with a MATLAB/ GNU Octave-compatible computational core, reproducible benchmark cases, and explicit documentation of assumptions.
 
-> **Development status:** Initial project foundation. No engineering analysis capability is released yet. Do not use this repository for design or construction decisions.
+> **Development status:** Initial Ordinary/Fellenius calculation kernel implemented. Automated GNU Octave tests and CI are added; published-benchmark verification and full slope-geometry workflow remain incomplete. Do not use this repository for design or construction decisions.
 
 ## Objectives
 
@@ -65,7 +65,7 @@ This is an educational and research tool under development. It is not certified,
 
 - [x] Establish project scope and repository structure.
 - [ ] Define geometry, material, and groundwater data models.
-- [ ] Implement and test Ordinary/Fellenius analysis.
+- [x] Implement the initial slice-based Ordinary/Fellenius calculation kernel and unit tests.\n- [ ] Verify against a traceable published benchmark.
 - [ ] Implement and test Bishop Simplified analysis.
 - [ ] Add critical circular slip-surface search.
 - [ ] Add layered soil and groundwater support.
