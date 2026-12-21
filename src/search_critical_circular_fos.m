@@ -1,0 +1,139 @@
+function result = search_critical_circular_fos(ground, soil, settings)
+%SEARCH_CRITICAL_CIRCULAR_FOS Sample entry, exit, and centre-offset grids.
+%
+%   SETTINGS requires:
+%       entry_x_m, exit_x_m       vectors of ground entry/exit coordinates
+%       center_offsets_m          positive centre offsets along chord normal
+%       n_slices                  nominal slice count per candidate
+%       sliding_direction         +1 or -1
+%       method                    'bishop' or 'fellenius'
+%
+%   Optional: bishop_options passed to bishop_simplified_fos.
+%
+%   Every entry/exit pair is evaluated by search_circular_fos. The minimum
+%   is the best valid candidate in the supplied finite grid only. It is not
+%   a proof of global criticality; refine the grid and expand the search
+%   domain before relying on the result.
+
+    if ~isstruct(ground) || ~isscalar(ground) || ...
+            ~isfield(ground, 'x_m') || ~isfield(ground, 'y_m')
+        error('GeoStability:InvalidGround', ...
+              'ground must contain x_m and y_m vectors.');
+    end
+    if ~isstruct(settings) || ~isscalar(settings)
+        error('GeoStability:InvalidSearchSettings', ...
+              'settings must be a scalar struct.');
+    end
+    required = {'entry_x_m', 'exit_x_m', 'center_offsets_m', ...
+                'n_slices', 'sliding_direction', 'method'};
+    for k = 1:numel(required)
+        if ~isfield(settings, required{k})
+            error('GeoStability:MissingField', ...
+                  'Missing search setting: %s', required{k});
+        end
+    end
+
+    entry_values = settings.entry_x_m(:);
+    exit_values = settings.exit_x_m(:);
+    if ~isnumeric(entry_values) || ~isreal(entry_values) || ...
+            isempty(entry_values) || any(~isfinite(entry_values)) || ...
+            ~isnumeric(exit_values) || ~isreal(exit_values) || ...
+            isempty(exit_values) || any(~isfinite(exit_values))
+        error('GeoStability:InvalidEntryExitGrid', ...
+              'Entry and exit grids must be non-empty finite numeric vectors.');
+    end
+    if numel(unique(entry_values)) ~= numel(entry_values) || ...
+            numel(unique(exit_values)) ~= numel(exit_values)
+        error('GeoStability:InvalidEntryExitGrid', ...
+              'Entry and exit grid coordinates must be unique.');
+    end
+
+    candidates = struct('entry_x_m', {}, 'exit_x_m', {}, ...
+        'offset_m', {}, 'center_x_m', {}, 'center_y_m', {}, ...
+        'radius_m', {}, 'factor_of_safety', {}, 'slice_count', {}, ...
+        'solver_result', {});
+    rejected = struct('entry_x_m', {}, 'exit_x_m', {}, ...
+        'offset_m', {}, 'identifier', {}, 'message', {});
+
+    for i = 1:numel(entry_values)
+        for j = 1:numel(exit_values)
+            x_entry = entry_values(i);
+            x_exit = exit_values(j);
+            if x_entry >= x_exit
+                rejected(end + 1) = struct( ...
+                    'entry_x_m', x_entry, 'exit_x_m', x_exit, ...
+                    'offset_m', NaN, ...
+                    'identifier', 'GeoStability:InvalidEntryExitPair', ...
+                    'message', 'Exit coordinate must be greater than entry coordinate.'); %#ok<AGROW>
+                continue;
+            end
+
+            pair_settings = settings;
+            pair_settings = rmfield_if_present(pair_settings, ...
+                {'entry_x_m', 'exit_x_m'});
+            pair_settings.center_offsets_m = settings.center_offsets_m;
+            pair = struct('x_entry_m', x_entry, 'x_exit_m', x_exit);
+
+            try
+                pair_result = search_circular_fos( ...
+                    ground, pair, soil, pair_settings);
+                for k = 1:numel(pair_result.candidates)
+                    c = pair_result.candidates(k);
+                    candidates(end + 1) = struct( ...
+                        'entry_x_m', x_entry, ...
+                        'exit_x_m', x_exit, ...
+                        'offset_m', c.offset_m, ...
+                        'center_x_m', c.center_x_m, ...
+                        'center_y_m', c.center_y_m, ...
+                        'radius_m', c.radius_m, ...
+                        'factor_of_safety', c.factor_of_safety, ...
+                        'slice_count', c.slice_count, ...
+                        'solver_result', c.solver_result); %#ok<AGROW>
+                end
+                for k = 1:numel(pair_result.rejected_candidates)
+                    r = pair_result.rejected_candidates(k);
+                    rejected(end + 1) = struct( ...
+                        'entry_x_m', x_entry, ...
+                        'exit_x_m', x_exit, ...
+                        'offset_m', r.offset_m, ...
+                        'identifier', r.identifier, ...
+                        'message', r.message); %#ok<AGROW>
+                end
+            catch ME
+                rejected(end + 1) = struct( ...
+                    'entry_x_m', x_entry, ...
+                    'exit_x_m', x_exit, ...
+                    'offset_m', NaN, ...
+                    'identifier', ME.identifier, ...
+                    'message', ME.message); %#ok<AGROW>
+            end
+        end
+    end
+
+    if isempty(candidates)
+        error('GeoStability:NoValidCandidates', ...
+              'No valid circular slip candidate was found in the supplied grid.');
+    end
+
+    fos_values = [candidates.factor_of_safety];
+    [minimum_fos, best_index] = min(fos_values);
+    result = struct();
+    result.method = upper(settings.method);
+    result.best_candidate = candidates(best_index);
+    result.minimum_sampled_factor_of_safety = minimum_fos;
+    result.candidates = candidates;
+    result.rejected_candidates = rejected;
+    result.valid_candidate_count = numel(candidates);
+    result.rejected_candidate_count = numel(rejected);
+    result.search_scope = ...
+        'Finite grid over entry x, exit x, and centre offset; not a global optimum guarantee.';
+    result.settings = settings;
+end
+
+function value = rmfield_if_present(value, names)
+    for k = 1:numel(names)
+        if isfield(value, names{k})
+            value = rmfield(value, names{k});
+        end
+    end
+end
