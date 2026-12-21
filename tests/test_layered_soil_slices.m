@@ -1,0 +1,65 @@
+function test_layered_soil_slices()
+%TEST_LAYERED_SOIL_SLICES Exact area partition and base-layer assignment.
+
+    ground = struct('x_m', [20, 30, 50, 70], ...
+                    'y_m', [25, 25, 35, 35]);
+    x_entry = 30.027;
+    x_exit = 51.700;
+    y_entry = interp1(ground.x_m, ground.y_m, x_entry, 'linear');
+    y_exit = interp1(ground.x_m, ground.y_m, x_exit, 'linear');
+    center_x = 29.104;
+    center_y = ((x_exit-center_x)^2 + y_exit^2 - ...
+        (x_entry-center_x)^2 - y_entry^2) / (2*(y_exit-y_entry));
+    radius = sqrt((x_entry-center_x)^2 + (y_entry-center_y)^2);
+    circle = struct('center_x_m', center_x, ...
+        'center_y_m', center_y, 'radius_m', radius, ...
+        'x_entry_m', x_entry, 'x_exit_m', x_exit);
+
+    layers(1) = struct('top_y_m', 40, 'bottom_y_m', 28, ...
+        'gamma_kN_m3', 18, 'c_kPa', 5, 'phi_deg', 28, ...
+        'pore_pressure_kPa', 0);
+    layers(2) = struct('top_y_m', 28, 'bottom_y_m', 10, ...
+        'gamma_kN_m3', 20, 'c_kPa', 3, 'phi_deg', 19.6, ...
+        'pore_pressure_kPa', 0);
+    soil = struct('layers', layers);
+
+    model = build_circular_slices(ground, circle, soil, 10, -1);
+    assert(model.layer_count == 2);
+    assert(model.slice_count == 13); % nominal, crest, and interface splits
+    assert(any(model.geometry.base_layer_index == 1));
+    assert(any(model.geometry.base_layer_index == 2));
+    assert(all(model.geometry.layer_area_m2(:) >= 0));
+    assert(max(abs(sum(model.geometry.layer_area_m2, 2) - ...
+        model.geometry.slice_area_m2)) < 1e-8);
+    assert(abs(sum(model.geometry.layer_area_m2(:, 1)) - ...
+        32.449825189205555) < 1e-8);
+    assert(abs(sum(model.geometry.layer_area_m2(:, 2)) - ...
+        14.987073180182954) < 1e-8);
+    assert(abs(sum(model.bishop.weight_kN_per_m) - ...
+        883.8383170093591) < 1e-7);
+
+    assert(all(model.bishop.c_kPa(model.geometry.base_layer_index == 1) == 5));
+    assert(all(model.bishop.c_kPa(model.geometry.base_layer_index == 2) == 3));
+    bishop = bishop_simplified_fos(model.bishop);
+    janbu = janbu_simplified_fos(model.janbu);
+    assert(bishop.factor_of_safety > 0);
+    assert(janbu.factor_of_safety > 0);
+
+    % Layer gaps are rejected rather than silently interpolated.
+    bad_layers = layers;
+    bad_layers(1).bottom_y_m = 29;
+    bad_soil = struct('layers', bad_layers);
+    assert_error(@() build_circular_slices(ground, circle, bad_soil, 10, -1));
+
+    fprintf('All layered soil slice tests passed.\n');
+end
+
+function assert_error(callback)
+    did_error = false;
+    try
+        callback();
+    catch
+        did_error = true;
+    end
+    assert(did_error, 'Expected invalid layered soil input to raise an error.');
+end
