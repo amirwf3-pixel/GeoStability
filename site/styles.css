@@ -132,8 +132,8 @@ main { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
 }
 @media (max-width: 620px) {
   .site-header, main, .site-footer { width: min(100% - 32px, var(--max)); }
-  .site-header { min-height: 68px; }
-  nav { gap: 10px; font-size: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .site-header { min-height: 68px; flex-wrap: wrap; gap: 12px; padding: 12px 0; }
+  nav { flex: 1 1 100%; gap: 10px; font-size: 10px; flex-wrap: wrap; justify-content: space-between; }
   nav a { white-space: nowrap; }
   .nav-source { padding: 6px 8px; }
   .hero { padding: 45px 0 38px; }
