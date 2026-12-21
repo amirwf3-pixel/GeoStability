@@ -28,6 +28,11 @@ function test_search_circular_fos()
     assert(fellenius_result.valid_candidate_count >= 2);
     assert(fellenius_result.minimum_sampled_factor_of_safety > 0);
 
+    settings.method = 'janbu';
+    janbu_result = search_circular_fos(ground, entry_exit, soil, settings);
+    assert(janbu_result.valid_candidate_count >= 2);
+    assert(janbu_result.minimum_sampled_factor_of_safety > 0);
+
     % Unsupported method must fail before attempting candidate evaluation.
     settings.method = 'morgenstern-price';
     assert_error(@() search_circular_fos(ground, entry_exit, soil, settings));
