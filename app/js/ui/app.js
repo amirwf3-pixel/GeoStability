@@ -1,4 +1,5 @@
-// Application bootstrap: step navigation, run flow, exports.
+// Application bootstrap: step navigation, run flow, exports, presets,
+// import/reset, stale-result tracking, and advisory notes.
 // Form DOM handling lives in form.js (initForm); the numerical core is
 // only ever entered through runFromForm/core.runAnalysis.
 
@@ -13,12 +14,24 @@ import { buildReportData, downloadPdf } from './report.js';
 
 const $ = (id) => document.getElementById(id);
 
+const PDF_LABEL = 'Export PDF report';
+const PDF_LABEL_STALE = 'Export PDF — last run';
+const JSON_LABEL = 'Download inputs';
+const JSON_LABEL_STALE = 'Download inputs — last run';
+
 const state = {
   step: 1,
   outcome: null,
   inputs: null,
   results: null,
+  runFingerprint: null,
+  stale: false,
 };
+
+/** Deterministic JSON fingerprint of the current form inputs. */
+function fingerprint(obj) {
+  return JSON.stringify(obj);
+}
 
 /* ----------------------------- navigation ---------------------------- */
 
@@ -33,7 +46,9 @@ function setStepStates() {
       btn.removeAttribute('aria-current');
     }
     if (step === 4) {
-      label.textContent = state.outcome ? 'Complete' : 'Awaiting run';
+      label.textContent = state.outcome
+        ? (state.stale ? 'Outdated' : 'Complete')
+        : 'Awaiting run';
     } else if (step < state.step) {
       label.textContent = 'Done';
     } else if (step === state.step) {
@@ -76,6 +91,46 @@ function tryAdvance(fromStep) {
   return true;
 }
 
+/* --------------------------- stale results --------------------------- */
+
+function updateExportLabels() {
+  $('btn-export-pdf').textContent = state.stale ? PDF_LABEL_STALE : PDF_LABEL;
+  $('btn-export-json').textContent = state.stale ? JSON_LABEL_STALE : JSON_LABEL;
+}
+
+/**
+ * Recompute whether the displayed results still match the form.
+ * Results are only ever "current" when the form is byte-identical to the
+ * inputs captured at run time.
+ */
+function refreshStale() {
+  const hadResults = Boolean(state.outcome);
+  state.stale = hadResults &&
+    fingerprint(readForm()) !== state.runFingerprint;
+  $('stale-banner').hidden = !state.stale;
+  updateExportLabels();
+  setStepStates();
+}
+
+/* --------------------------- advisories ------------------------------ */
+
+function refreshAdvisories() {
+  const warnings = core.advisoryWarnings(readForm());
+  const list = $('advisory-list');
+  list.textContent = '';
+  for (const w of warnings) {
+    const li = document.createElement('li');
+    li.textContent = w.message;
+    list.append(li);
+  }
+  $('advisory-summary').hidden = warnings.length === 0;
+}
+
+function onFormEdited() {
+  refreshAdvisories();
+  refreshStale();
+}
+
 /* -------------------------------- run ------------------------------- */
 
 function showOverlay(text) {
@@ -98,8 +153,10 @@ function runAnalysis() {
       const { inputs: validInputs, outcome } = runFromForm(core);
       state.inputs = validInputs;
       state.outcome = outcome;
+      state.runFingerprint = fingerprint(validInputs);
       renderOutcome();
       showStep(4);
+      refreshStale();
     } catch (err) {
       // A failed run invalidates any previously displayed results.
       resetRunState();
@@ -117,12 +174,18 @@ function runAnalysis() {
 }
 
 function showCoreError(err) {
+  showIssueList([err.message || String(err)]);
+}
+
+function showIssueList(messages) {
   const summary = $('error-summary');
   const list = $('error-summary-list');
   list.textContent = '';
-  const li = document.createElement('li');
-  li.textContent = err.message || String(err);
-  list.append(li);
+  for (const message of messages) {
+    const li = document.createElement('li');
+    li.textContent = message;
+    list.append(li);
+  }
   summary.hidden = false;
   summary.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -135,19 +198,18 @@ function renderOutcome() {
     ? 'Critical-search result: best sampled circle analysed with all three methods on identical geometry.'
     : 'Fixed-circle result: all three methods evaluated on identical generated slices.';
 
-  state.results = renderResults($('results-content'), state.outcome, state.inputs, {
-    onPlotRepaint: () => {},
-  });
+  state.results = renderResults($('results-content'), state.outcome, state.inputs);
 }
 
 function resetRunState() {
   state.outcome = null;
   state.inputs = null;
   state.results = null;
+  state.runFingerprint = null;
   $('results-content').hidden = true;
   $('results-empty').hidden = false;
   $('results-actions').hidden = true;
-  setStepStates();
+  refreshStale();
 }
 
 /* ------------------------------- exports ---------------------------- */
@@ -190,6 +252,103 @@ function exportJson() {
   URL.revokeObjectURL(url);
 }
 
+/* ------------------------------- import ----------------------------- */
+
+/**
+ * Validate and apply an exported inputs JSON file. The form is only
+ * modified when the file parses, matches the export schema, and passes
+ * full structural validation — invalid files never partially apply.
+ */
+async function importInputsFile(file) {
+  let parsed;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch (err) {
+    showCoreError(new Error(
+      `Import failed: the file is not valid JSON (${err.message}).`
+      + ' Choose a file exported by “Download inputs”.'));
+    return;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    showCoreError(new Error(
+      'Import failed: expected a JSON object exported by “Download inputs”.'));
+    return;
+  }
+  if (parsed.application !== undefined &&
+      parsed.application !== 'GeoStability Workbench') {
+    showCoreError(new Error(
+      `Import failed: “${parsed.application}” is not a GeoStability Workbench export.`));
+    return;
+  }
+  if (parsed.version !== undefined) {
+    const fileMajor = Number(String(parsed.version).split('.')[0]);
+    const appMajor = Number(String(core.APP_CORE_VERSION).split('.')[0]);
+    if (Number.isFinite(fileMajor) && fileMajor > appMajor) {
+      showCoreError(new Error(
+        `Import failed: the file was exported by version ${parsed.version}, `
+        + `which is newer than this application (v${core.APP_CORE_VERSION}).`));
+      return;
+    }
+  }
+  let inputs = null;
+  if (parsed.inputs && typeof parsed.inputs === 'object' && !Array.isArray(parsed.inputs)) {
+    inputs = parsed.inputs;
+  } else if (parsed.ground || parsed.soil) {
+    showCoreError(new Error(
+      'Import failed: this looks like a bare inputs object. Expected the export '
+      + 'format { application, version, inputs }.'));
+    return;
+  } else {
+    showCoreError(new Error(
+      'Import failed: the file has no “inputs” object. Choose a file exported '
+      + 'by “Download inputs”.'));
+    return;
+  }
+
+  const issues = core.validateInputs(inputs);
+  if (issues.length > 0) {
+    showIssueList(issues.map((i) => i.message));
+    return;
+  }
+
+  writeForm(inputs);
+  resetRunState();
+  refreshAdvisories();
+  flashButton($('btn-import'), 'Imported ✓');
+}
+
+/* ------------------------- two-step confirm -------------------------- */
+
+/** Arm a button for a destructive action: first click asks, second executes. */
+function armConfirm(btn, askText, restLabel, action) {
+  let armed = false;
+  let timer = null;
+  const disarm = () => {
+    armed = false;
+    clearTimeout(timer);
+    btn.classList.remove('btn-confirming');
+    btn.textContent = restLabel;
+  };
+  btn.addEventListener('click', () => {
+    if (!armed) {
+      armed = true;
+      btn.classList.add('btn-confirming');
+      btn.textContent = askText;
+      timer = setTimeout(disarm, 4500);
+      return;
+    }
+    disarm();
+    action();
+  });
+}
+
+function flashButton(btn, text, ms = 1500) {
+  const original = btn.dataset.restLabel || btn.textContent;
+  btn.dataset.restLabel = original;
+  btn.textContent = text;
+  setTimeout(() => { btn.textContent = btn.dataset.restLabel || original; }, ms);
+}
+
 /* -------------------------------- init ------------------------------ */
 
 function init() {
@@ -197,6 +356,10 @@ function init() {
 
   writeForm(core.defaultInputs());
   initForm();
+
+  // Live advisories + stale detection on any form edit.
+  $('analysis-form').addEventListener('change', onFormEdited);
+  $('analysis-form').addEventListener('input', onFormEdited);
 
   // Step navigation
   document.querySelectorAll('.step-link').forEach((btn) => {
@@ -223,17 +386,57 @@ function init() {
     btn.addEventListener('click', () => showStep(Number(btn.dataset.prev)));
   });
 
-  // Presets
-  $('preset-load').addEventListener('click', () => {
+  // Presets — confirm before replacing edited inputs (M5).
+  const presetLoad = $('preset-load');
+  presetLoad.dataset.restLabel = 'Load preset';
+  let presetArmed = false;
+  let presetTimer = null;
+  const disarmPreset = () => {
+    presetArmed = false;
+    clearTimeout(presetTimer);
+    presetLoad.classList.remove('btn-confirming');
+    presetLoad.textContent = 'Load preset';
+  };
+  presetLoad.addEventListener('click', () => {
     const id = $('preset-select').value;
+    const target = core.inputsFromPreset(id);
+    if (!target) return;
+    const same = fingerprint(readForm()) === fingerprint(target);
+    if (!presetArmed && !same) {
+      // Unsaved edits differ from the target preset: require a second click.
+      presetArmed = true;
+      presetLoad.classList.add('btn-confirming');
+      presetLoad.textContent = 'Replace edits?';
+      presetTimer = setTimeout(disarmPreset, 4500);
+      return;
+    }
+    disarmPreset();
     const inputs = loadPresetIntoForm(id);
     if (!inputs) return;
     resetRunState();
+    refreshAdvisories();
     $('preset-select').title = presetDescription(id);
-    const btn = $('preset-load');
-    const original = btn.textContent;
-    btn.textContent = 'Loaded ✓';
-    setTimeout(() => { btn.textContent = original; }, 1400);
+    flashButton(presetLoad, 'Loaded ✓');
+  });
+
+  // Reset (M1) — two-step confirmation restores the default example.
+  const resetBtn = $('btn-reset');
+  resetBtn.dataset.restLabel = 'Reset';
+  armConfirm(resetBtn, 'Reset all fields?', 'Reset', () => {
+    writeForm(core.defaultInputs());
+    $('preset-select').value = 'acads1a';
+    resetRunState();
+    refreshAdvisories();
+    showStep(1);
+    flashButton(resetBtn, 'Reset ✓');
+  });
+
+  // Import (M2)
+  $('btn-import').addEventListener('click', () => $('import-file').click());
+  $('import-file').addEventListener('change', (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (file) importInputsFile(file);
   });
 
   // Circle re-derive
@@ -251,6 +454,8 @@ function init() {
     $('rail-toggle').setAttribute('aria-expanded', String(open));
   });
 
+  refreshAdvisories();
+  refreshStale();
   setStepStates();
 }
 

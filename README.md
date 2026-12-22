@@ -86,8 +86,15 @@ core (a line-faithful JavaScript port of `src/*.m`) entirely in the browser and 
   comparison, warnings, and assumptions.
 - Interactive SVG plots built from the computed model (slice boundaries, soil layers,
   water table, candidate arcs, hover read-outs).
-- PDF report export (inputs, results, plot, assumptions, warnings, version) and
-  input JSON export.
+- PDF report export (inputs, results, plot, slice-level data, assumptions,
+  warnings, version) and versioned JSON input export **and import** with strict
+  validation — invalid files are rejected without touching the form.
+- Stale-result detection: editing inputs after a run marks the results as
+  outdated and relabels exports until you re-run. Reset and preset switching
+  require confirmation so edits are never lost silently.
+- Pre-run advisory notes for admissible-but-ambiguous inputs (e.g. a water
+  table overriding prescribed pore pressures, external actions paired with a
+  non-Bishop primary method).
 
 Run the frontend test suite (Node.js ≥ 20):
 

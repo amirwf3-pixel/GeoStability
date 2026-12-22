@@ -131,6 +131,23 @@ export function buildReportData(outcome, inputs, meta = {}) {
     })),
   } : null;
 
+  const g = analysis.model.geometry;
+  const sliceRows = [];
+  for (let i = 0; i < analysis.model.slice_count; i += 1) {
+    sliceRows.push({
+      index: i + 1,
+      x0: g.x_edges_m[i],
+      x1: g.x_edges_m[i + 1],
+      width: g.slice_width_m[i],
+      area: g.slice_area_m2[i],
+      alpha: g.base_alpha_deg[i],
+      base: g.base_length_m[i],
+      layer: g.base_layer_index[i],
+      weight: analysis.model.bishop.weight_kN_per_m[i],
+      pore: analysis.model.bishop.pore_pressure_kPa[i],
+    });
+  }
+
   const warnings = collectWarningTexts(outcome);
   const assumptions = [...new Set([...model.assumptions, ...analysis.bishop.assumptions])];
 
@@ -143,6 +160,7 @@ export function buildReportData(outcome, inputs, meta = {}) {
     settings,
     results,
     search,
+    sliceRows,
     warnings,
     assumptions,
     note: analysis.note,
@@ -180,6 +198,60 @@ function collectWarningTexts(outcome) {
 }
 
 /* ----------------------------- rendering ---------------------------- */
+
+function drawSliceTable(doc, rows, y) {
+  const cols = [
+    { key: 'index', w: 8, label: '#', digits: 0 },
+    { key: 'x0', w: 18, label: 'x\u2080 (m)', digits: 3 },
+    { key: 'x1', w: 18, label: 'x\u2081 (m)', digits: 3 },
+    { key: 'width', w: 16, label: 'width (m)', digits: 3 },
+    { key: 'area', w: 18, label: 'area (m\u00b2)', digits: 3 },
+    { key: 'alpha', w: 14, label: '\u03b1 (\u00b0)', digits: 2 },
+    { key: 'base', w: 16, label: 'base (m)', digits: 3 },
+    { key: 'layer', w: 12, label: 'layer', digits: 0 },
+    { key: 'weight', w: 22, label: 'W (kN/m)', digits: 2 },
+    { key: 'pore', w: 20, label: 'u (kPa)', digits: 2 },
+  ];
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return drawParagraph(doc, 'No slice data available.', 14, y, 182,
+      { size: 8.6, color: [91, 100, 114] });
+  }
+  const rowH = 4.4;
+  const drawHeader = (yy) => {
+    doc.setFillColor(244, 247, 249);
+    doc.rect(14, yy - 3.6, 182, 6.2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.2);
+    doc.setTextColor(80, 90, 104);
+    let x = 15;
+    for (const c of cols) {
+      doc.text(c.label, x, yy, { align: 'left' });
+      x += c.w;
+    }
+    return yy + 5;
+  };
+  y = drawHeader(y);
+  doc.setFont('courier', 'normal');
+  doc.setFontSize(6.6);
+  for (const r of rows) {
+    if (y > 274) {
+      doc.addPage();
+      y = drawHeader(20);
+    }
+    doc.setTextColor(35, 43, 56);
+    let x = 15;
+    for (const c of cols) {
+      const v = c.digits === 0 ? String(r[c.key]) : Number(r[c.key]).toFixed(c.digits);
+      doc.text(v, x, y, { align: 'left' });
+      x += c.w;
+    }
+    doc.setDrawColor(236, 240, 244);
+    doc.setLineWidth(0.2);
+    doc.line(14, y + 1.7, 196, y + 1.7);
+    y += rowH;
+  }
+  return y + 1;
+}
 
 function drawParagraph(doc, text, x, y, width, style = {}) {
   const size = style.size || 9.5;
@@ -426,8 +498,12 @@ export async function renderPdf(data, plotSvg) {
     }
   }
 
+  // --- Slice-level data -------------------------------------------------
+  y = drawSectionTitle(doc, '4  Slice-level data', y + 5);
+  y = drawSliceTable(doc, data.sliceRows, y);
+
   // --- Warnings & assumptions ------------------------------------------
-  y = drawSectionTitle(doc, '4  Warnings, assumptions & limitations', y + 5);
+  y = drawSectionTitle(doc, '5  Warnings, assumptions & limitations', y + 5);
   for (const warning of data.warnings) {
     y = drawParagraph(doc, `• ${warning}`, x0, y, contentW,
       { size: 8.8, color: [107, 71, 0], lineHeight: 4.2 });
@@ -442,7 +518,7 @@ export async function renderPdf(data, plotSvg) {
   }
 
   // --- Reproducibility --------------------------------------------------
-  y = drawSectionTitle(doc, '5  Reproducibility', y + 5);
+  y = drawSectionTitle(doc, '6  Reproducibility', y + 5);
   y = drawKeyValueRows(doc, [
     { label: 'Application core version', value: data.version },
     { label: 'Generated at', value: stamp },

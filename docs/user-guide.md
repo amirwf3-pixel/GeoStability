@@ -183,6 +183,20 @@ numbers the command-line tools produce. Engineering scope is unchanged: no seism
 loading, reinforcement, non-circular surfaces, general seepage, or certification
 claims — the PDF report states this explicitly.
 
+Input management in the workbench:
+
+- **Presets** load every field; if you have edited the form, the button asks
+  `Replace edits?` before overwriting anything.
+- **Import inputs** restores a JSON file produced by *Download inputs*. The file
+  must match the export schema and pass full validation — malformed, foreign, or
+  invalid files are rejected with actionable messages and never partially apply.
+- **Reset** (two-step confirmation) restores the default example.
+- **Stale results:** any input change after a run marks the results as outdated
+  and relabels exports as `— last run`; re-run before treating results as current.
+- Advisory notes (non-blocking) flag ambiguous-but-valid combinations such as a
+  water table overriding prescribed pore pressures, or external actions paired
+  with a non-Bishop primary method.
+
 Run it locally with `python3 -m http.server 8080 --directory app` (or open the
 deployed copy at https://amirwf3-pixel.github.io/GeoStability/app/). Frontend tests:
 `cd app && npm install && npm test`.

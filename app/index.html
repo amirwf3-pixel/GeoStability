@@ -7,7 +7,6 @@
   <meta name="theme-color" content="#101827">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>GeoStability Workbench — Slope Stability Analysis</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -95,6 +94,12 @@
             <option value="adaptivesearch">Bounded adaptive critical search</option>
           </select>
           <button type="button" class="btn btn-secondary" id="preset-load">Load preset</button>
+          <span class="preset-divider" aria-hidden="true"></span>
+          <button type="button" class="btn btn-ghost" id="btn-import"
+                  title="Import a previously exported inputs JSON file">Import inputs</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+          <button type="button" class="btn btn-danger-ghost" id="btn-reset"
+                  title="Restore the default example inputs">Reset</button>
         </div>
       </section>
 
@@ -102,6 +107,12 @@
       <div class="alert alert-error" id="error-summary" role="alert" hidden>
         <strong>Fix the following before running the analysis:</strong>
         <ul id="error-summary-list"></ul>
+      </div>
+
+      <!-- Non-blocking advisory notes (role=status) -->
+      <div class="alert alert-advisory" id="advisory-summary" role="status" hidden>
+        <strong>Notes before running:</strong>
+        <ul id="advisory-list"></ul>
       </div>
 
       <form id="analysis-form" novalidate>
@@ -579,6 +590,13 @@
             </div>
           </div>
 
+          <div class="alert alert-stale" id="stale-banner" role="status" hidden>
+            <strong>Results are outdated.</strong>
+            <span id="stale-banner-text">Inputs changed after the last run —
+              re-run the analysis before treating these results as current.
+              Exports below reflect the last run only.</span>
+          </div>
+
           <div class="panel-body" id="results-content" hidden>
             <!-- rendered by ui/results.js -->
           </div>
@@ -600,7 +618,6 @@
     </div>
   </div>
 
-  <script src="vendor/jspdf.umd.min.js"></script>
   <!-- Vendored jsPDF (MIT) for PDF report export; sets window.jspdf -->
   <script src="vendor/jspdf.umd.min.js"></script>
   <script type="module" src="js/ui/app.js"></script>

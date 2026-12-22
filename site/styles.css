@@ -49,6 +49,8 @@ nav { display: flex; align-items: center; gap: 28px; color: var(--muted); font-s
 .site-header nav a[aria-current="page"] { color: var(--text); }
 nav a:hover, .text-link:hover, .site-footer a:hover { color: var(--mint); }
 .nav-source { color: var(--text); border: 1px solid var(--line); padding: 8px 13px; border-radius: 7px; }
+.nav-workbench { color: #06231e; background: var(--mint); font-weight: 650; padding: 8px 13px; border-radius: 7px; }
+.nav-workbench:hover { filter: brightness(1.06); }
 main { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
 .hero {
   display: grid; grid-template-columns: 1fr 1.04fr; gap: 54px;
