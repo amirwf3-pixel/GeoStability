@@ -280,6 +280,9 @@ function clearResults() {
   state.results = null;
   state.runFingerprint = null;
   state.runTimestamp = null;
+  // Remove the rendered dashboard too, so no stale candidate geometry or
+  // FoS values can linger in the DOM after reset / example switch / failure.
+  $('results-content').textContent = '';
 }
 
 /** Import / preset load / reset: back to the pristine empty state. */
