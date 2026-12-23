@@ -12,8 +12,8 @@ The fastest way to use GeoStability is the browser workbench — no installation
 
 1. Open **[GeoStability Workbench](https://amirwf3-pixel.github.io/GeoStability/app/)**.
 2. The **Basic slope** example is listed first under *Quick start* — pick it and
-   press **Load example** (every field is editable afterwards), or just keep the
-   loaded defaults.
+   press **Load example** (every field is editable afterwards). The app opens
+   with the ACADS 1(a) benchmark already loaded, which is equally runnable as-is.
 3. Press **Run analysis** (available from any step). Read the factor of safety,
    inspect the cross-section and slice table, then **Export PDF report**.
 

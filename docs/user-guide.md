@@ -232,9 +232,9 @@ universal engineering rules.
 | Slice count | — | — | 2–500 (more boundaries added at vertices/layer crossings) | 20–60 |
 | External resultant | P | kN/m | 0–10 000 | user-prescribed only |
 | External moment | M_p | kN·m/m | ±10⁶ | user-prescribed only |
-| Search grids (entry/exit/offset) | — | m | ≤40 finite values each, entries/exits strictly increasing | bounds must contain the grid |
+| Search grids (entry/exit/offset) | — | m | ≤40 finite, unique values each; offsets > 0; every exit x > every entry x (list order irrelevant); initial grid combos ≤ 5000 | bounds must contain the grid |
 | Adaptive levels / seeds / budget | — | — | 0–8 / 1–10 / 1–5000 | 2 / 3 / 2000 |
-| Adaptive tolerances | — | m, — | ≥ 0 | 0.05 m, 1e-4 |
+| Adaptive tolerances | — | m, — | coordinate tolerance > 0; FoS tolerance ≥ 0 | 0.05 m, 1e-4 |
 
 Validation messages state *why* a value is rejected (e.g. "water table must be
 at or below the lowest ground elevation (25 m); seepage faces are not
@@ -245,10 +245,10 @@ modelled") rather than a generic "invalid value".
 | Symptom | Cause & fix |
 |---|---|
 | "Fix the following before running…" summary | A field is out of range; the summary links focus the offending input. |
-| "driving force" / wrong-direction error | Sliding direction does not match the downslope sense — switch the direction selector. |
-| "circle must intersect the ground" | Entry/exit/centre x do not form a circle below the profile — adjust values or press *Re-derive circle*. |
-| Grid values rejected as not unique/strictly increasing | Sort the list and remove duplicates; every entry needs a greater exit. |
-| Water table rejected | Raise of the table above the lowest ground elevation (no seepage faces are modelled). |
+| "The total driving term must be … positive" | The sliding direction does not match the downslope sense — switch the direction selector. |
+| "The lower circular arc must intersect the ground…" | Entry/exit/centre x do not form a circle below the profile — adjust values or press *Re-derive circle*. |
+| Grid values rejected ("values must be unique", "every exit must be greater…") | Remove duplicates; every exit x must exceed every entry x. The order of values within a list does not matter. |
+| Water table rejected | The table sits above the lowest ground elevation — lower it (no seepage faces are modelled). |
 | Results marked *Outdated* | Inputs changed after the run — press **Run analysis** again; exports are relabelled `— last run` until then. |
 | Import rejected | The file must be a workbench export `{application, version, inputs}` that passes full validation; nothing is applied on failure. |
 | Advisory notes (blue) | Non-blocking reminders (e.g. water table overriding u, external actions with a non-Bishop primary) — the run still proceeds. |

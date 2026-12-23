@@ -327,3 +327,38 @@ test('water table bounds follow the ground profile', () => {
   badGamma.soil.water = { enabled: true, y: 25, gamma_w: 30 };
   assert.ok(validateInputs(badGamma).some((x) => x.path === 'soil.water.gamma_w'));
 });
+
+test('review corrections: documented ranges match validation behaviour', () => {
+  // Basic slope example pins the documented example result (1.5773).
+  const bs = inputsFromPreset('basicslope');
+  const fos = runAnalysis(bs, core).analysis.bishop.factor_of_safety;
+  assertClose(fos, 1.577255530143824, FOS_TOL, 'basic slope Bishop FoS');
+
+  // Cleared adaptive fields are rejected — they do NOT fall back to defaults.
+  const blank = inputsFromPreset('adaptivesearch');
+  blank.search.adaptive.max_levels = NaN;
+  assert.ok(validateInputs(blank)
+    .some((i) => i.path === 'search.adaptive.max_levels'),
+  'blank adaptive level must be a validation error, not a silent default');
+
+  // Coordinate tolerance must be strictly positive (0 is rejected).
+  const tol0 = inputsFromPreset('adaptivesearch');
+  tol0.search.adaptive.coord_tol = 0;
+  assert.ok(validateInputs(tol0)
+    .some((i) => i.path === 'search.adaptive.coord_tol'));
+
+  // Grid list ORDER does not matter — unique values are accepted unsorted
+  // (documents the actual rule: uniqueness + every exit > every entry).
+  const unsorted = inputsFromPreset('adaptivesearch');
+  unsorted.search.entries = [34, 30, 32];
+  assert.deepEqual(validateInputs(unsorted), [],
+    'unsorted but unique grid values are valid');
+
+  // External moment validation message carries the UI unit (kN·m/m).
+  const ext = defaultInputs();
+  ext.external = { enabled: true, P: 10, Mp: 2e6 };
+  const issue = validateInputs(ext).find((i) => i.path === 'external.Mp');
+  assert.ok(issue, 'out-of-range Mp is rejected');
+  assert.match(issue.message, /kN·m\/m/,
+    'message unit must match the field label (kN·m/m)');
+});

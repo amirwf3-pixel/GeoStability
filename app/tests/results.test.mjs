@@ -219,3 +219,36 @@ test('results follow the documented hierarchy', () => {
   assert.ok(idx('comparison') < idx('interpretation'), 'comparison before interpretation');
   assert.ok(idx('interpretation') < idx('assumptions'), 'interpretation before assumptions');
 });
+
+test('search diagnostics stay in hierarchy order', () => {
+  const inputs = core.inputsFromPreset('adaptivesearch');
+  const outcome = core.runAnalysis(inputs, core);
+  const container = document.createElement('div');
+  document.body.append(container);
+  results.renderResults(container, outcome, inputs);
+  const titles = [...container.querySelectorAll('.results-stack > *')]
+    .map((el) => el.querySelector('.card-title, summary, caption')?.textContent || '');
+  const at = (needle) => {
+    const i = titles.findIndex((t) => t.includes(needle));
+    assert.ok(i >= 0, `"${needle}" present: ${titles.join(' | ')}`);
+    return i;
+  };
+  assert.ok(at('Cross-section') < at('Model geometry'), 'plot before key info');
+  assert.ok(at('Critical search diagnostics') < at('Warnings'),
+    'search stats before warnings');
+  assert.ok(at('Warnings') < at('Slice-level results'), 'warnings before slices');
+  assert.ok(at('Refinement history') < at('Method comparison'),
+    'refinement diagnostics before comparison');
+  assert.ok(at('Method comparison') < at('Method assumptions'),
+    'comparison before assumptions');
+});
+
+test('PDF payload labels the external moment with its unit', () => {
+  const inputs = core.defaultInputs();
+  inputs.external = { enabled: true, P: 10, Mp: 2 };
+  const outcome = core.runAnalysis(inputs, core);
+  const data = report.buildReportData(outcome, inputs, {});
+  const row = data.settings.find((r) => r.label.includes('M_p'));
+  assert.ok(row, 'M_p row present when external actions are enabled');
+  assert.match(row.label, /kN·m\/m/, 'label carries the UI unit');
+});

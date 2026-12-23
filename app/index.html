@@ -104,7 +104,7 @@
           <button type="button" class="btn btn-danger-ghost" id="btn-reset"
                   title="Restore the default example inputs">Reset</button>
         </div>
-        <p class="preset-desc" id="preset-desc"></p>
+        <p class="preset-desc" id="preset-desc" aria-live="polite"></p>
       </section>
 
       <!-- Error summary (role=alert) -->
@@ -486,9 +486,10 @@
                 </div>
               </div>
               <p class="hint" id="hint-search">Comma-separated values, up to 40 per grid;
-                values must parse as finite numbers and entries/exits must be strictly
-                increasing with every entry paired with a greater exit. Offsets are measured
-                along the upward normal of the entry–exit chord.</p>
+                values must be finite and unique, centre offsets must be greater than 0 m,
+                and every exit x must be greater than every entry x (the order of values
+                within a list does not matter). Offsets are measured along the upward
+                normal of the entry–exit chord.</p>
               <div class="grid-3">
                 <p class="field-error" id="error-search-entries" hidden></p>
                 <p class="field-error" id="error-search-exits" hidden></p>
@@ -529,9 +530,10 @@
                 <span>Bounded adaptive refinement (midpoint insertion around top candidates)</span>
               </label>
               <p class="hint" id="hint-adaptive">Hard limits: levels 0–8, top-N seeds 1–10,
-                candidate budget 1–5000, coordinate tolerance ≥ 0&nbsp;m, FoS tolerance ≥ 0.
-                Blank adaptive fields fall back to the defaults (2 levels, 3 seeds,
-                0.05&nbsp;m, 1e-4, 2000 candidates).</p>
+                candidate budget 1–5000, coordinate tolerance &gt; 0&nbsp;m, FoS tolerance ≥ 0.
+                Fields arrive pre-filled from the search defaults (2 levels, 3 seeds,
+                0.05&nbsp;m, 1e-4, 2000 candidates); cleared fields are rejected by
+                validation — reload the example to restore them.</p>
 
               <div class="grid-5 conditional" id="adaptive-fields">
                 <div class="field">
@@ -546,7 +548,7 @@
                 </div>
                 <div class="field">
                   <label for="adaptive-coltol">Coordinate tol. (m)</label>
-                  <input class="input" type="number" id="adaptive-coltol" min="0" step="any"
+                  <input class="input" type="number" id="adaptive-coltol" step="any"
                          inputmode="decimal" aria-describedby="hint-adaptive">
                 </div>
                 <div class="field">

@@ -338,3 +338,60 @@ test('quick Run button analyses from any step and lands on results', async () =>
   assert.match(content.textContent, /0\.9872/, 'default ACADS benchmark result');
   assert.match(document.querySelector('[data-step-state="4"]').textContent, /Complete/);
 });
+
+test('quick Run works from steps 2 and 3 and recovers from validation failure', async () => {
+  const quickRun = async (expectStep) => {
+    document.getElementById('btn-run-quick').click();
+    // Overlay cycle marks one completed run.
+    await waitUntil(() => !document.getElementById('run-overlay').hidden,
+      { label: `run started on step ${expectStep}` });
+    await waitUntil(() => document.getElementById('run-overlay').hidden,
+      { label: `run finished on step ${expectStep}` });
+    assert.equal(panel(expectStep).hidden, true, 'left the input step');
+    assert.equal(panel(4).hidden, false, 'landed on results');
+    assert.equal(document.getElementById('results-content').hidden, false);
+  };
+
+  // From step 2 (materials).
+  document.querySelector('.step-link[data-step="2"]').click();
+  assert.equal(panel(2).hidden, false);
+  await quickRun(2);
+
+  // From step 3 (method & search).
+  document.querySelector('.step-link[data-step="3"]').click();
+  assert.equal(panel(3).hidden, false);
+  await quickRun(3);
+
+  // Validation failure: broken water table — stays put, summary shown,
+  // previous results are cleared (never presented as current).
+  document.querySelector('.step-link[data-step="2"]').click();
+  document.getElementById('water-enabled').checked = true;
+  document.getElementById('water-y').value = '999';
+  document.getElementById('water-y')
+    .dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  document.getElementById('btn-run-quick').click();
+  await waitUntil(() => !document.getElementById('run-overlay').hidden,
+    { label: 'failing run started' });
+  await waitUntil(() => document.getElementById('run-overlay').hidden,
+    { label: 'failing run finished' });
+  assert.equal(panel(2).hidden, false, 'stayed on the step with the error');
+  assert.equal(document.getElementById('error-summary').hidden, false);
+  assert.match(document.getElementById('error-summary-list').textContent,
+    /water table/i);
+  assert.equal(document.getElementById('results-content').hidden, true,
+    'failed run cleared stale results');
+
+  // Recovery: fix the input and run again — results return.
+  document.getElementById('water-y').value = '25';
+  document.getElementById('water-y')
+    .dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  await quickRun(2);
+  assert.match(document.querySelector('[data-step-state="4"]').textContent,
+    /Complete/);
+});
+
+test('example description is announced to assistive technology', () => {
+  const desc = document.getElementById('preset-desc');
+  assert.equal(desc.getAttribute('aria-live'), 'polite');
+  assert.ok(desc.textContent.length > 40, 'description populated');
+});

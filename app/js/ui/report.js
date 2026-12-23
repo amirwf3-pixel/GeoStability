@@ -108,7 +108,7 @@ export function buildReportData(outcome, inputs, meta = {}) {
   if (inputs.external?.enabled) {
     settings.push(
       row('Prescribed P (kN/m), Bishop only', inputs.external.P),
-      row('Prescribed M_p (kN), Bishop only', inputs.external.Mp),
+      row('Prescribed M_p (kN·m/m), Bishop only', inputs.external.Mp),
     );
   }
 
