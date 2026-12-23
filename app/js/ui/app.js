@@ -388,15 +388,24 @@ function init() {
 
   // Presets — confirm before replacing edited inputs (M5).
   const presetLoad = $('preset-load');
-  presetLoad.dataset.restLabel = 'Load preset';
+  presetLoad.dataset.restLabel = 'Load example';
   let presetArmed = false;
   let presetTimer = null;
   const disarmPreset = () => {
     presetArmed = false;
     clearTimeout(presetTimer);
     presetLoad.classList.remove('btn-confirming');
-    presetLoad.textContent = 'Load preset';
+    presetLoad.textContent = 'Load example';
   };
+  const showPresetDescription = () => {
+    const id = $('preset-select').value;
+    $('preset-desc').textContent = presetDescription(id);
+    $('preset-select').title = presetDescription(id);
+  };
+  $('preset-select').addEventListener('change', () => {
+    disarmPreset();
+    showPresetDescription();
+  });
   presetLoad.addEventListener('click', () => {
     const id = $('preset-select').value;
     const target = core.inputsFromPreset(id);
@@ -415,7 +424,7 @@ function init() {
     if (!inputs) return;
     resetRunState();
     refreshAdvisories();
-    $('preset-select').title = presetDescription(id);
+    showPresetDescription();
     flashButton(presetLoad, 'Loaded ✓');
   });
 
@@ -427,6 +436,7 @@ function init() {
     $('preset-select').value = 'acads1a';
     resetRunState();
     refreshAdvisories();
+    showPresetDescription();
     showStep(1);
     flashButton(resetBtn, 'Reset ✓');
   });
@@ -442,9 +452,10 @@ function init() {
   // Circle re-derive
   $('circle-rederive').addEventListener('click', () => rederiveCircle());
 
-  // Run + exports
+  // Run + exports (the quick-start Run button works from any step)
   $('btn-run').addEventListener('click', runAnalysis);
   $('btn-run-empty').addEventListener('click', runAnalysis);
+  $('btn-run-quick').addEventListener('click', runAnalysis);
   $('btn-export-pdf').addEventListener('click', exportPdf);
   $('btn-export-json').addEventListener('click', exportJson);
 
@@ -454,6 +465,7 @@ function init() {
     $('rail-toggle').setAttribute('aria-expanded', String(open));
   });
 
+  showPresetDescription();
   refreshAdvisories();
   refreshStale();
   setStepStates();

@@ -182,3 +182,73 @@ test('report payload carries slice rows and the PDF renders them', async () => {
     'slice section rendered');
   assert.ok(doc.getNumberOfPages() >= 1);
 });
+
+test('results follow the documented hierarchy', () => {
+  const { inputs, outcome } = fixedOutcome();
+  const container = document.createElement('div');
+  document.body.append(container);
+  results.renderResults(container, outcome, inputs);
+  const stack = container.querySelector('.results-stack');
+  assert.ok(stack, 'linear results stack present');
+  const order = [...stack.children].map((el) => {
+    if (el.classList.contains('plot-card')) return 'plot';
+    if (el.classList.contains('slice-details')) return 'slices';
+    if (el.querySelector('caption')?.textContent
+      ?.includes('Method comparison')) return 'comparison';
+    if (el.classList.contains('interpretation')) return 'interpretation';
+    if (el.querySelector('.card-title')?.textContent
+      ?.includes('Method assumptions')) return 'assumptions';
+    if (el.querySelector('.card-title')?.textContent
+      ?.includes('Model geometry')) return 'geometry';
+    if (el.querySelector('.card-title')?.textContent
+      ?.includes('Warnings')) return 'warnings';
+    return 'other';
+  });
+  const idx = (name) => {
+    const i = order.indexOf(name);
+    assert.ok(i >= 0, `${name} present in order: ${order.join(',')}`);
+    return i;
+  };
+  // Main FoS cards precede the stack; within the stack: plot → key info →
+  // warnings → slices → comparison → interpretation → assumptions.
+  assert.ok(container.querySelector('.fos-grid'), 'main result first');
+  assert.ok(idx('plot') < idx('geometry'), 'plot before key info');
+  assert.ok(idx('geometry') < idx('warnings'), 'key info before warnings');
+  assert.ok(idx('warnings') < idx('slices'), 'warnings before slice table');
+  assert.ok(idx('slices') < idx('comparison'), 'slices before method comparison');
+  assert.ok(idx('comparison') < idx('interpretation'), 'comparison before interpretation');
+  assert.ok(idx('interpretation') < idx('assumptions'), 'interpretation before assumptions');
+});
+
+test('search diagnostics stay in hierarchy order', () => {
+  const inputs = core.inputsFromPreset('adaptivesearch');
+  const outcome = core.runAnalysis(inputs, core);
+  const container = document.createElement('div');
+  document.body.append(container);
+  results.renderResults(container, outcome, inputs);
+  const titles = [...container.querySelectorAll('.results-stack > *')]
+    .map((el) => el.querySelector('.card-title, summary, caption')?.textContent || '');
+  const at = (needle) => {
+    const i = titles.findIndex((t) => t.includes(needle));
+    assert.ok(i >= 0, `"${needle}" present: ${titles.join(' | ')}`);
+    return i;
+  };
+  assert.ok(at('Cross-section') < at('Model geometry'), 'plot before key info');
+  assert.ok(at('Critical search diagnostics') < at('Warnings'),
+    'search stats before warnings');
+  assert.ok(at('Warnings') < at('Slice-level results'), 'warnings before slices');
+  assert.ok(at('Refinement history') < at('Method comparison'),
+    'refinement diagnostics before comparison');
+  assert.ok(at('Method comparison') < at('Method assumptions'),
+    'comparison before assumptions');
+});
+
+test('PDF payload labels the external moment with its unit', () => {
+  const inputs = core.defaultInputs();
+  inputs.external = { enabled: true, P: 10, Mp: 2 };
+  const outcome = core.runAnalysis(inputs, core);
+  const data = report.buildReportData(outcome, inputs, {});
+  const row = data.settings.find((r) => r.label.includes('M_p'));
+  assert.ok(row, 'M_p row present when external actions are enabled');
+  assert.match(row.label, /kN·m\/m/, 'label carries the UI unit');
+});

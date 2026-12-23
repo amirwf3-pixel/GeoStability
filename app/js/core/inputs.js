@@ -20,7 +20,7 @@ export const LIMITS = {
   cohesion_range: [0, 1000],     // kPa
   pore_range: [0, 1000],         // kPa
   external_P_range: [0, 10000],  // kN/m
-  external_Mp_range: [-1e6, 1e6],// kN per m thickness
+  external_Mp_range: [-1e6, 1e6],// kN·m/m (moment per unit thickness)
 };
 
 /**
@@ -300,7 +300,7 @@ export function validateInputs(inputs) {
     }
     if (!isNum(Mp) || Mp < LIMITS.external_Mp_range[0] || Mp > LIMITS.external_Mp_range[1]) {
       out.add('external.Mp',
-        `Prescribed external moment Mp must be between ${LIMITS.external_Mp_range[0]} and ${LIMITS.external_Mp_range[1]} kN.`);
+        `Prescribed external moment Mp must be between ${LIMITS.external_Mp_range[0]} and ${LIMITS.external_Mp_range[1]} kN·m/m.`);
     }
   }
 

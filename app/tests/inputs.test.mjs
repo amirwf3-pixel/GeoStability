@@ -235,3 +235,130 @@ test('advisoryWarnings flags external actions with a non-Bishop primary method',
   inputs.method = 'janbu';
   assert.equal(core.advisoryWarnings(inputs).length, 1);
 });
+
+test('basic slope example is a valid, runnable starting point', () => {
+  const inputs = inputsFromPreset('basicslope');
+  assert.ok(inputs, 'basicslope resolves');
+  assert.deepEqual(validateInputs(inputs), []);
+  const run = runAnalysis(inputs, core);
+  const fos = run.analysis.bishop.factor_of_safety;
+  assert.ok(Number.isFinite(fos) && fos > 1,
+    `gentle benchmark slope should be stable-ish, got ${fos}`);
+  // Round-number inputs as advertised in the example description.
+  assert.equal(inputs.soil.gamma, 19);
+  assert.equal(inputs.soil.c, 5);
+  assert.equal(inputs.soil.phi, 25);
+  assert.equal(inputs.slices.count, 20);
+});
+
+test('validation rejects NaN, Infinity, missing and negative values', () => {
+  const cases = [
+    ['NaN gamma', (i) => { i.soil.gamma = NaN; }, 'soil.gamma'],
+    ['Infinity gamma', (i) => { i.soil.gamma = Infinity; }, 'soil.gamma'],
+    ['Infinity phi', (i) => { i.soil.phi = Infinity; }, 'soil.phi'],
+    ['NaN ground x', (i) => { i.ground.vertices[0].x = NaN; }, 'ground.vertices.0'],
+    ['Infinity ground y', (i) => { i.ground.vertices[0].y = Infinity; }, 'ground.vertices.0'],
+    ['NaN circle entry', (i) => { i.circle.x_entry = NaN; }, 'circle.x_entry'],
+    ['negative slices', (i) => { i.slices.count = -5; }, 'slices.count'],
+    ['zero slices', (i) => { i.slices.count = 0; }, 'slices.count'],
+    ['missing soil', (i) => { i.soil = undefined; }, null],
+  ];
+  for (const [name, mutate, expectedPath] of cases) {
+    const inputs = defaultInputs();
+    mutate(inputs);
+    const issues = validateInputs(inputs);
+    assert.ok(issues.length > 0, `${name}: must be rejected`);
+    if (expectedPath) {
+      assert.ok(issues.some((x) => x.path === expectedPath),
+        `${name}: expected path ${expectedPath}, got ${issues.map((x) => x.path).join(',')}`);
+    }
+    assert.ok(issues.every((x) => x.message && x.message.length > 10),
+      `${name}: messages must be actionable`);
+  }
+  // Non-finite search grid values.
+  const search = inputsFromPreset('adaptivesearch');
+  search.search.entries = [30, Infinity];
+  assert.ok(validateInputs(search).some((x) => x.path === 'search.entries'));
+});
+
+test('numerical edge cases run without silent garbage', () => {
+  // Zero cohesion and zero friction both run and stay monotone.
+  const base = defaultInputs();
+  const noC = defaultInputs(); noC.soil.c = 0;
+  const noPhi = defaultInputs(); noPhi.soil.phi = 0;
+  const fb = runAnalysis(base, core).analysis.bishop.factor_of_safety;
+  const fc = runAnalysis(noC, core).analysis.bishop.factor_of_safety;
+  const fp = runAnalysis(noPhi, core).analysis.bishop.factor_of_safety;
+  for (const [name, v] of [['base', fb], ['c=0', fc], ['phi=0', fp]]) {
+    assert.ok(Number.isFinite(v) && v > 0, `${name}: finite positive FoS, got ${v}`);
+  }
+  assert.ok(fc <= fb + 1e-12, 'c=0 must not exceed c>0');
+  assert.ok(fp <= fb + 1e-12, 'phi=0 must not exceed phi>0');
+  // Thin layer (0.01 m) inserted while preserving contiguity and coverage.
+  const thin = inputsFromPreset('layered');
+  const [l0, l1] = thin.soil.layers;
+  const originalBottom = l1.bottom;
+  thin.soil.layers.splice(1, 1,
+    { top: l0.bottom, bottom: l0.bottom - 0.01,
+      gamma: l1.gamma, c: l1.c, phi: l1.phi, u: l1.u },
+    { top: l0.bottom - 0.01, bottom: originalBottom,
+      gamma: l1.gamma, c: l1.c, phi: l1.phi, u: l1.u });
+  assert.deepEqual(validateInputs(thin), [], 'thin-layer profile stays valid');
+  const thinFos = runAnalysis(thin, core).analysis.bishop.factor_of_safety;
+  assert.ok(Number.isFinite(thinFos) && thinFos > 0, 'thin layer runs');
+  // Maximum slice count is accepted (501 boundaries after vertex insertion).
+  const many = defaultInputs();
+  many.slices.count = 500;
+  const run = runAnalysis(many, core);
+  assert.ok(run.analysis.model.slice_count >= 500);
+});
+
+test('water table bounds follow the ground profile', () => {
+  // ACADS profile: lowest ground elevation is 25 m.
+  const above = defaultInputs();
+  above.soil.water = { enabled: true, y: 26, gamma_w: 9.81 };
+  const issues = validateInputs(above);
+  assert.ok(issues.some((x) => x.path === 'soil.water.y'),
+    'water above the lowest ground elevation is rejected');
+  const atBound = defaultInputs();
+  atBound.soil.water = { enabled: true, y: 25, gamma_w: 9.81 };
+  assert.deepEqual(validateInputs(atBound), [], 'water at bound is accepted');
+  const badGamma = defaultInputs();
+  badGamma.soil.water = { enabled: true, y: 25, gamma_w: 30 };
+  assert.ok(validateInputs(badGamma).some((x) => x.path === 'soil.water.gamma_w'));
+});
+
+test('review corrections: documented ranges match validation behaviour', () => {
+  // Basic slope example pins the documented example result (1.5773).
+  const bs = inputsFromPreset('basicslope');
+  const fos = runAnalysis(bs, core).analysis.bishop.factor_of_safety;
+  assertClose(fos, 1.577255530143824, FOS_TOL, 'basic slope Bishop FoS');
+
+  // Cleared adaptive fields are rejected — they do NOT fall back to defaults.
+  const blank = inputsFromPreset('adaptivesearch');
+  blank.search.adaptive.max_levels = NaN;
+  assert.ok(validateInputs(blank)
+    .some((i) => i.path === 'search.adaptive.max_levels'),
+  'blank adaptive level must be a validation error, not a silent default');
+
+  // Coordinate tolerance must be strictly positive (0 is rejected).
+  const tol0 = inputsFromPreset('adaptivesearch');
+  tol0.search.adaptive.coord_tol = 0;
+  assert.ok(validateInputs(tol0)
+    .some((i) => i.path === 'search.adaptive.coord_tol'));
+
+  // Grid list ORDER does not matter — unique values are accepted unsorted
+  // (documents the actual rule: uniqueness + every exit > every entry).
+  const unsorted = inputsFromPreset('adaptivesearch');
+  unsorted.search.entries = [34, 30, 32];
+  assert.deepEqual(validateInputs(unsorted), [],
+    'unsorted but unique grid values are valid');
+
+  // External moment validation message carries the UI unit (kN·m/m).
+  const ext = defaultInputs();
+  ext.external = { enabled: true, P: 10, Mp: 2e6 };
+  const issue = validateInputs(ext).find((i) => i.path === 'external.Mp');
+  assert.ok(issue, 'out-of-range Mp is rejected');
+  assert.match(issue.message, /kN·m\/m/,
+    'message unit must match the field label (kN·m/m)');
+});

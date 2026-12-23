@@ -6,6 +6,23 @@ GeoStability is an open-source engineering project for 2D soil-slope stability a
 
 > **Development status:** Ordinary/Fellenius, Bishop Simplified, and Janbu Simplified slice kernels, homogeneous and horizontal-layer circular geometry generation, and sampled plus bounded adaptive circular-candidate search are implemented. Six solver-level comparisons against published slice calculations now cover all three methods; ACADS 1(a) additionally verifies one fixed circular surface through the geometry pipeline. Global critical-surface optimization, inclined/irregular stratigraphy, and broader independent benchmark coverage remain incomplete. Do not use this repository for design or construction decisions.
 
+## Quick start
+
+The fastest way to use GeoStability is the browser workbench — no installation:
+
+1. Open **[GeoStability Workbench](https://amirwf3-pixel.github.io/GeoStability/app/)**.
+2. The **Basic slope** example is listed first under *Quick start* — pick it and
+   press **Load example** (every field is editable afterwards). The app opens
+   with the ACADS 1(a) benchmark already loaded, which is equally runnable as-is.
+3. Press **Run analysis** (available from any step). Read the factor of safety,
+   inspect the cross-section and slice table, then **Export PDF report**.
+
+Five editable examples ship with the tool: *Basic slope* (recommended first
+run), *ACADS 1(a)* (published benchmark), *Two-layer soil*, *Groundwater*, and
+*Advanced search*. Examples are learning starting points — **not design
+recommendations**. Parameter ranges and troubleshooting are documented in the
+[user guide §11](docs/user-guide.md).
+
 ## Current capabilities
 
 | Capability | Status |
@@ -78,8 +95,11 @@ A static, no-build browser application lives in `app/`. It runs the verified num
 core (a line-faithful JavaScript port of `src/*.m`) entirely in the browser and offers:
 
 - A four-step wizard: geometry → materials → method & search → results,
-  with units, ranges, defaults, and inline validation on every field.
-- One-click presets: ACADS 1(a), layered slope, water table, adaptive search.
+  with units, hard limits, indicative ranges, and inline validation on every
+  field; step links jump freely (forward jumps are validated).
+- **Quick start bar:** five explained examples (Basic slope, ACADS 1(a),
+  layered, groundwater, advanced search), a one-click **Run analysis** button
+  that works from any step, JSON import, and confirmed Reset.
 - Results dashboard: factor of safety for all three methods with iteration and
   convergence diagnostics, critical-circle geometry, slice data, search statistics
   (refinement levels, candidate budget, stopping reason, bound warnings), method

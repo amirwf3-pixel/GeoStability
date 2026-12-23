@@ -197,6 +197,63 @@ Input management in the workbench:
   water table overriding prescribed pore pressures, or external actions paired
   with a non-Bishop primary method.
 
+### Quick start examples
+
+| Example | What it demonstrates |
+|---|---|
+| **Basic slope — recommended first example** | Homogeneous gentle bench, round numbers, fixed circle, 20 slices: the shortest path to a complete result. |
+| **ACADS 1(a) — published benchmark** | Rocscience Slide2 verification problem #1 with the exact published inputs; compare your run against the documented FoS 0.9872. |
+| **Two-layer soil — horizontal stratigraphy** | Contiguous horizontal layers with distinct γ, c′, φ′ and slice weight partition. |
+| **Groundwater — hydrostatic water table** | Hydrostatic pore pressure below the table; the elevation shares the ground-profile datum. |
+| **Advanced search — bounded adaptive critical search** | Entry/exit/centre grids with bounded adaptive refinement, budget and stopping-reason diagnostics. |
+
+Every example loads complete, internally consistent inputs, is editable after
+loading, runs immediately, and is labelled as an example — not a design
+recommendation. The **Run analysis** button in the quick-start bar works from
+any step and validates the whole form before running.
+
+### Input parameter reference
+
+Hard limits are enforced by validation (the run is rejected, never guessed);
+"typical" values are indicative examples for this class of model, not
+universal engineering rules.
+
+| Parameter | Symbol | Unit | Hard limit | Typical (indicative) |
+|---|---|---|---|---|
+| Ground vertices | x, y | m | 2–60, x strictly increasing | slope-scale extent ≈ 0–500 m |
+| Circle entry/exit x | — | m | on the ground profile (profile x extent) | inside the slope face |
+| Circle centre x | — | m | must yield a circle below ground between entry/exit | re-derive from entry/exit |
+| Unit weight | γ | kN/m³ | 0.01–100 | 15–25 |
+| Cohesion | c′ | kPa | 0–1000 | 0–100 |
+| Friction angle | φ′ | ° | 0 ≤ φ′ < 90 | 15–45 |
+| Base pore pressure | u | kPa | 0–1000 | 0 (dry) |
+| Water-table elevation | y_w | m | ≤ lowest ground elevation in the profile | below the slope surface |
+| Water unit weight | γ_w | kN/m³ | 1–20 | 9.81 |
+| Slice count | — | — | 2–500 (more boundaries added at vertices/layer crossings) | 20–60 |
+| External resultant | P | kN/m | 0–10 000 | user-prescribed only |
+| External moment | M_p | kN·m/m | ±10⁶ | user-prescribed only |
+| Search grids (entry/exit/offset) | — | m | ≤40 finite, unique values each; offsets > 0; every exit x > every entry x (list order irrelevant); initial grid combos ≤ 5000 | bounds must contain the grid |
+| Adaptive levels / seeds / budget | — | — | 0–8 / 1–10 / 1–5000 | 2 / 3 / 2000 |
+| Adaptive tolerances | — | m, — | coordinate tolerance > 0; FoS tolerance ≥ 0 | 0.05 m, 1e-4 |
+
+Validation messages state *why* a value is rejected (e.g. "water table must be
+at or below the lowest ground elevation (25 m); seepage faces are not
+modelled") rather than a generic "invalid value".
+
+### Troubleshooting
+
+| Symptom | Cause & fix |
+|---|---|
+| "Fix the following before running…" summary | A field is out of range; the summary links focus the offending input. |
+| "The total driving term must be … positive" | The sliding direction does not match the downslope sense — switch the direction selector. |
+| "The lower circular arc must intersect the ground…" | Entry/exit/centre x do not form a circle below the profile — adjust values or press *Re-derive circle*. |
+| Grid values rejected ("values must be unique", "every exit must be greater…") | Remove duplicates; every exit x must exceed every entry x. The order of values within a list does not matter. |
+| Water table rejected | The table sits above the lowest ground elevation — lower it (no seepage faces are modelled). |
+| Results marked *Outdated* | Inputs changed after the run — press **Run analysis** again; exports are relabelled `— last run` until then. |
+| Import rejected | The file must be a workbench export `{application, version, inputs}` that passes full validation; nothing is applied on failure. |
+| Advisory notes (blue) | Non-blocking reminders (e.g. water table overriding u, external actions with a non-Bishop primary) — the run still proceeds. |
+| Page refresh resets the form | State is intentionally not persisted; use *Download inputs* to keep a case, then *Import inputs*. |
+
 Run it locally with `python3 -m http.server 8080 --directory app` (or open the
 deployed copy at https://amirwf3-pixel.github.io/GeoStability/app/). Frontend tests:
 `cd app && npm install && npm test`.

@@ -1,11 +1,43 @@
-// One-click example presets.
+// One-click example presets (Quick Start).
 //
 // Every preset is plain, editable application input: loading a preset fills
-// the forms and the user may change any value before running. The first
-// three presets reproduce the published/example cases shipped with the
-// Octave toolkit; the fourth demonstrates the bounded adaptive search.
+// the forms and the user may change any value before running. The first is
+// the recommended starting example; the published benchmark and the
+// layered/water-table cases reproduce examples shipped with the Octave
+// toolkit; the last demonstrates the bounded adaptive search.
 
 export const PRESETS = [
+  {
+    id: 'basicslope',
+    name: 'Basic slope — recommended first example',
+    description: 'Simple homogeneous bench on a gentle slope with round, easy-to-read '
+      + 'values (γ = 19 kN/m³, c′ = 5 kPa, φ′ = 25°), a fixed slip circle and 20 slices — '
+      + 'the shortest path from opening the tool to a complete result. Example only, not '
+      + 'a design recommendation.',
+    inputs: {
+      mode: 'fixed',
+      ground: {
+        vertices: [
+          { x: 0, y: 0 },
+          { x: 20, y: 0 },
+          { x: 40, y: 10 },
+          { x: 70, y: 10 },
+        ],
+      },
+      circle: { x_entry: 20, x_exit: 36, center_x: 17 },
+      soil: {
+        type: 'homogeneous',
+        gamma: 19,
+        c: 5,
+        phi: 25,
+        u: 0,
+        water: { enabled: false, y: 0, gamma_w: 9.81 },
+      },
+      slices: { count: 20, direction: -1 },
+      method: 'bishop',
+      external: { enabled: false, P: 0, Mp: 0 },
+    },
+  },
   {
     id: 'acads1a',
     name: 'ACADS 1(a) homogeneous slope',
