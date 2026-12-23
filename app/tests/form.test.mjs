@@ -151,3 +151,18 @@ test('runFromForm refuses invalid input with issue details', () => {
     return true;
   });
 });
+
+test('basic slope example fills every field and validates cleanly', () => {
+  const inputs = form.loadPresetIntoForm('basicslope');
+  assert.ok(inputs);
+  assert.equal(document.getElementById('circle-entry').value, '20');
+  assert.equal(document.getElementById('circle-exit').value, '36');
+  assert.ok(document.getElementById('circle-r').value.length > 0,
+    'derived radius is written');
+  const issues = form.validateForm({ showSummary: true });
+  assert.deepEqual(issues, [], JSON.stringify(issues, null, 2));
+  const read = form.readForm();
+  assert.equal(read.soil.gamma, 19);
+  assert.equal(read.slices.count, 20);
+  assert.equal(read.mode, 'fixed');
+});

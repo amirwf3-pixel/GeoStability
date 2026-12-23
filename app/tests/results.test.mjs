@@ -182,3 +182,40 @@ test('report payload carries slice rows and the PDF renders them', async () => {
     'slice section rendered');
   assert.ok(doc.getNumberOfPages() >= 1);
 });
+
+test('results follow the documented hierarchy', () => {
+  const { inputs, outcome } = fixedOutcome();
+  const container = document.createElement('div');
+  document.body.append(container);
+  results.renderResults(container, outcome, inputs);
+  const stack = container.querySelector('.results-stack');
+  assert.ok(stack, 'linear results stack present');
+  const order = [...stack.children].map((el) => {
+    if (el.classList.contains('plot-card')) return 'plot';
+    if (el.classList.contains('slice-details')) return 'slices';
+    if (el.querySelector('caption')?.textContent
+      ?.includes('Method comparison')) return 'comparison';
+    if (el.classList.contains('interpretation')) return 'interpretation';
+    if (el.querySelector('.card-title')?.textContent
+      ?.includes('Method assumptions')) return 'assumptions';
+    if (el.querySelector('.card-title')?.textContent
+      ?.includes('Model geometry')) return 'geometry';
+    if (el.querySelector('.card-title')?.textContent
+      ?.includes('Warnings')) return 'warnings';
+    return 'other';
+  });
+  const idx = (name) => {
+    const i = order.indexOf(name);
+    assert.ok(i >= 0, `${name} present in order: ${order.join(',')}`);
+    return i;
+  };
+  // Main FoS cards precede the stack; within the stack: plot → key info →
+  // warnings → slices → comparison → interpretation → assumptions.
+  assert.ok(container.querySelector('.fos-grid'), 'main result first');
+  assert.ok(idx('plot') < idx('geometry'), 'plot before key info');
+  assert.ok(idx('geometry') < idx('warnings'), 'key info before warnings');
+  assert.ok(idx('warnings') < idx('slices'), 'warnings before slice table');
+  assert.ok(idx('slices') < idx('comparison'), 'slices before method comparison');
+  assert.ok(idx('comparison') < idx('interpretation'), 'comparison before interpretation');
+  assert.ok(idx('interpretation') < idx('assumptions'), 'interpretation before assumptions');
+});

@@ -481,18 +481,11 @@ export function validateForm({ showSummary = true } = {}) {
     const summary = $('error-summary');
     const list = $('error-summary-list');
     list.textContent = '';
-    const unique = [];
-    const seen = new Set();
     for (const issue of issues) {
-      const text = issueForSummary(issue);
-      if (!seen.has(text)) {
-        seen.add(text);
-        unique.push(issue);
-      }
       const li = document.createElement('li');
       const a = document.createElement('a');
       a.href = '#main';
-      a.textContent = text;
+      a.textContent = issueForSummary(issue);
       a.addEventListener('click', (event) => {
         event.preventDefault();
         focusIssue(issue);
@@ -500,7 +493,6 @@ export function validateForm({ showSummary = true } = {}) {
       li.append(a);
       list.append(li);
     }
-    void unique;
     summary.hidden = false;
   }
   return issues;

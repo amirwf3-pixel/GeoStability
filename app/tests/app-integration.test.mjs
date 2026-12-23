@@ -287,3 +287,54 @@ test('advisory notes flag ambiguous-but-valid inputs (M6)', () => {
   change('external-enabled');
   assert.equal(advisory.hidden, true, 'advisories cleared');
 });
+
+test('quick start: example list, visible description, range guidance', () => {
+  const select = document.getElementById('preset-select');
+  const options = [...select.options].map((o) => o.value);
+  assert.deepEqual(options, ['basicslope', 'acads1a', 'layered', 'watertable',
+    'adaptivesearch'], 'example order with Basic slope first');
+  assert.equal(select.value, 'acads1a', 'boot state matches the loaded example');
+  // Description panel is visible and non-empty for the current selection.
+  const desc = document.getElementById('preset-desc');
+  assert.ok(desc.textContent.includes('Rocscience Slide2'),
+    `description shows for selected example: ${desc.textContent.slice(0, 60)}`);
+  // Changing the selection updates the description without loading.
+  const basicOption = [...select.options].find((o) => o.value === 'basicslope');
+  assert.match(basicOption.textContent, /recommended first example/);
+  select.value = 'basicslope';
+  select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.match(desc.textContent, /Simple homogeneous bench/,
+    'description panel follows the selection');
+  assert.match(desc.textContent, /Example only/,
+    'examples are labelled as not design recommendations');
+  // Primary quick-start actions exist.
+  assert.equal(document.getElementById('preset-load').textContent, 'Load example');
+  assert.ok(document.getElementById('btn-run-quick'));
+  // Explicit range guidance is present for hard-to-guess parameters.
+  const hints = {
+    'hint-soil': /Hard limits/,
+    'ground-hint': /2–60 vertices/,
+    'hint-search': /40 per grid/,
+    'hint-adaptive': /levels 0–8/,
+    'hint-external': /10.?000/,
+    'hint-water': /lowest ground elevation/,
+    'hint-circle': /ground profile/,
+  };
+  for (const [id, re] of Object.entries(hints)) {
+    const el = document.getElementById(id);
+    assert.ok(el, `${id} present`);
+    assert.match(el.textContent.replace(/\s+/g, ' '), re, `${id} carries range text`);
+  }
+});
+
+test('quick Run button analyses from any step and lands on results', async () => {
+  // Return to step 1 first so the run proves cross-step operation.
+  document.querySelector('.step-link[data-step="1"]').click();
+  assert.equal(panel(1).hidden, false);
+  document.getElementById('btn-run-quick').click();
+  await waitUntil(() => panel(4).hidden === false, { label: 'quick run results' });
+  const content = document.getElementById('results-content');
+  assert.equal(content.hidden, false);
+  assert.match(content.textContent, /0\.9872/, 'default ACADS benchmark result');
+  assert.match(document.querySelector('[data-step-state="4"]').textContent, /Complete/);
+});

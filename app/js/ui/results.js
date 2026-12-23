@@ -491,20 +491,10 @@ function sliceTable(model) {
   ]);
 }
 
-  const rightColumn = h('div', { style: 'display:flex; flex-direction:column; gap:16px' }, [
-    geometryCard,
-    outcome.kind === 'search' ? searchStatsCard(outcome.search, primaryLabel) : null,
-    refinementHistoryTable(outcome.search),
-    warningsCard,
-    assumptionsCard,
-  ]);
-
-  const leftColumn = h('div', { style: 'display:flex; flex-direction:column; gap:16px' }, [
-    plotCard,
-    comparisonTable(analysis, analysis.external_actions_applied),
-    interpretation(outcome),
-  ]);
-
+  // Linear hierarchy: main result → plot → key info → warnings →
+  // slice-level data → diagnostics → method comparison → interpretation →
+  // assumptions. Technical detail stays available without crowding the
+  // first screen.
   container.append(
     h('div', { class: 'status-strip', style: 'margin-bottom:2px' }, [
       h('span', { class: 'badge badge-info', text: primaryLabel }),
@@ -517,8 +507,17 @@ function sliceTable(model) {
         ? h('span', { class: 'badge badge-ok', text: 'Bishop converged' }) : null,
     ]),
     cards,
-    h('div', { class: 'results-grid' }, [leftColumn, rightColumn]),
-    sliceTable(model),
+    h('div', { class: 'results-stack' }, [
+      plotCard,
+      geometryCard,
+      outcome.kind === 'search' ? searchStatsCard(outcome.search, primaryLabel) : null,
+      warningsCard,
+      sliceTable(model),
+      refinementHistoryTable(outcome.search),
+      comparisonTable(analysis, analysis.external_actions_applied),
+      interpretation(outcome),
+      assumptionsCard,
+    ]),
   );
 
   return {
