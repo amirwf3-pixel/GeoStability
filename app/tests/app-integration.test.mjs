@@ -537,3 +537,172 @@ test('stale detection follows programmatic mutations (re-derive)', async () => {
   assert.match(get('stale-banner').textContent, /Results are outdated/);
   assert.match(get('stale-banner').textContent, /Inputs changed after the last run/);
 });
+
+/* ---------------------------------------------------------------------
+ * Post-merge audit: candidate-arc lifecycle and back-navigation journeys.
+ * ------------------------------------------------------------------- */
+
+const getEl = (id) => document.getElementById(id);
+const fireChange = (el) => el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+const clickTwice = (btn) => { btn.click(); btn.click(); };
+
+async function runToCompletion(buttonId) {
+  getEl(buttonId).click();
+  await waitUntil(() => !getEl('run-overlay').hidden, { label: `${buttonId} overlay up` });
+  await waitUntil(() => getEl('run-overlay').hidden, { label: `${buttonId} overlay down` });
+}
+
+function resetAll() {
+  const btn = getEl('btn-reset');
+  clickTwice(btn); // arm + apply
+}
+
+async function loadSearchExample() {
+  const select = getEl('preset-select');
+  select.value = 'adaptivesearch';
+  fireChange(select);
+  clickTwice(getEl('preset-load')); // differs from current form → armed confirm
+  await runToCompletion('btn-run-quick');
+}
+
+test('search → fixed-circle rerun drops candidate arcs and their caption', async () => {
+  resetAll();
+  await loadSearchExample();
+  // Critical-search results: arcs + matching caption.
+  assert.ok(document.querySelector('[data-candidate-arcs]'),
+    'search run renders candidate arcs');
+  assert.match(getEl('results-content').querySelector('.plot-caption').textContent,
+    /Dashed grey arcs are next-best search candidates/);
+  assert.match(getEl('step-nav').querySelector('[data-step-state="4"]').textContent,
+    /Complete/);
+
+  // Switch to fixed-circle mode (input change → results become stale).
+  const fixedRadio = document.querySelector('input[name="mode"][value="fixed"]');
+  fixedRadio.checked = true;
+  fireChange(fixedRadio);
+  assert.equal(getEl('stale-banner').hidden, false,
+    'mode change marks the search results stale');
+
+  // The search preset cleared the circle fields — enter a valid circle.
+  getEl('circle-entry').value = '30.027';
+  getEl('circle-entry').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  getEl('circle-exit').value = '51.7';
+  getEl('circle-exit').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  getEl('circle-cx').value = '29.104';
+  getEl('circle-cx').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  getEl('circle-rederive').click();
+  assert.ok(getEl('circle-r').value, 're-derive filled the radius');
+
+  await runToCompletion('btn-run-quick');
+  const content = getEl('results-content');
+  assert.equal(content.hidden, false, 'fixed run shows results');
+  assert.equal(document.querySelector('[data-candidate-arcs]'), null,
+    'fixed run after a search shows no candidate arcs');
+  assert.ok(!/search candidates/.test(content.querySelector('.plot-caption').textContent),
+    'fixed run caption makes no candidate claim');
+  assert.ok(![...content.querySelectorAll('.plot-toggle')]
+    .some((b) => b.textContent === 'Other candidates'),
+    'no candidate toggle on the fixed run');
+  assert.match(content.textContent, /Fixed circle/, 'strip states fixed-circle kind');
+  assert.equal(getEl('stale-banner').hidden, true, 'fresh run is current');
+  assert.match(getEl('step-nav').querySelector('[data-step-state="4"]').textContent,
+    /Complete/);
+});
+
+test('search → load ACADS example invalidates results and renders fixed without arcs', async () => {
+  resetAll();
+  await loadSearchExample();
+  assert.ok(document.querySelector('[data-candidate-arcs]'), 'search arcs present');
+
+  const select = getEl('preset-select');
+  select.value = 'acads1a';
+  fireChange(select);
+  clickTwice(getEl('preset-load'));
+  // Results and search artifacts from the previous example are gone.
+  assert.equal(getEl('results-content').hidden, true, 'previous results invalidated');
+  assert.equal(getEl('results-content').children.length, 0,
+    'stale search dashboard removed from the DOM');
+  assert.equal(getEl('results-empty').hidden, false, 'empty state shown');
+  assert.equal(getEl('stale-banner').hidden, true, 'no stale banner without results');
+  assert.match(getEl('step-nav').querySelector('[data-step-state="4"]').textContent,
+    /Awaiting run/);
+
+  await runToCompletion('btn-run-quick');
+  const content = getEl('results-content');
+  assert.equal(content.hidden, false);
+  assert.match(content.textContent, /Fixed circle/, 'ACADS runs as fixed-circle');
+  assert.equal(document.querySelector('[data-candidate-arcs]'), null,
+    'ACADS run shows no candidate arcs');
+  assert.ok(!/search candidates/.test(content.querySelector('.plot-caption').textContent),
+    'ACADS caption makes no candidate claim');
+});
+
+test('search → reset clears results, errors and search artifacts', async () => {
+  resetAll();
+  await loadSearchExample();
+  assert.ok(document.querySelector('[data-candidate-arcs]'), 'search arcs present');
+
+  resetAll();
+  assert.equal(getEl('results-content').hidden, true);
+  assert.equal(getEl('results-content').children.length, 0,
+    'search dashboard removed from the DOM on reset');
+  assert.equal(getEl('results-empty').hidden, false, 'empty state shown');
+  assert.equal(getEl('results-failed').hidden, true);
+  assert.equal(getEl('stale-banner').hidden, true);
+  assert.equal(getEl('error-summary').hidden, true, 'errors cleared on reset');
+  assert.match(getEl('step-nav').querySelector('[data-step-state="4"]').textContent,
+    /Awaiting run/);
+});
+
+test('back navigation marks edited results outdated; rerun restores currency', async () => {
+  resetAll();
+  await runToCompletion('btn-run-quick');
+  assert.match(getEl('step-nav').querySelector('[data-step-state="4"]').textContent,
+    /Complete/);
+
+  // Back to step 1, edit an input, return to results.
+  document.querySelector('.step-link[data-step="1"]').click();
+  assert.equal(document.querySelector('[data-panel="1"]').hidden, false,
+    'back navigation returns to editable inputs');
+  getEl('slice-count').value = '30';
+  fireChange(getEl('slice-count'));
+  document.querySelector('.step-link[data-step="4"]').click();
+
+  // Historical results remain visible but are explicitly not current.
+  assert.equal(getEl('results-content').hidden, false,
+    'historical results stay visible after back navigation');
+  assert.equal(getEl('stale-banner').hidden, false, 'edited inputs mark results outdated');
+  assert.match(getEl('stale-banner').textContent, /Results are outdated/);
+  assert.match(getEl('step-nav').querySelector('[data-step-state="4"]').textContent,
+    /Outdated/, 'step state shows Outdated, not Complete');
+  assert.match(getEl('results-content').textContent, /Last run \d/,
+    'run timestamp still identifies the producing snapshot');
+
+  // Rerun → current again.
+  await runToCompletion('btn-run-quick');
+  assert.equal(getEl('stale-banner').hidden, true, 'rerun clears the stale banner');
+  assert.match(getEl('step-nav').querySelector('[data-step-state="4"]').textContent,
+    /Complete/);
+});
+
+test('rapid repeated run clicks stay single-flight and consistent', async () => {
+  resetAll();
+  const quick = getEl('btn-run-quick');
+  quick.click();
+  // While the run is active the buttons are disabled and re-entry guarded.
+  assert.equal(quick.disabled, true, 'run button disabled while running');
+  quick.click();
+  quick.click();
+  await waitUntil(() => !getEl('run-overlay').hidden, { label: 'race overlay up' });
+  await waitUntil(() => getEl('run-overlay').hidden, { label: 'race overlay down' });
+
+  const content = getEl('results-content');
+  assert.equal(content.hidden, false, 'exactly one completed run shows results');
+  assert.equal(content.querySelectorAll('.fos-grid').length, 1,
+    'single dashboard — no interleaved duplicate render');
+  assert.equal(content.querySelectorAll('[data-candidate-arcs]').length, 0,
+    'fixed-circle run, no candidate arcs');
+  assert.equal(quick.disabled, false, 'buttons re-enabled after the run');
+  assert.match(getEl('step-nav').querySelector('[data-step-state="4"]').textContent,
+    /Complete/);
+});

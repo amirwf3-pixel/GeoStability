@@ -369,6 +369,23 @@ export function renderResults(container, outcome, inputs, meta = {}) {
   const wrap = h('div', { class: 'plot-svg-wrap', style: 'position:relative' });
   let tooltip = null;
 
+  // The caption must describe exactly what the figure renders: the
+  // candidate-arcs sentence exists only when ghost arcs are present AND
+  // visible (fixed-circle runs never render them; the toggle can hide them).
+  const candidateArcCount = (plotOptions.candidateArcs || []).length;
+  const captionBase = `Ground profile, ${plotModel.stats.layered ? 'soil layers, ' : ''}`
+    + `circular slip surface, ${plotModel.stats.sliceCount} slices `
+    + `(${plotModel.stats.sliceCount + 1} boundaries), `
+    + `circle centre and radius${plotModel.waterY !== null ? ', water table' : ''}. `
+    + 'Hover a slice for its properties.';
+  const captionEl = h('p', { class: 'plot-caption', text: captionBase });
+  const updateCaption = () => {
+    const arcsVisible = candidateArcCount > 0 && state.showCandidates;
+    captionEl.textContent = arcsVisible
+      ? `${captionBase} Dashed grey arcs are next-best search candidates.`
+      : captionBase;
+  };
+
   const addHighlight = (svg, sliceIndex) => {
     const existing = svg.querySelector('path[data-highlight]');
     if (existing) existing.remove();
@@ -422,6 +439,7 @@ export function renderResults(container, outcome, inputs, meta = {}) {
     wrap.textContent = '';
     wrap.append(svg);
     addHighlight(svg, state.selectedSlice);
+    updateCaption();
     return svg;
   };
 
@@ -437,7 +455,8 @@ export function renderResults(container, outcome, inputs, meta = {}) {
   for (const [key, label] of toggleDefs) {
     if (key === 'showWater' && plotModel.waterY === null) continue;
     if (key === 'showLayers' && !plotModel.stats.layered) continue;
-    if (key === 'showCandidates' && outcome.kind !== 'search') continue;
+    if (key === 'showCandidates'
+      && (outcome.kind !== 'search' || candidateArcCount === 0)) continue;
     const btn = h('button', {
       type: 'button',
       class: 'plot-toggle',
@@ -458,15 +477,7 @@ export function renderResults(container, outcome, inputs, meta = {}) {
       toggles,
     ]),
     wrap,
-    h('p', {
-      class: 'plot-caption',
-      text: `Ground profile, ${plotModel.stats.layered ? 'soil layers, ' : ''}`
-        + `circular slip surface, ${plotModel.stats.sliceCount} slices `
-        + `(${plotModel.stats.sliceCount + 1} boundaries), `
-        + `circle centre and radius${plotModel.waterY !== null ? ', water table' : ''}. `
-        + 'Hover a slice for its properties. Dashed grey arcs are next-best '
-        + 'search candidates.',
-    }),
+    captionEl,
   ]);
 
 function sliceTable(model) {

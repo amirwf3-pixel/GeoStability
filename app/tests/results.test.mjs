@@ -3,6 +3,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { setupDom } from './dom-setup.mjs';
+import { assertClose } from './helpers.mjs';
 
 let results;
 let report;
@@ -370,4 +371,66 @@ test('report payload discloses run timestamp and stale snapshots', () => {
     /Snapshot of the inputs and results/,
     'current export states it is a snapshot of this run',
   );
+});
+
+test('candidate arcs and their caption only describe a rendered critical search', () => {
+  // --- Fixed-circle ACADS: no ghosts, no candidate sentence, no toggle ---
+  const fixed = fixedOutcome('acads1a');
+  assert.equal(fixed.outcome.kind, 'fixed', 'ACADS stays a fixed-circle analysis');
+  assert.equal(fixed.outcome.search, undefined, 'no search payload on a fixed run');
+  const fc = document.createElement('div');
+  document.body.append(fc);
+  results.renderResults(fc, fixed.outcome, fixed.inputs);
+  assert.equal(fc.querySelector('[data-candidate-arcs]'), null,
+    'fixed run renders no candidate arcs');
+  assert.ok(!/search candidates/.test(fc.querySelector('.plot-caption').textContent),
+    'fixed run caption makes no candidate claim');
+  assert.ok(![...fc.querySelectorAll('.plot-toggle')]
+    .some((b) => b.textContent === 'Other candidates'),
+    'no candidate toggle without candidates');
+
+  // --- Critical search: arcs + matching caption, following the toggle ---
+  const searchInputs = core.inputsFromPreset('adaptivesearch');
+  const searchOutcome = core.runAnalysis(searchInputs, core);
+  assert.equal(searchOutcome.kind, 'search');
+  const sc = document.createElement('div');
+  document.body.append(sc);
+  results.renderResults(sc, searchOutcome, searchInputs);
+  assert.ok(sc.querySelector('[data-candidate-arcs]'),
+    'search run renders candidate arcs');
+  assert.match(sc.querySelector('.plot-caption').textContent,
+    /Dashed grey arcs are next-best search candidates/,
+    'search caption describes the rendered arcs');
+  const toggle = [...sc.querySelectorAll('.plot-toggle')]
+    .find((b) => b.textContent === 'Other candidates');
+  assert.ok(toggle, 'candidate toggle offered for search runs');
+  toggle.click();
+  assert.equal(sc.querySelector('[data-candidate-arcs]'), null,
+    'toggle removes the arcs');
+  assert.ok(!/search candidates/.test(sc.querySelector('.plot-caption').textContent),
+    'caption drops the candidate sentence when arcs are hidden');
+  toggle.click();
+  assert.ok(sc.querySelector('[data-candidate-arcs]'), 'toggle restores the arcs');
+  assert.match(sc.querySelector('.plot-caption').textContent,
+    /Dashed grey arcs are next-best search candidates/,
+    'caption restores the sentence with the arcs');
+});
+
+test('ACADS 1(a) regression fixture: fixed-circle benchmark integrity', () => {
+  const { inputs, outcome } = fixedOutcome('acads1a');
+  // Fixed-circle: the example must never invoke critical search.
+  assert.equal(inputs.mode, 'fixed');
+  assert.equal(outcome.kind, 'fixed');
+  assert.equal(outcome.search, undefined);
+  // Published vs calculated reference (unchanged benchmark values).
+  const fos = outcome.analysis.bishop.factor_of_safety;
+  assertClose(fos, 0.987236382, { rtol: 1e-9, atol: 1e-9 }, 'calculated Bishop FoS');
+  const relDiff = Math.abs(fos - 0.987) / 0.987;
+  assert.ok(relDiff < 0.0003,
+    `relative difference to published 0.987 must stay ~0.024%, got ${(relDiff * 100).toFixed(4)}%`);
+  // Slice protocol: nominal 10 → computational 11 → 12 boundaries.
+  const model = outcome.analysis.model;
+  assert.equal(inputs.slices.count, 10);
+  assert.equal(model.slice_count, 11);
+  assert.equal(model.geometry.x_edges_m.length, 12);
 });

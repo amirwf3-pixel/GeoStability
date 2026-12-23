@@ -359,6 +359,7 @@ export function renderPlot(model, options = {}) {
   // --- Other candidate circles (search mode, faint) -------------------
   if (model.candidateArcs.length > 0) {
     const ghosts = el('g', {
+      'data-candidate-arcs': '',
       fill: 'none', stroke: '#7c8ba1', 'stroke-width': 1, opacity: 0.35,
       'stroke-dasharray': '3 4',
     });
