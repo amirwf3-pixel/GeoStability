@@ -157,6 +157,15 @@ The plotting helper is optional and does not alter numerical results.
 
 Published solver-level verification currently includes ACADS 1(a) and Rocscience Hand Calculation #1 for Bishop, plus two U.S. Bureau of Mines slice-table cases for both Ordinary/Fellenius and Janbu Simplified. See [the benchmark register](verification/benchmark-register.md) and its method-specific reports.
 
+Evidence is reported in four distinct senses, and the workbench labels each one:
+
+- **Published** — a value stated in a third-party reference (e.g. the ACADS 1(a) Bishop FoS 0.987 from the Rocscience Slide2 Verification Manual problem set).
+- **Calculated** — the value this workbench produces for that configuration (ACADS 1(a): 0.987236, a 0.024% difference from the published figure).
+- **Parity** — agreement between the Octave/MATLAB reference (`src/*.m`), the independent Python reference, and the JavaScript port, checked in CI with the fixed tolerances (FOS_TOL 1e-6/1e-9, PARITY_TOL 1e-9/1e-12).
+- **Independent** — a separate method or authorship (e.g. the Python reference implementation cross-checking the ports).
+
+Published and calculated values are always quoted separately; no published number is presented as this application's own output, and no parity check is presented as an independent engineering validation. The Basic Slope example is illustrative and distinct from the ACADS 1(a) benchmark.
+
 Only ACADS 1(a) checks one generated fixed circular surface; the other references use prescribed slice inputs. These tests do not establish global critical-surface search. Geometry supports homogeneous soil or horizontal layers, with either prescribed base pressure or hydrostatic water-table pressure. Seepage and geometry-derived surcharge/external-water forces are not yet supported. Prescribed slice-level surface-load resultants and moments are accepted by the Bishop kernel only. Tension cracks, seismic loading, and reinforcement are also outside scope.
 
 ## 11. Browser application (GeoStability Workbench)
@@ -202,7 +211,7 @@ Input management in the workbench:
 | Example | What it demonstrates |
 |---|---|
 | **Basic slope — recommended first example** | Homogeneous gentle bench, round numbers, fixed circle, 20 slices: the shortest path to a complete result. |
-| **ACADS 1(a) — published benchmark** | Rocscience Slide2 verification problem #1 with the exact published inputs; compare your run against the documented FoS 0.9872. |
+| **ACADS 1(a) — published benchmark** | Rocscience Slide2 Verification Manual problem #1 with the exact published inputs: published Bishop FoS **0.987**, workbench calculates **0.987236** (0.024% difference). One published surface — not a search, not a design check. |
 | **Two-layer soil — horizontal stratigraphy** | Contiguous horizontal layers with distinct γ, c′, φ′ and slice weight partition. |
 | **Groundwater — hydrostatic water table** | Hydrostatic pore pressure below the table; the elevation shares the ground-profile datum. |
 | **Advanced search — bounded adaptive critical search** | Entry/exit/centre grids with bounded adaptive refinement, budget and stopping-reason diagnostics. |
@@ -210,7 +219,39 @@ Input management in the workbench:
 Every example loads complete, internally consistent inputs, is editable after
 loading, runs immediately, and is labelled as an example — not a design
 recommendation. The **Run analysis** button in the quick-start bar works from
-any step and validates the whole form before running.
+any step and validates the whole form before running. The description under the
+selector always names the **selected** example and states whether it is the one
+currently **loaded** in the form (an explicit "not currently loaded" note
+appears otherwise), so the active example is never ambiguous.
+
+### Result states
+
+The results step shows exactly one of these states at a time:
+
+| State | What you see |
+|---|---|
+| **Never run** | The empty-state panel (no results content, no banner). |
+| **Current** | Results dashboard plus a run timestamp chip ("Last run HH:MM:SS") in the status strip. |
+| **Stale** | Results stay visible with an "Results are outdated" banner — inputs changed after the run; exports are labelled accordingly. |
+| **Running** | All Run buttons are disabled and a progress overlay is shown; only one run can be active. |
+| **Failed** | The run's errors are listed in a summary, previous results are cleared, and a dedicated failed panel offers **Run analysis** to retry. |
+| **Provenance** | Every export carries the snapshot: PDF settings show the run timestamp and whether the snapshot is current or OUTDATED; JSON exports add `run_timestamp` and `stale_at_export` (unknown keys are ignored on import). |
+
+The results page itself is ordered for reading: status strip → primary FoS
+cards → method comparison → interpretation → cross-section plot → model/search
+summary → warnings → slice-level data → method assumptions. All sections derive
+from one run snapshot.
+
+### Slice counts: nominal, computational, and boundaries
+
+Three different numbers describe slicing, and the interface labels each one
+explicitly:
+
+| Term | Meaning |
+|---|---|
+| **Nominal slice count** | The value you request in step 3. |
+| **Computational slices** | What the geometry builder actually produces: ground-profile vertices and layer-interface crossings are inserted into the slice boundaries, so the count can exceed the nominal request (e.g. ACADS 1(a): nominal 10 → 11 computational slices). This equals the number of rows in the slice table and the number the plot labels. |
+| **Slice boundaries** | The vertical boundary lines between slices — always one more than the number of slices (11 slices → 12 boundaries). The plot draws all of them; the chart caption and accessible summary state both counts. |
 
 ### Input parameter reference
 
@@ -250,7 +291,10 @@ modelled") rather than a generic "invalid value".
 | Grid values rejected ("values must be unique", "every exit must be greater…") | Remove duplicates; every exit x must exceed every entry x. The order of values within a list does not matter. |
 | Water table rejected | The table sits above the lowest ground elevation — lower it (no seepage faces are modelled). |
 | Results marked *Outdated* | Inputs changed after the run — press **Run analysis** again; exports are relabelled `— last run` until then. |
-| Import rejected | The file must be a workbench export `{application, version, inputs}` that passes full validation; nothing is applied on failure. |
+| Import rejected | The file must be a workbench export `{application, version, inputs}` that passes full validation; nothing is applied on failure. Extra snapshot keys (`run_timestamp`, `stale_at_export`) are accepted and ignored. |
+| "The soil layers must cover the entire sliding mass…" | The layer stack has a gap or does not extend below the slip surface at some slice base — make layers contiguous (`lower` of one row = `upper` of the next) and extend the bottom layer below the deepest arc point. |
+| "Cannot re-derive the circle: entry and exit are at the same ground elevation" | The centre formula divides by the entry–exit elevation difference — move entry or exit to different ground elevations, or type centre y and radius manually. |
+| Failed run (red panel) | The run's validation errors are listed above the results step; fix them and press **Run analysis** in the failed panel (or the quick-start Run button). No results are shown for a failed run. |
 | Advisory notes (blue) | Non-blocking reminders (e.g. water table overriding u, external actions with a non-Bishop primary) — the run still proceeds. |
 | Page refresh resets the form | State is intentionally not persisted; use *Download inputs* to keep a case, then *Import inputs*. |
 

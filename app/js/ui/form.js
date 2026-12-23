@@ -296,32 +296,41 @@ export function readForm() {
     search: null,
   };
 
-  if (mode === 'search') {
-    const entries = parseListInput('search-entries');
-    const exits = parseListInput('search-exits');
-    const offsets = parseListInput('search-offsets');
-    inputs.search = {
-      entries: entries.values,
-      exits: exits.values,
-      offsets: offsets.values,
-      entry_bounds: parseBoundsInput('search-entry-bounds'),
-      exit_bounds: parseBoundsInput('search-exit-bounds'),
-      offset_bounds: parseBoundsInput('search-offset-bounds'),
-      adaptive: {
-        enabled: $('adaptive-enabled').checked,
-        max_levels: $('adaptive-levels').value.trim() === ''
-          ? NaN : Number($('adaptive-levels').value),
-        top_n: $('adaptive-topn').value.trim() === ''
-          ? NaN : Number($('adaptive-topn').value),
-        coord_tol: $('adaptive-coltol').value.trim() === ''
-          ? NaN : Number($('adaptive-coltol').value),
-        fos_tol: $('adaptive-fostol').value.trim() === ''
-          ? NaN : Number($('adaptive-fostol').value),
-        max_candidates: $('adaptive-budget').value.trim() === ''
-          ? NaN : Number($('adaptive-budget').value),
-      },
-    };
-  }
+  const entries = parseListInput('search-entries');
+  const exits = parseListInput('search-exits');
+  const offsets = parseListInput('search-offsets');
+  const search = {
+    entries: entries.values,
+    exits: exits.values,
+    offsets: offsets.values,
+    entry_bounds: parseBoundsInput('search-entry-bounds'),
+    exit_bounds: parseBoundsInput('search-exit-bounds'),
+    offset_bounds: parseBoundsInput('search-offset-bounds'),
+    adaptive: {
+      enabled: $('adaptive-enabled').checked,
+      max_levels: $('adaptive-levels').value.trim() === ''
+        ? NaN : Number($('adaptive-levels').value),
+      top_n: $('adaptive-topn').value.trim() === ''
+        ? NaN : Number($('adaptive-topn').value),
+      coord_tol: $('adaptive-coltol').value.trim() === ''
+        ? NaN : Number($('adaptive-coltol').value),
+      fos_tol: $('adaptive-fostol').value.trim() === ''
+        ? NaN : Number($('adaptive-fostol').value),
+      max_candidates: $('adaptive-budget').value.trim() === ''
+        ? NaN : Number($('adaptive-budget').value),
+    },
+  };
+  const searchValuesFinite = [
+    ...search.entries, ...search.exits, ...search.offsets,
+    ...(search.entry_bounds ?? []), ...(search.exit_bounds ?? []),
+    ...(search.offset_bounds ?? []),
+    search.adaptive.max_levels, search.adaptive.top_n, search.adaptive.coord_tol,
+    search.adaptive.fos_tol, search.adaptive.max_candidates,
+  ].every(Number.isFinite);
+  // In fixed mode keep the parsed settings when they are well-formed (so
+  // preset comparison and exports see them) and fall back to null when the
+  // hidden search fields hold unusable text.
+  inputs.search = (mode === 'search' || searchValuesFinite) ? search : null;
 
   return inputs;
 }
@@ -337,6 +346,26 @@ function readWater() {
 
 /* --------------------------- visibility ---------------------------- */
 
+/**
+ * First switch to layered soil: seed a contiguous two-layer profile derived
+ * from the current ground elevations so the table is never born empty.
+ * Existing rows are never overwritten.
+ */
+function seedLayerRows() {
+  const vertices = [...document.querySelectorAll('#ground-rows tr')].map((tr) => {
+    const y = tr.querySelector('[data-field="y"]').value.trim();
+    return y === '' ? NaN : Number(y);
+  }).filter(Number.isFinite);
+  if (vertices.length < 2) return; // invalid ground — validation will flag it
+  const maxY = Math.max(...vertices);
+  const minY = Math.min(...vertices);
+  const midY = (maxY + minY) / 2;
+  writeLayerRows([
+    { top: maxY, bottom: midY, gamma: 20, c: 5, phi: 25, u: 0 },
+    { top: midY, bottom: minY - 20, gamma: 21, c: 10, phi: 30, u: 0 },
+  ]);
+}
+
 export function syncConditionalBlocks() {
   const mode = checkedRadio('mode');
   $('circle-block').hidden = mode !== 'fixed';
@@ -346,6 +375,9 @@ export function syncConditionalBlocks() {
   const soilType = checkedRadio('soil-type');
   $('homogeneous-block').hidden = soilType !== 'homogeneous';
   $('layered-block').hidden = soilType !== 'layered';
+  if (soilType === 'layered' && $('layer-rows').children.length === 0) {
+    seedLayerRows();
+  }
 
   const waterOn = $('water-enabled').checked;
   $('water-fields').hidden = !waterOn;
@@ -545,6 +577,10 @@ export function enableLiveValidation() {
 function afterEdit() {
   syncConditionalBlocks();
   if (liveValidation) validateForm();
+  // Programmatic mutations (add/remove rows, re-derive) do not fire native
+  // change/input events — notify the app so staleness stays accurate.
+  document.getElementById('analysis-form')
+    .dispatchEvent(new CustomEvent('geostability:inputs-changed', { bubbles: true }));
 }
 
 function wireGroundTable() {
@@ -668,11 +704,46 @@ export function rederiveCircle() {
     next.ground.vertices.every((v) => Number.isFinite(v.x) && Number.isFinite(v.y));
   if (!verticesOk || !Number.isFinite(next.circle.center_x) ||
       !Number.isFinite(next.circle.x_entry) || !Number.isFinite(next.circle.x_exit)) {
-    return null;
+    return { error: 'Cannot re-derive the circle: the ground profile and the entry, '
+      + 'exit and centre x values must all be finite numbers first.' };
+  }
+  // Degenerate chord: the derivation divides by (y_exit − y_entry).
+  const ground = next.ground.vertices;
+  const groundYat = (x) => {
+    for (let i = 0; i < ground.length - 1; i += 1) {
+      const a = ground[i];
+      const b = ground[i + 1];
+      if (x >= a.x && x <= b.x) {
+        if (b.x === a.x) return a.y;
+        return a.y + ((x - a.x) / (b.x - a.x)) * (b.y - a.y);
+      }
+    }
+    return NaN;
+  };
+  const yEntry = groundYat(next.circle.x_entry);
+  const yExit = groundYat(next.circle.x_exit);
+  if (!Number.isFinite(yEntry) || !Number.isFinite(yExit)) {
+    return { error: 'Cannot re-derive the circle: entry and exit must lie inside '
+      + 'the ground-profile x range.' };
+  }
+  if (Math.abs(yExit - yEntry) < 1e-12) {
+    return { error: 'Cannot re-derive the circle: entry and exit are at the same '
+      + `ground elevation (${yEntry} m), so the centre is undefined for a horizontal `
+      + 'chord. Move entry or exit to a different ground elevation, or enter the '
+      + 'centre y and radius manually.' };
   }
   deriveAcadsCircle(next);
+  if (!Number.isFinite(next.circle.center_y) || !Number.isFinite(next.circle.radius) ||
+      !(next.circle.radius > 0)) {
+    return { error: 'Cannot re-derive the circle: the resulting centre or radius is '
+      + 'not a finite positive value for this profile — adjust entry, exit or '
+      + 'centre x and try again.' };
+  }
   $('circle-cy').value = next.circle.center_y;
   $('circle-r').value = next.circle.radius;
+  // Values were written programmatically — notify the app (stale detection).
+  document.getElementById('analysis-form')
+    .dispatchEvent(new CustomEvent('geostability:inputs-changed', { bubbles: true }));
   return next.circle;
 }
 

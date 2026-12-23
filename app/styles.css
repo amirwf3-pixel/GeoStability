@@ -59,6 +59,15 @@
   box-sizing: border-box;
 }
 
+/* Author display rules (flex/grid) outrank the UA [hidden] stylesheet,
+   so every JS-toggled `hidden` attribute needs this explicit override.
+   Without it, elements like .panel-body/.block/.field-error/.alert-stale
+   stay visible while `hidden` — e.g. the empty state, stale banner and
+   conditional blocks all showing at once. */
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -628,7 +637,6 @@ a:hover { text-decoration: underline; }
   transform: translateY(-1px);
 }
 
-.conditional[hidden] { display: none; }
 
 /* Grids */
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -722,6 +730,7 @@ a:hover { text-decoration: underline; }
 
 /* ============================ Tables ============================= */
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.table-scroll { overflow-x: auto; }
 
 .grid-table {
   width: 100%;
@@ -1028,7 +1037,6 @@ a:hover { text-decoration: underline; }
   align-items: center;
   justify-content: center;
 }
-.run-overlay[hidden] { display: none; }
 .run-card {
   background: var(--surface);
   border-radius: var(--radius);

@@ -100,18 +100,30 @@ core (a line-faithful JavaScript port of `src/*.m`) entirely in the browser and 
 - **Quick start bar:** five explained examples (Basic slope, ACADS 1(a),
   layered, groundwater, advanced search), a one-click **Run analysis** button
   that works from any step, JSON import, and confirmed Reset.
-- Results dashboard: factor of safety for all three methods with iteration and
-  convergence diagnostics, critical-circle geometry, slice data, search statistics
-  (refinement levels, candidate budget, stopping reason, bound warnings), method
-  comparison, warnings, and assumptions.
+- Results dashboard ordered as an engineering report: status strip (with run
+  timestamp) → factor of safety for all three methods → method comparison →
+  interpretation → cross-section plot → model/search summary → warnings →
+  slice-level data → method assumptions. Slice counts are always reported as
+  **nominal request**, **computational slices** (what the builder produced —
+  ground vertices and layer crossings are inserted into the boundaries) and
+  **slice boundaries** (always one more than slices, e.g. ACADS 1(a): 10 → 11 → 12).
+- Explicit result states — never-run (empty), current, stale (inputs changed),
+  running (buttons disabled), and failed (errors listed, previous results
+  cleared, retry offered) — with mutually exclusive panels and a run timestamp
+  in the status strip; regression-tested against the real stylesheet.
 - Interactive SVG plots built from the computed model (slice boundaries, soil layers,
   water table, candidate arcs, hover read-outs).
 - PDF report export (inputs, results, plot, slice-level data, assumptions,
   warnings, version) and versioned JSON input export **and import** with strict
-  validation — invalid files are rejected without touching the form.
+  validation — invalid files are rejected without touching the form. Both
+  exports carry the **last-run snapshot** with provenance: the PDF shows the
+  run timestamp and marks the snapshot OUTDATED when inputs changed since;
+  JSON adds `run_timestamp` and `stale_at_export` (import ignores unknown keys).
 - Stale-result detection: editing inputs after a run marks the results as
   outdated and relabels exports until you re-run. Reset and preset switching
-  require confirmation so edits are never lost silently.
+  require confirmation so edits are never lost silently. The quick-start
+  description distinguishes the **selected** example from the one **loaded**
+  in the form.
 - Pre-run advisory notes for admissible-but-ambiguous inputs (e.g. a water
   table overriding prescribed pore pressures, external actions paired with a
   non-Bishop primary method).

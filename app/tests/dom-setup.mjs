@@ -28,6 +28,7 @@ export function setupDom() {
   g.Element = dom.window.Element;
   g.HTMLElement = dom.window.HTMLElement;
   g.Event = dom.window.Event;
+  g.CustomEvent = dom.window.CustomEvent;
   g.MouseEvent = dom.window.MouseEvent;
   g.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
   // jsdom lacks scrolling helpers used for focus management.
@@ -40,6 +41,18 @@ export function setupDom() {
 
 export function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Inject the real application stylesheet into the jsdom document so
+ * getComputedStyle reflects production cascade behaviour (in particular
+ * the global [hidden] override vs author display rules).
+ */
+export function injectStyles(dom) {
+  const style = dom.window.document.createElement('style');
+  style.textContent = readFileSync(join(APP_ROOT, 'styles.css'), 'utf8');
+  dom.window.document.head.append(style);
+  return style;
 }
 
 /** Poll until fn() is truthy; throws after timeout (slow-runner safe). */

@@ -43,7 +43,9 @@ function methodRows(analysis) {
  * Assemble the complete report payload.
  * @param {object} outcome runAnalysis result
  * @param {object} inputs application inputs
- * @param {{generatedAt?: Date}} [meta]
+ * @param {{generatedAt?: Date, stale?: boolean, runTimestamp?: Date|null}} [meta]
+ *   stale/runTimestamp describe the RUN SNAPSHOT: the PDF must disclose when
+ *   the exported results no longer match the current form inputs.
  */
 export function buildReportData(outcome, inputs, meta = {}) {
   const generatedAt = meta.generatedAt || new Date();
@@ -98,12 +100,20 @@ export function buildReportData(outcome, inputs, meta = {}) {
       + `γw = ${inputs.soil.water.gamma_w} kN/m³`)
     : row('Groundwater', 'constant prescribed base pore pressure'));
 
+  const runStamp = meta.runTimestamp instanceof Date
+    ? meta.runTimestamp.toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
+    : '—';
   const settings = [
     row('Nominal slice count', inputs.slices.count),
-    row('Generated slices', model.slice_count),
+    row('Computational slices', model.slice_count),
+    row('Slice boundaries', model.geometry.x_edges_m.length),
     row('Sliding direction', inputs.slices.direction === -1
       ? 'toward decreasing x' : 'toward increasing x'),
     row('Search / primary method', inputs.method),
+    row('Run timestamp', runStamp),
+    row('Snapshot status', meta.stale
+      ? 'OUTDATED — inputs changed after this run; values below are historical'
+      : 'Snapshot of the inputs and results of this run'),
   ];
   if (inputs.external?.enabled) {
     settings.push(
@@ -153,6 +163,8 @@ export function buildReportData(outcome, inputs, meta = {}) {
 
   return {
     generatedAt,
+    runTimestamp: meta.runTimestamp ?? null,
+    stale: Boolean(meta.stale),
     version: APP_CORE_VERSION,
     meta: REPORT_META,
     geometry,

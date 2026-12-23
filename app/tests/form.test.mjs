@@ -6,9 +6,10 @@ import { setupDom } from './dom-setup.mjs';
 
 let form;
 let core;
+let dom;
 
 before(async () => {
-  setupDom();
+  dom = setupDom();
   form = await import('../js/ui/form.js');
   core = await import('../js/core/index.js');
   form.initForm();
@@ -165,4 +166,56 @@ test('basic slope example fills every field and validates cleanly', () => {
   assert.equal(read.soil.gamma, 19);
   assert.equal(read.slices.count, 20);
   assert.equal(read.mode, 'fixed');
+});
+
+test('readForm keeps well-formed search settings in fixed mode', () => {
+  form.loadPresetIntoForm('acads1a');
+  const read = form.readForm();
+  assert.ok(read.search, 'search settings are present for preset comparison');
+  const preset = core.inputsFromPreset('acads1a');
+  assert.deepEqual(read.search.entries, preset.search.entries);
+  assert.deepEqual(read.search.adaptive, preset.search.adaptive);
+});
+
+test('re-derive rejects a horizontal entry–exit chord with an explanation', () => {
+  form.loadPresetIntoForm('basicslope');
+  // Entry and exit both on the flat left segment (y = 0 for x in [0, 20]).
+  document.getElementById('circle-entry').value = '5';
+  document.getElementById('circle-exit').value = '15';
+  document.getElementById('circle-cx').value = '10';
+  const cyBefore = document.getElementById('circle-cy').value;
+  const result = form.rederiveCircle();
+  assert.ok(result && typeof result.error === 'string', 'returns an error object');
+  assert.match(result.error, /same ground elevation/);
+  assert.match(result.error, /manually/, 'tells the user how to proceed');
+  // The failed derivation leaves the existing centre y untouched.
+  assert.equal(document.getElementById('circle-cy').value, cyBefore);
+});
+
+test('switching to layered soil seeds a contiguous default profile once', () => {
+  form.loadPresetIntoForm('acads1a');
+  // Simulate a fresh layered table (earlier round-trip tests may have left rows).
+  document.getElementById('layer-rows').innerHTML = '';
+  assert.equal(document.querySelectorAll('#layer-rows tr').length, 0,
+    'layered table starts empty');
+  const layeredRadio = document.querySelector('input[name="soil-type"][value="layered"]');
+  layeredRadio.checked = true;
+  layeredRadio.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  let rows = document.querySelectorAll('#layer-rows tr');
+  assert.equal(rows.length, 2, 'seeded a two-layer profile');
+  let read = form.readForm();
+  assert.deepEqual(core.validateInputs(read), [], 'seed validates');
+  assert.equal(read.soil.layers[0].bottom, read.soil.layers[1].top,
+    'seeded layers are contiguous');
+  const seededTop = rows[0].querySelector('[data-field="top"]').value;
+  // Switch away and back: the user's (seeded) layers are preserved, not reseeded.
+  const homRadio = document.querySelector('input[name="soil-type"][value="homogeneous"]');
+  homRadio.checked = true;
+  homRadio.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  layeredRadio.checked = true;
+  layeredRadio.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  rows = document.querySelectorAll('#layer-rows tr');
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].querySelector('[data-field="top"]').value, seededTop,
+    'existing rows are not overwritten on re-switch');
 });

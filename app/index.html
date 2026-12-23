@@ -614,6 +614,20 @@
             </div>
           </div>
 
+          <div class="panel-body" id="results-failed" hidden>
+            <div class="empty-state">
+              <svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">
+                <path d="M8 60 L34 60 L74 24 L112 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M20 60 C36 34 66 34 92 56" fill="none" stroke="#b3261e"
+                      stroke-width="2.5" stroke-dasharray="5 4"/>
+              </svg>
+              <p><strong>Analysis failed.</strong> Fix the issues listed above, then choose
+                <strong>Run analysis</strong> again. No results are shown for a failed run.</p>
+              <button type="button" class="btn btn-primary" id="btn-run-failed">Run analysis</button>
+            </div>
+          </div>
+
           <div class="alert alert-stale" id="stale-banner" role="status" hidden>
             <strong>Results are outdated.</strong>
             <span id="stale-banner-text">Inputs changed after the last run —
