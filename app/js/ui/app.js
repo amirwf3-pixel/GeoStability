@@ -26,11 +26,36 @@ const state = {
   results: null,
   runFingerprint: null,
   stale: false,
+  // Explicit result-state machine: idle (nothing/empty) → running →
+  // idle+outcome (current) | stale (inputs edited) | failed.
+  runState: 'idle',        // 'idle' | 'running' | 'failed'
+  runTimestamp: null,      // Date of the last successful run
+  runToken: 0,             // guards stale asynchronous run callbacks
 };
 
-/** Deterministic JSON fingerprint of the current form inputs. */
+const RUN_BUTTON_IDS = ['btn-run', 'btn-run-empty', 'btn-run-quick', 'btn-run-failed'];
+
+function setRunButtonsDisabled(disabled) {
+  for (const id of RUN_BUTTON_IDS) {
+    const btn = $(id);
+    if (btn) btn.disabled = disabled;
+  }
+}
+
+/** Key-sorted JSON fingerprint so equal inputs always compare equal
+ *  regardless of which producer built the object (readForm vs preset). */
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const key of Object.keys(value).sort()) out[key] = canonical(value[key]);
+    return out;
+  }
+  return value;
+}
+
 function fingerprint(obj) {
-  return JSON.stringify(obj);
+  return JSON.stringify(canonical(obj));
 }
 
 /* ----------------------------- navigation ---------------------------- */
@@ -48,7 +73,7 @@ function setStepStates() {
     if (step === 4) {
       label.textContent = state.outcome
         ? (state.stale ? 'Outdated' : 'Complete')
-        : 'Awaiting run';
+        : (state.runState === 'failed' ? 'Failed' : 'Awaiting run');
     } else if (step < state.step) {
       label.textContent = 'Done';
     } else if (step === state.step) {
@@ -103,10 +128,9 @@ function updateExportLabels() {
  * Results are only ever "current" when the form is byte-identical to the
  * inputs captured at run time.
  */
-function refreshStale() {
+function refreshStale(fp = fingerprint(readForm())) {
   const hadResults = Boolean(state.outcome);
-  state.stale = hadResults &&
-    fingerprint(readForm()) !== state.runFingerprint;
+  state.stale = hadResults && fp !== state.runFingerprint;
   $('stale-banner').hidden = !state.stale;
   updateExportLabels();
   setStepStates();
@@ -126,9 +150,24 @@ function refreshAdvisories() {
   $('advisory-summary').hidden = warnings.length === 0;
 }
 
-function onFormEdited() {
+/**
+ * Describe the SELECTED example and state whether it is the one actually
+ * loaded in the form, so the initial/active preset is never ambiguous.
+ */
+function updatePresetDesc(fp = fingerprint(readForm())) {
+  const id = $('preset-select').value;
+  const base = presetDescription(id);
+  const target = core.inputsFromPreset(id);
+  const loaded = Boolean(target) && fp === fingerprint(target);
+  const suffix = loaded ? '' : ' — not currently loaded; press “Load example” to apply it.';
+  $('preset-desc').textContent = base + suffix;
+  $('preset-select').title = base + suffix;
+}
+
+function onFormEdited(fp = fingerprint(readForm())) {
   refreshAdvisories();
-  refreshStale();
+  refreshStale(fp);
+  updatePresetDesc(fp);
 }
 
 /* -------------------------------- run ------------------------------- */
@@ -143,23 +182,36 @@ function hideOverlay() {
 }
 
 function runAnalysis() {
+  if (state.runState === 'running') return; // one run at a time
+  const token = ++state.runToken;
+  state.runState = 'running';
+  setRunButtonsDisabled(true);
   const inputs = readForm();
   const text = inputs.mode === 'search'
     ? 'Sampling circular candidates…' : 'Computing factors of safety…';
   showOverlay(text);
   // Yield a frame so the overlay paints before the synchronous compute.
   window.requestAnimationFrame(() => setTimeout(() => {
+    if (token !== state.runToken) return; // superseded; a newer run owns the UI
     try {
       const { inputs: validInputs, outcome } = runFromForm(core);
       state.inputs = validInputs;
       state.outcome = outcome;
       state.runFingerprint = fingerprint(validInputs);
+      state.runState = 'idle';
+      state.runTimestamp = new Date();
       renderOutcome();
       showStep(4);
       refreshStale();
+      updatePresetDesc();
     } catch (err) {
-      // A failed run invalidates any previously displayed results.
-      resetRunState();
+      // A failed run shows an explicit failed state and never leaves
+      // previous results looking current (they are cleared).
+      clearResults();
+      state.runState = 'failed';
+      updateResultBlocks();
+      refreshStale();
+      setStepStates();
       if (err.validationIssues) {
         enableLiveValidation();
         showStep(state.step, { focus: false });
@@ -168,7 +220,11 @@ function runAnalysis() {
         showCoreError(err);
       }
     } finally {
-      hideOverlay();
+      if (token === state.runToken) {
+        hideOverlay();
+        setRunButtonsDisabled(false);
+        setStepStates();
+      }
     }
   }, 30));
 }
@@ -190,26 +246,49 @@ function showIssueList(messages) {
   summary.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
+/**
+ * Single authority for which result block is visible. The three
+ * presentation states are mutually exclusive:
+ *  - results shown      ⇔ outcome != null (banner adds "stale" on top)
+ *  - failed block shown ⇔ no outcome && runState === 'failed'
+ *  - empty block shown  ⇔ no outcome && runState !== 'failed'
+ */
+function updateResultBlocks() {
+  const hasResults = Boolean(state.outcome);
+  const failed = !hasResults && state.runState === 'failed';
+  $('results-content').hidden = !hasResults;
+  $('results-actions').hidden = !hasResults;
+  $('results-failed').hidden = !failed;
+  $('results-empty').hidden = hasResults || failed;
+}
+
 function renderOutcome() {
-  $('results-empty').hidden = true;
-  $('results-content').hidden = false;
-  $('results-actions').hidden = false;
+  updateResultBlocks();
   $('results-sub').textContent = state.outcome.kind === 'search'
     ? 'Critical-search result: best sampled circle analysed with all three methods on identical geometry.'
     : 'Fixed-circle result: all three methods evaluated on identical generated slices.';
 
-  state.results = renderResults($('results-content'), state.outcome, state.inputs);
+  state.results = renderResults($('results-content'), state.outcome, state.inputs, {
+    runTimestamp: state.runTimestamp,
+  });
 }
 
-function resetRunState() {
+/** Drop the result snapshot (keeps runState untouched). */
+function clearResults() {
   state.outcome = null;
   state.inputs = null;
   state.results = null;
   state.runFingerprint = null;
-  $('results-content').hidden = true;
-  $('results-empty').hidden = false;
-  $('results-actions').hidden = true;
+  state.runTimestamp = null;
+}
+
+/** Import / preset load / reset: back to the pristine empty state. */
+function resetRunState() {
+  clearResults();
+  state.runState = 'idle';
+  updateResultBlocks();
   refreshStale();
+  updatePresetDesc();
 }
 
 /* ------------------------------- exports ---------------------------- */
@@ -223,6 +302,8 @@ async function exportPdf() {
   try {
     const data = buildReportData(state.outcome, state.inputs, {
       generatedAt: new Date(),
+      stale: state.stale,
+      runTimestamp: state.runTimestamp,
     });
     const filename = `geostability-report-${new Date().toISOString().slice(0, 10)}.pdf`;
     await downloadPdf(data, state.results.getSvg(), filename);
@@ -240,7 +321,11 @@ function exportJson() {
     application: 'GeoStability Workbench',
     version: core.APP_CORE_VERSION,
     exported_at: new Date().toISOString(),
-    note: 'Import-compatible with the web application input schema.',
+    run_timestamp: state.runTimestamp ? state.runTimestamp.toISOString() : null,
+    stale_at_export: state.stale,
+    note: 'Import-compatible with the web application input schema. Carries the '
+      + 'inputs of the last successful run (mark stale_at_export when inputs '
+      + 'changed after that run).',
     inputs: state.inputs,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -357,9 +442,11 @@ function init() {
   writeForm(core.defaultInputs());
   initForm();
 
-  // Live advisories + stale detection on any form edit.
-  $('analysis-form').addEventListener('change', onFormEdited);
-  $('analysis-form').addEventListener('input', onFormEdited);
+  // Live advisories + stale detection on any form edit (native events and
+  // programmatic mutations dispatched by form.js as geostability:inputs-changed).
+  $('analysis-form').addEventListener('change', () => onFormEdited());
+  $('analysis-form').addEventListener('input', () => onFormEdited());
+  $('analysis-form').addEventListener('geostability:inputs-changed', () => onFormEdited());
 
   // Step navigation
   document.querySelectorAll('.step-link').forEach((btn) => {
@@ -397,14 +484,9 @@ function init() {
     presetLoad.classList.remove('btn-confirming');
     presetLoad.textContent = 'Load example';
   };
-  const showPresetDescription = () => {
-    const id = $('preset-select').value;
-    $('preset-desc').textContent = presetDescription(id);
-    $('preset-select').title = presetDescription(id);
-  };
   $('preset-select').addEventListener('change', () => {
     disarmPreset();
-    showPresetDescription();
+    updatePresetDesc();
   });
   presetLoad.addEventListener('click', () => {
     const id = $('preset-select').value;
@@ -424,7 +506,6 @@ function init() {
     if (!inputs) return;
     resetRunState();
     refreshAdvisories();
-    showPresetDescription();
     flashButton(presetLoad, 'Loaded ✓');
   });
 
@@ -436,7 +517,6 @@ function init() {
     $('preset-select').value = 'acads1a';
     resetRunState();
     refreshAdvisories();
-    showPresetDescription();
     showStep(1);
     flashButton(resetBtn, 'Reset ✓');
   });
@@ -449,13 +529,19 @@ function init() {
     if (file) importInputsFile(file);
   });
 
-  // Circle re-derive
-  $('circle-rederive').addEventListener('click', () => rederiveCircle());
+  // Circle re-derive (surfaces degenerate-geometry explanations)
+  $('circle-rederive').addEventListener('click', () => {
+    const result = rederiveCircle();
+    if (result && typeof result.error === 'string') {
+      showCoreError(new Error(result.error));
+    }
+  });
 
   // Run + exports (the quick-start Run button works from any step)
   $('btn-run').addEventListener('click', runAnalysis);
   $('btn-run-empty').addEventListener('click', runAnalysis);
   $('btn-run-quick').addEventListener('click', runAnalysis);
+  $('btn-run-failed').addEventListener('click', runAnalysis);
   $('btn-export-pdf').addEventListener('click', exportPdf);
   $('btn-export-json').addEventListener('click', exportJson);
 
@@ -465,7 +551,8 @@ function init() {
     $('rail-toggle').setAttribute('aria-expanded', String(open));
   });
 
-  showPresetDescription();
+  updateResultBlocks();
+  updatePresetDesc();
   refreshAdvisories();
   refreshStale();
   setStepStates();

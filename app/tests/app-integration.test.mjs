@@ -4,7 +4,7 @@
 
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { setupDom, waitUntil } from './dom-setup.mjs';
+import { setupDom, waitUntil, injectStyles } from './dom-setup.mjs';
 
 let dom;
 
@@ -199,6 +199,9 @@ test('import applies a valid export and rejects bad files (M2)', async () => {
   const valid = JSON.stringify({
     application: 'GeoStability Workbench',
     version: '0.2.0',
+    // Exporters add snapshot keys; the importer must ignore unknown keys.
+    run_timestamp: new Date().toISOString(),
+    stale_at_export: false,
     inputs: layered,
   });
 
@@ -394,4 +397,143 @@ test('example description is announced to assistive technology', () => {
   const desc = document.getElementById('preset-desc');
   assert.equal(desc.getAttribute('aria-live'), 'polite');
   assert.ok(desc.textContent.length > 40, 'description populated');
+});
+
+test('preset description distinguishes the loaded example from the selected one', () => {
+  const select = document.getElementById('preset-select');
+  const desc = document.getElementById('preset-desc');
+  const change = (el) => el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+
+  // Reset → pristine default (ACADS is selected and loaded).
+  const resetBtn = document.getElementById('btn-reset');
+  resetBtn.click(); // arms
+  resetBtn.click(); // applies
+  select.value = 'acads1a';
+  change(select);
+  assert.ok(!desc.textContent.includes('not currently loaded'),
+    'loaded example has no suffix');
+
+  // Selecting a different example that is NOT loaded flags it explicitly.
+  select.value = 'basicslope';
+  change(select);
+  assert.match(desc.textContent, /not currently loaded/,
+    'selected-but-not-loaded example is flagged');
+  assert.match(desc.textContent, /Simple homogeneous bench/,
+    'description of the selected example is shown');
+
+  // Load it → suffix clears.
+  const loadBtn = document.getElementById('preset-load');
+  loadBtn.click(); // form differs → armed confirm
+  loadBtn.click();
+  assert.ok(!desc.textContent.includes('not currently loaded'),
+    'after loading, the suffix clears');
+});
+
+test('result states are mutually exclusive under the real stylesheet', async () => {
+  injectStyles(dom); // production CSS cascade, incl. the global [hidden] rule
+  const get = (id) => document.getElementById(id);
+  const display = (id) => dom.window.getComputedStyle(get(id)).display;
+  const anyVisible = () => ['results-empty', 'results-failed', 'results-content']
+    .filter((id) => display(id) !== 'none');
+  const stepState = () => get('step-nav').querySelector('[data-step-state="4"]').textContent;
+
+  // Ensure a current run (the quick Run button works from any step).
+  get('btn-run-quick').click();
+  await waitUntil(() => !get('run-overlay').hidden);
+  await waitUntil(() => get('run-overlay').hidden);
+
+  // --- STATE: current -----------------------------------------------------
+  assert.equal(get('results-content').hidden, false);
+  assert.equal(display('results-content'), 'flex', 'results visible');
+  assert.equal(display('results-empty'), 'none', 'empty block hidden (was the bug)');
+  assert.equal(display('results-failed'), 'none', 'failed block hidden');
+  assert.equal(display('stale-banner'), 'none', 'stale banner hidden (was the bug)');
+  assert.deepEqual(anyVisible(), ['results-content'], 'exactly one block visible');
+  // Conditional blocks honour [hidden] under the real cascade.
+  assert.equal(display('search-settings-block'), 'none', 'search block hidden in fixed mode');
+  assert.equal(display('circle-block'), 'flex', 'circle block shown in fixed mode');
+  assert.equal(display('layered-block'), 'none', 'layer block hidden for homogeneous soil');
+  assert.equal(display('error-ground'), 'none', 'inline error slot hidden when valid');
+  assert.match(stepState(), /Complete/);
+
+  // --- STATE: stale -------------------------------------------------------
+  const sliceCount = get('slice-count');
+  sliceCount.value = '30';
+  sliceCount.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.equal(get('stale-banner').hidden, false);
+  assert.notEqual(display('stale-banner'), 'none', 'stale banner visible');
+  assert.equal(display('results-content'), 'flex',
+    'historical results stay visible with the banner');
+  assert.deepEqual(anyVisible(), ['results-content'],
+    'stale is a banner, not a different block');
+  assert.match(stepState(), /Outdated/);
+
+  // --- STATE: failed ------------------------------------------------------
+  get('water-enabled').checked = true;
+  get('water-y').value = '999'; // above every ground vertex → validation error
+  get('water-y').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  get('btn-run-quick').click();
+  await waitUntil(() => !get('run-overlay').hidden);
+  await waitUntil(() => get('run-overlay').hidden);
+  assert.equal(display('results-content'), 'none', 'failed run never keeps old results');
+  assert.equal(display('results-empty'), 'none', 'failed is not the empty state');
+  assert.notEqual(display('results-failed'), 'none', 'failed block visible');
+  assert.equal(display('stale-banner'), 'none', 'no stale banner without results');
+  assert.deepEqual(anyVisible(), ['results-failed'], 'exactly one block visible');
+  assert.match(stepState(), /Failed/);
+  assert.match(get('error-summary').textContent,
+    /must be at or below the lowest ground elevation/,
+    'the specific validation message is surfaced');
+
+  // --- STATE: recover → current (via the failed-state Run button) ---------
+  // y = 0 is at/below the lowest ground of whichever preset is loaded.
+  get('water-y').value = '0';
+  get('water-y').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  get('btn-run-failed').click();
+  await waitUntil(() => !get('run-overlay').hidden);
+  await waitUntil(() => get('run-overlay').hidden);
+  assert.equal(display('results-content'), 'flex', 'recovered to current results');
+  assert.equal(display('results-failed'), 'none');
+  assert.equal(display('stale-banner'), 'none');
+  assert.deepEqual(anyVisible(), ['results-content']);
+  assert.match(stepState(), /Complete/);
+
+  // --- STATE: empty (via Reset) ------------------------------------------
+  const resetBtn = get('btn-reset');
+  resetBtn.click();
+  resetBtn.click();
+  assert.notEqual(display('results-empty'), 'none', 'empty block visible after reset');
+  assert.equal(display('results-content'), 'none');
+  assert.equal(display('results-failed'), 'none');
+  assert.equal(display('stale-banner'), 'none');
+  assert.deepEqual(anyVisible(), ['results-empty'], 'exactly one block visible');
+  assert.match(stepState(), /Awaiting run/);
+
+  // --- STATE: running (buttons disabled, overlay up) ----------------------
+  const quick = get('btn-run-quick');
+  quick.click();
+  assert.equal(quick.disabled, true, 'run buttons disabled while running');
+  assert.equal(get('btn-run').disabled, true, 'primary run disabled while running');
+  assert.notEqual(display('run-overlay'), 'none', 'overlay visible while running');
+  await waitUntil(() => get('run-overlay').hidden);
+  assert.equal(quick.disabled, false, 'buttons re-enabled after the run');
+  assert.equal(display('results-content'), 'flex', 'run produced current results');
+  assert.match(stepState(), /Complete/);
+});
+
+test('stale detection follows programmatic mutations (re-derive)', async () => {
+  const get = (id) => document.getElementById(id);
+  // We are current (previous test). Re-derive the ACADS centre from the
+  // published entry/exit → centre x (programmatic writes, no change event).
+  get('circle-rederive').click();
+  // The derivation reproduces the same values → still current.
+  assert.equal(get('stale-banner').hidden, true, 'identical values stay current');
+  // Change an input so re-derive produces a different centre y.
+  get('circle-cx').value = '31';
+  get('circle-cx').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  get('circle-rederive').click();
+  assert.equal(get('stale-banner').hidden, false,
+    'programmatic re-derive marks results stale');
+  assert.match(get('stale-banner').textContent, /Results are outdated/);
+  assert.match(get('stale-banner').textContent, /Inputs changed after the last run/);
 });

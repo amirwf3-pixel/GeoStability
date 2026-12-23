@@ -362,3 +362,67 @@ test('review corrections: documented ranges match validation behaviour', () => {
   assert.match(issue.message, /kN·m\/m/,
     'message unit must match the field label (kN·m/m)');
 });
+
+test('preset descriptions match the actual configuration', () => {
+  // ACADS 1(a): published values cited in the description must be the inputs.
+  const acads = inputsFromPreset('acads1a');
+  const acadsDesc = PRESETS.find((p) => p.id === 'acads1a').description;
+  assert.equal(acads.soil.c, 3);
+  assert.equal(acads.soil.phi, 19.6);
+  assert.equal(acads.soil.gamma, 20);
+  assert.match(acadsDesc, /0\.987/, 'published FoS quoted');
+  assert.match(acadsDesc, /0\.987236/, 'calculated FoS quoted');
+  assert.match(acadsDesc, /Slide2 Verification/, 'source named precisely');
+  assert.match(acadsDesc, /not a\s+search and not a design check/,
+    'scope of the benchmark is explicit');
+  // Calculated value actually matches the quoted number.
+  const fos = runAnalysis(acads, core).analysis.bishop.factor_of_safety;
+  assertClose(fos, 0.987236382, { rtol: 1e-9, atol: 1e-9 },
+    'quoted calculated FoS');
+
+  // Basic Slope: round values cited in the description must be the inputs.
+  const basic = inputsFromPreset('basicslope');
+  const basicDesc = PRESETS.find((p) => p.id === 'basicslope').description;
+  assert.equal(basic.soil.gamma, 19);
+  assert.equal(basic.soil.c, 5);
+  assert.equal(basic.soil.phi, 25);
+  assert.equal(basic.slices.count, 20);
+  assert.match(basicDesc, /γ = 19 kN\/m³/);
+  assert.match(basicDesc, /Example only, not\s+a design recommendation|not\s+a design recommendation/);
+  assert.notEqual(basicDesc, acadsDesc, 'Basic slope is distinct from ACADS 1(a)');
+
+  // Groundwater: cited c′, φ′ and water elevation match the inputs.
+  const wt = inputsFromPreset('watertable');
+  const wtDesc = PRESETS.find((p) => p.id === 'watertable').description;
+  assert.equal(wt.soil.c, 3);
+  assert.equal(wt.soil.phi, 25);
+  assert.equal(wt.soil.water.y, 30);
+  assert.match(wtDesc, /water table at\s+elevation 30 m/);
+  assert.match(wtDesc, /no seepage/, 'hydrostatic-only scope stated');
+
+  // Layered: cited crust/base properties match the layer rows.
+  const lay = inputsFromPreset('layered');
+  const layDesc = PRESETS.find((p) => p.id === 'layered').description;
+  assert.equal(lay.soil.layers[0].gamma, 18);
+  assert.equal(lay.soil.layers[0].c, 5);
+  assert.equal(lay.soil.layers[0].phi, 28);
+  assert.equal(lay.soil.layers[1].gamma, 20);
+  assert.equal(lay.soil.layers[1].c, 3);
+  assert.equal(lay.soil.layers[1].phi, 19.6);
+  assert.match(layDesc, /18 kN\/m³.*φ′ = 28°.*20 kN\/m³/s);
+
+  // Search example is a search configuration.
+  const adv = inputsFromPreset('adaptivesearch');
+  assert.equal(adv.mode, 'search');
+  assert.ok(adv.search.adaptive.enabled);
+});
+
+test('adaptive refinement accepts the zero-refinement boundary (levels = 0)', () => {
+  const inputs = inputsFromPreset('adaptivesearch');
+  inputs.search.adaptive.max_levels = 0;
+  assert.deepEqual(validateInputs(inputs), [],
+    'levels=0 is a valid bounded no-refinement configuration');
+  const run = runAnalysis(inputs, core);
+  assert.ok(Number.isFinite(run.search.minimum_sampled_factor_of_safety));
+  assert.equal(run.search.refinement_levels_completed, 0);
+});

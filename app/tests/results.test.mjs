@@ -37,7 +37,9 @@ test('dashboard shows all three methods, geometry and warnings', () => {
   // Convergence badges
   assert.ok(container.querySelectorAll('.badge-ok').length >= 2);
   // Geometry facts
-  assert.match(container.textContent, /Slices generated/);
+  assert.match(container.textContent, /Computational slices/);
+  assert.match(container.textContent, /Slice boundaries/);
+  assert.match(container.textContent, /Nominal slice count/);
   assert.match(container.textContent, /Radius \(m\)/);
   // Comparison + assumptions + interpretation
   assert.match(container.textContent, /Method comparison on identical geometry/);
@@ -209,15 +211,15 @@ test('results follow the documented hierarchy', () => {
     assert.ok(i >= 0, `${name} present in order: ${order.join(',')}`);
     return i;
   };
-  // Main FoS cards precede the stack; within the stack: plot → key info →
-  // warnings → slices → comparison → interpretation → assumptions.
+  // Engineering-report order: status → primary FoS → comparison +
+  // interpretation → plot → model summary → warnings → slices → assumptions.
   assert.ok(container.querySelector('.fos-grid'), 'main result first');
-  assert.ok(idx('plot') < idx('geometry'), 'plot before key info');
-  assert.ok(idx('geometry') < idx('warnings'), 'key info before warnings');
-  assert.ok(idx('warnings') < idx('slices'), 'warnings before slice table');
-  assert.ok(idx('slices') < idx('comparison'), 'slices before method comparison');
   assert.ok(idx('comparison') < idx('interpretation'), 'comparison before interpretation');
-  assert.ok(idx('interpretation') < idx('assumptions'), 'interpretation before assumptions');
+  assert.ok(idx('interpretation') < idx('plot'), 'interpretation before plot');
+  assert.ok(idx('plot') < idx('geometry'), 'plot before model summary');
+  assert.ok(idx('geometry') < idx('warnings'), 'model summary before warnings');
+  assert.ok(idx('warnings') < idx('slices'), 'warnings before slice table');
+  assert.ok(idx('slices') < idx('assumptions'), 'slices before assumptions');
 });
 
 test('search diagnostics stay in hierarchy order', () => {
@@ -233,14 +235,16 @@ test('search diagnostics stay in hierarchy order', () => {
     assert.ok(i >= 0, `"${needle}" present: ${titles.join(' | ')}`);
     return i;
   };
-  assert.ok(at('Cross-section') < at('Model geometry'), 'plot before key info');
-  assert.ok(at('Critical search diagnostics') < at('Warnings'),
-    'search stats before warnings');
+  assert.ok(at('Method comparison') < at('Cross-section'),
+    'comparison before plot');
+  assert.ok(at('Cross-section') < at('Model geometry'), 'plot before model summary');
+  assert.ok(at('Critical search diagnostics') < at('Refinement history'),
+    'search stats before refinement diagnostics');
+  assert.ok(at('Refinement history') < at('Warnings'),
+    'refinement diagnostics before warnings');
   assert.ok(at('Warnings') < at('Slice-level results'), 'warnings before slices');
-  assert.ok(at('Refinement history') < at('Method comparison'),
-    'refinement diagnostics before comparison');
-  assert.ok(at('Method comparison') < at('Method assumptions'),
-    'comparison before assumptions');
+  assert.ok(at('Slice-level results') < at('Method assumptions'),
+    'slices before assumptions');
 });
 
 test('PDF payload labels the external moment with its unit', () => {
@@ -251,4 +255,119 @@ test('PDF payload labels the external moment with its unit', () => {
   const row = data.settings.find((r) => r.label.includes('M_p'));
   assert.ok(row, 'M_p row present when external actions are enabled');
   assert.match(row.label, /kN·m\/m/, 'label carries the UI unit');
+});
+
+test('slice counts are consistent across chart, summary, table and PDF payload', () => {
+  const { inputs, outcome } = fixedOutcome();
+  const model = outcome.analysis.model;
+  const n = model.slice_count;
+  const edges = model.geometry.x_edges_m.length;
+
+  // Documented ACADS protocol: nominal 10 → ground-vertex insertion at
+  // x = 50 → 11 computational slices delimited by 12 boundaries.
+  assert.equal(inputs.slices.count, 10, 'nominal slice count');
+  assert.equal(n, 11, 'computational slices (pin: verification protocol)');
+  assert.equal(edges, 12, 'slice boundaries (pin: verification protocol)');
+  assert.equal(edges, n + 1, 'boundaries = slices + 1');
+  assert.ok(model.geometry.x_edges_m.includes(50), 'ground vertex inserted into boundaries');
+
+  const container = (() => {
+    const c = document.createElement('div');
+    document.body.append(c);
+    results.renderResults(c, outcome, inputs);
+    return c;
+  })();
+  const text = container.textContent;
+  assert.match(text, /11 slices \(12 boundaries\)/, 'plot caption names both quantities');
+  assert.match(text, /11 computational slices delimited by 12 boundaries/,
+    'table caption names both quantities');
+  assert.match(text, /\(11 slices\)/, 'table summary counts rows');
+  assert.match(text, /Nominal slice count10/);
+  assert.match(text, /Computational slices11/);
+  assert.match(text, /Slice boundaries12/);
+  const rows = container.querySelectorAll('.slice-details tbody tr');
+  assert.equal(rows.length, n, 'table rows equal computational slices');
+  const svg = container.querySelector('svg[aria-label]');
+  assert.ok(svg, 'plot exposes an accessible summary');
+  assert.match(svg.getAttribute('aria-label'), /11 slices/, 'accessible chart summary');
+
+  // The PDF payload reports the same authoritative triple.
+  const data = report.buildReportData(outcome, inputs);
+  const value = (label) => Number(data.settings.find((r) => r.label === label)?.value);
+  assert.equal(value('Nominal slice count'), 10);
+  assert.equal(value('Computational slices'), 11);
+  assert.equal(value('Slice boundaries'), 12);
+
+  // Accounting stays closed for the layered preset as well (layer crossings
+  // may only add boundaries, never remove them).
+  const layInputs = core.inputsFromPreset('layered');
+  const layOutcome = core.runAnalysis(layInputs, core);
+  const lm = layOutcome.analysis.model;
+  assert.ok(lm.slice_count >= layInputs.slices.count,
+    'layer crossings add boundaries without removing nominal slices');
+  assert.equal(lm.geometry.x_edges_m.length, lm.slice_count + 1,
+    'layered boundaries = slices + 1');
+});
+
+test('interpretation and warnings avoid overstated safety claims', () => {
+  const { inputs, outcome } = fixedOutcome();
+  const container = (() => {
+    const c = document.createElement('div');
+    document.body.append(c);
+    results.renderResults(c, outcome, inputs);
+    return c;
+  })();
+  const text = container.textContent;
+  assert.ok(!/usually conservative/.test(text),
+    'no universal conservativeness claim (method order depends on geometry)');
+  assert.match(text, /not guaranteed for every slope/,
+    'conservativeness is explicitly qualified');
+  assert.match(text, /not\s+proof that a real slope is safe/,
+    'FoS > 1 is not presented as proof of safety');
+  assert.match(text, /model result, not a stability assessment of any real slope/,
+    'FoS < 1 keeps its model-result scope');
+  assert.match(text, /not certified, not code-compliant/,
+    'certification disclaimer present');
+  assert.match(text, /constitutes a design check/,
+    'no design-check claim');
+  assert.match(text, /Research software/,
+    'research-education scope stated');
+});
+
+test('every example renders the research disclaimer', () => {
+  for (const preset of core.PRESETS) {
+    const inputs = core.inputsFromPreset(preset.id);
+    const outcome = core.runAnalysis(inputs, core);
+    const container = (() => {
+    const c = document.createElement('div');
+    document.body.append(c);
+    results.renderResults(c, outcome, inputs);
+    return c;
+  })();
+    const text = container.textContent;
+    assert.match(text, /not certified, not code-compliant/, preset.id);
+    assert.match(text, /constitutes a design check/, preset.id);
+    assert.match(text, /no value here constitutes a design check|No value here constitutes a design check|design check/i,
+      preset.id);
+  }
+});
+
+test('report payload discloses run timestamp and stale snapshots', () => {
+  const { inputs, outcome } = fixedOutcome();
+  const at = new Date(Date.UTC(2026, 0, 2, 3, 4, 5));
+  const staleData = report.buildReportData(outcome, inputs, { stale: true, runTimestamp: at });
+  assert.equal(staleData.stale, true);
+  assert.equal(staleData.runTimestamp, at);
+  const status = staleData.settings.find((r) => r.label === 'Snapshot status');
+  assert.match(status.value, /OUTDATED/, 'stale export is labelled OUTDATED');
+  const stamp = staleData.settings.find((r) => r.label === 'Run timestamp');
+  assert.match(stamp.value, /2026-01-02 03:04:05 UTC/);
+
+  const freshData = report.buildReportData(outcome, inputs, { stale: false, runTimestamp: at });
+  assert.equal(freshData.stale, false);
+  assert.match(
+    freshData.settings.find((r) => r.label === 'Snapshot status').value,
+    /Snapshot of the inputs and results/,
+    'current export states it is a snapshot of this run',
+  );
 });

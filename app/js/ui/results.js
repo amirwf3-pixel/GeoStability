@@ -105,9 +105,11 @@ function refinementHistoryTable(search) {
     ]));
   }
   return h('div', { class: 'card' }, [
-    h('table', { class: 'data-table' }, [
-      h('caption', { text: 'Refinement history' }),
-      head, body,
+    h('div', { class: 'table-scroll' }, [
+      h('table', { class: 'data-table' }, [
+        h('caption', { text: 'Refinement history' }),
+        head, body,
+      ]),
     ]),
   ]);
 }
@@ -145,15 +147,17 @@ function comparisonTable(analysis, externalApplied) {
     }));
   }
   return h('div', { class: 'card' }, [
-    h('table', { class: 'data-table' }, [
-      h('caption', { text: 'Method comparison on identical geometry' }),
-      h('thead', {}, [h('tr', {}, [
-        h('th', { text: 'Method' }),
-        h('th', { class: 'num', text: 'FoS' }),
-        h('th', { class: 'num', text: 'Iterations' }),
-        h('th', { text: 'Status' }),
-      ])]),
-      body,
+    h('div', { class: 'table-scroll' }, [
+      h('table', { class: 'data-table' }, [
+        h('caption', { text: 'Method comparison on identical geometry' }),
+        h('thead', {}, [h('tr', {}, [
+          h('th', { text: 'Method' }),
+          h('th', { class: 'num', text: 'FoS' }),
+          h('th', { class: 'num', text: 'Iterations' }),
+          h('th', { text: 'Status' }),
+        ])]),
+        body,
+      ]),
     ]),
     ...notes,
   ]);
@@ -235,10 +239,15 @@ function interpretation(outcome) {
       text: 'The three methods use different equilibrium assumptions on identical slices; the '
         + 'spread between them is a measure of method sensitivity, not uncertainty in a single '
         + 'truth. Bishop Simplified (moment + vertical equilibrium) is reported as the primary '
-        + 'value; Ordinary/Fellenius neglects interslice forces and is usually conservative; '
-        + 'Janbu Simplified satisfies horizontal force equilibrium without overall moment '
-        + 'equilibrium. Differences are descriptive — they are not correction factors, and no '
-        + 'value here constitutes a design check.' + externalNote,
+        + 'value. Ordinary/Fellenius neglects interslice forces and is often more conservative '
+        + 'than Bishop in practice, but this is not guaranteed for every slope — it can '
+        + 'occasionally report a higher value. Janbu Simplified satisfies horizontal force '
+        + 'equilibrium without overall moment equilibrium. An FoS above 1 means the modelled '
+        + 'resisting forces exceed the driving forces under the stated assumptions — it is not '
+        + 'proof that a real slope is safe; an FoS below 1 is a model result under those same '
+        + 'assumptions, not a stability assessment of any real slope. Differences are '
+        + 'descriptive — they are not correction factors, and no value here constitutes a '
+        + 'design check.' + externalNote,
     }),
   ]);
 }
@@ -248,10 +257,11 @@ function interpretation(outcome) {
  *
  * @param {HTMLElement} container
  * @param {object} outcome from runAnalysis
- * @param {object} inputs application inputs
+ * @param {object} inputs application inputs (the run snapshot)
+ * @param {{runTimestamp?: Date|null}} [meta] snapshot provenance
  * @returns {{plotModel: object, getSvg: Function, warnings: Array}}
  */
-export function renderResults(container, outcome, inputs) {
+export function renderResults(container, outcome, inputs, meta = {}) {
   container.textContent = '';
 
   const analysis = outcome.analysis;
@@ -292,11 +302,15 @@ export function renderResults(container, outcome, inputs) {
     };
   const model = analysis.model;
   const geoFacts = h('dl', { class: 'facts' });
+  const sliceCount = model.slice_count;
+  const boundaryCount = model.geometry.x_edges_m.length; // one line per edge
   const factPairs = [
     ['Entry / exit x (m)', `${fmt(circle.x, 3)} / ${fmt(circle.x2, 3)}`, false],
     ['Centre (m)', `(${fmt(circle.cx, 3)}, ${fmt(circle.cy, 3)})`, false],
     ['Radius (m)', fmt(circle.r, 3), false],
-    ['Slices generated', String(model.slice_count), false],
+    ['Nominal slice count', String(inputs.slices.count), false],
+    ['Computational slices', String(sliceCount), false],
+    ['Slice boundaries', String(boundaryCount), false],
     ['Soil units', String(model.layer_count), false],
     ['Groundwater', model.groundwater.type === 'hydrostatic_water_table'
       ? `water table @ ${fmt(model.groundwater.water_table_y_m, 2)} m` : 'constant base u', true],
@@ -447,7 +461,8 @@ export function renderResults(container, outcome, inputs) {
     h('p', {
       class: 'plot-caption',
       text: `Ground profile, ${plotModel.stats.layered ? 'soil layers, ' : ''}`
-        + `circular slip surface, ${plotModel.stats.sliceCount} slice boundaries, `
+        + `circular slip surface, ${plotModel.stats.sliceCount} slices `
+        + `(${plotModel.stats.sliceCount + 1} boundaries), `
         + `circle centre and radius${plotModel.waterY !== null ? ', water table' : ''}. `
         + 'Hover a slice for its properties. Dashed grey arcs are next-best '
         + 'search candidates.',
@@ -483,18 +498,26 @@ function sliceTable(model) {
     ]),
     h('p', {
       class: 'slice-caption',
-      text: 'Vertical slice values from the generated model: horizontal edges, exact '
-        + 'circular-arc area, base inclination α (positive when the base descends in the '
-        + 'assumed sliding direction), layer index at the base midpoint, total weight W, and '
-        + 'base pore pressure u. These are inputs to the kernels, not per-slice safety factors.',
+      text: `Vertical slice values from the generated model: ${n} computational slices `
+        + `delimited by ${n + 1} boundaries (nominal request: see settings). Horizontal `
+        + 'edges, exact circular-arc area, base inclination α (positive when the base '
+        + 'descends in the assumed sliding direction), layer index at the base midpoint, '
+        + 'total weight W, and base pore pressure u. These are inputs to the kernels, not '
+        + 'per-slice safety factors.',
     }),
   ]);
 }
 
-  // Linear hierarchy: main result → plot → key info → warnings →
-  // slice-level data → diagnostics → method comparison → interpretation →
-  // assumptions. Technical detail stays available without crowding the
-  // first screen.
+  // Engineering-report hierarchy: A status → B primary result →
+  // C method comparison + interpretation → D cross-section →
+  // E model/search summary → F warnings → G slice-level data →
+  // H assumptions. Everything derives from this one run snapshot.
+  const runChip = meta.runTimestamp
+    ? h('span', {
+      class: 'badge badge-neutral',
+      text: `Last run ${meta.runTimestamp.toLocaleTimeString([], { hour12: false })}`,
+    })
+    : null;
   container.append(
     h('div', { class: 'status-strip', style: 'margin-bottom:2px' }, [
       h('span', { class: 'badge badge-info', text: primaryLabel }),
@@ -505,17 +528,18 @@ function sliceTable(model) {
       h('span', { class: 'badge badge-neutral', text: 'Octave-parity tested core' }),
       analysis.bishop.converged
         ? h('span', { class: 'badge badge-ok', text: 'Bishop converged' }) : null,
+      runChip,
     ]),
     cards,
     h('div', { class: 'results-stack' }, [
+      comparisonTable(analysis, analysis.external_actions_applied),
+      interpretation(outcome),
       plotCard,
       geometryCard,
       outcome.kind === 'search' ? searchStatsCard(outcome.search, primaryLabel) : null,
+      outcome.kind === 'search' ? refinementHistoryTable(outcome.search) : null,
       warningsCard,
       sliceTable(model),
-      refinementHistoryTable(outcome.search),
-      comparisonTable(analysis, analysis.external_actions_applied),
-      interpretation(outcome),
       assumptionsCard,
     ]),
   );

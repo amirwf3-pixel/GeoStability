@@ -41,8 +41,11 @@ export const PRESETS = [
   {
     id: 'acads1a',
     name: 'ACADS 1(a) homogeneous slope',
-    description: 'Rocscience Slide2 verification problem #1: bench geometry, '
-      + 'fixed published circle, c′ = 3 kPa, φ′ = 19.6°, γ = 20 kN/m³.',
+    description: 'ACADS 1(a) as published in the Rocscience Slide2 Verification '
+      + 'Manual (Problem #1): bench geometry, fixed published circle, c′ = 3 kPa, '
+      + 'φ′ = 19.6°, γ = 20 kN/m³. Published Bishop FoS 0.987; GeoStability '
+      + 'reproduces 0.987236 (0.024% difference). One published surface — not a '
+      + 'search and not a design check.',
     inputs: {
       mode: 'fixed',
       ground: {
