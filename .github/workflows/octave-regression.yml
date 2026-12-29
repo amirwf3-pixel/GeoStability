@@ -1,0 +1,35 @@
+name: Octave regression tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: geostability-octave-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  octave:
+    name: GNU Octave regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install GNU Octave
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y octave
+
+      - name: Report runtime version
+        run: octave --version | head -n 2
+
+      - name: Run numerical regression suite
+        run: octave --no-gui --quiet --eval "addpath('tests'); run_tests"
