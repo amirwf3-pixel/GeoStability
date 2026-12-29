@@ -1,4 +1,5 @@
 name: Octave regression tests
+# Keep the numerical verification independent of proprietary MATLAB licenses.
 
 on:
   push:
