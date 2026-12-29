@@ -1,5 +1,7 @@
 # GeoStability
 
+[![Octave regression tests](https://github.com/amirwf3-pixel/GeoStability/actions/workflows/octave-regression.yml/badge.svg)](https://github.com/amirwf3-pixel/GeoStability/actions/workflows/octave-regression.yml)
+
 **Transparent limit-equilibrium analysis for geotechnical slope stability.**
 
 GeoStability is an open-source engineering project for 2D soil-slope stability analysis using limit-equilibrium methods. The computational core is written in MATLAB-compatible .m files and runs with free GNU Octave.
